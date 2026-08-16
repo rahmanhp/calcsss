@@ -9,7 +9,7 @@
     "lint": "eslint",
     "prepare": "husky",
     "deploy": "git push origin dev && git checkout main && git pull origin main && git merge dev && git push origin main && git checkout dev",
-    "release": "git push origin dev && git checkout main && git pull origin main && git merge dev && standard-version && git checkout dev && git merge main && git push origin dev"
+    "release": "git push origin dev && npx vercel --yes && git checkout main && git pull origin main && git merge dev && standard-version && git checkout dev && git merge main && git push origin dev"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -29,6 +29,7 @@
     "eslint-config-next": "16.3.1",
     "husky": "^9.1.7",
     "standard-version": "^9.5.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vercel": "^59.1.3"
   }
 }

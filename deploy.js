@@ -48,7 +48,7 @@ if (action === "build") {
   } else {
     proceed(messageArg);
   }
-} else if (action === "deploy" || action === "deploy-release") {
+} else if (action === "deploy" || action === "release") {
   const proceed = (message) => {
     commitAndRun(message, () => {
       if (action === "deploy") {
@@ -66,6 +66,6 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else {
-  console.log('Unknown command. Use: build | push "message" | deploy "message" | deploy-release "message"');
+  console.log('Unknown command. Use: build | push "message" | deploy "message" | release "message"');
   process.exit(1);
 }
