@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.2](https://github.com/rahmanhp/calcsss/compare/v0.0.1...v0.0.2) (2026-08-16)
+
+
+### Bug Fixes
+
+* add tag version ([f29bcfc](https://github.com/rahmanhp/calcsss/commit/f29bcfc4fcf6e5b358348df5bbe1d339ba457e03))
+
 ### [0.0.1](https://github.com/rahmanhp/calcsss/compare/v0.0.0...v0.0.1) (2026-08-16)
 
 
