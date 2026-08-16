@@ -63,7 +63,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 node deploy.js build
 node deploy.js push
 node deploy.js deploy "fix:/feat:/feat!: commit message"
-node deploy.js deploy-release "fix:/feat:/feat!: commit message"
+node deploy.js release "fix:/feat:/feat!: commit message"
 ```
 
 ## Reset Version:
