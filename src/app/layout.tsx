@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Geist, Geist_Mono } from "next/font/google";
+import packageJson from "../../package.json";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,9 +21,28 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const env = process.env.VERCEL_ENV ?? "local";
+
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <main>{children}</main>
+        <span
+          style={{
+            position: "fixed",
+            bottom: 8,
+            right: 8,
+            fontSize: 11,
+            fontFamily: "monospace",
+            color: "#888",
+            zIndex: 9999,
+          }}
+        >
+          v{packageJson.version} · {env}
+        </span>
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
