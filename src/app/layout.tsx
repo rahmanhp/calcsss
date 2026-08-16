@@ -21,8 +21,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const env = process.env.VERCEL_ENV ?? "local";
-
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
@@ -38,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             zIndex: 9999,
           }}
         >
-          v{packageJson.version} · {env}
+          v{packageJson.version}
         </span>
         <Analytics />
         <SpeedInsights />
