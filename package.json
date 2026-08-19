@@ -12,6 +12,7 @@
     "release": "git push origin dev && npx vercel --yes && git checkout main && git pull origin main && git merge dev && standard-version && git checkout dev && git merge main && git push origin dev"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "gsap": "^3.15.0",
