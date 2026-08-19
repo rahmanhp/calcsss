@@ -1,0 +1,43 @@
+@import './color-system.css';
+@import './typography.css';
+
+:root {
+  /* Token Color System */
+  /* Text */
+  --color-text-brand-primary: var(--color-vermilion-500);
+  --color-text-brand-secondary: var(--color-vermilion-300);
+  --color-text-neutral-primary: var(--color-white-0);
+  --color-text-neutral-secondary: var(--color-midnight-black-400);
+  --color-text-neutral-tertiary: var(--color-midnight-black-600);
+  /* Icon */
+  --color-icon-brand-primary: var(--color-vermilion-500);
+  --color-icon-brand-secondary: var(--color-vermilion-300);
+  --color-icon-neutral-primary: var(--color-white-0);
+  --color-icon-neutral-secondary: var(--color-midnight-black-400);
+  --color-icon-neutral-tertiary: var(--color-midnight-black-600);
+  /* Border */
+  --color-border-neutral-primary: var(--color-white-0);
+  --color-border-neutral-secondary: var(--color-midnight-black-400);
+  --color-border-neutral-tertiary: var(--color-midnight-black-800);
+  /* Foreground */
+  --color-fg-brand-primary: var(--color-vermilion-500);
+  --color-fg-brand-secondary: var(--color-vermilion-950);
+  --color-fg-brand-tertiary: var(--color-vermilion-900);
+  --color-fg-neutral-primary: var(--color-midnight-black-950);
+  --color-fg-neutral-secondary: var(--color-midnight-black-800);
+  --color-fg-neutral-tertiary: var(--color-midnight-black-700);
+  /* Surface */
+  --color-sf-brand: var(--color-vermilion-500);
+  --color-sf-neutral: var(--color-midnight-black-50);
+  --color-sf-neutral-inverse: var(--color-midnight-black-900);
+  --color-sf-warning: var(--color-pizzaz-600);
+  --color-sf-success: var(--color-green-600);
+  --color-sf-danger: var(--color-cinnabar-600);
+  /* Background */
+  --color-bg-neutral: var(--color-midnight-black-950);
+  --color-bg-neutral-inverse: var(--color-white-0);
+
+  /* Token Typography */
+  --font-sans: 'Geist', sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+}

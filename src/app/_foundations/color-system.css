@@ -1,0 +1,85 @@
+:root {
+  /* Vermilion */
+  --color-vermilion-50: #FFF4ED;
+  --color-vermilion-100: #FFE6D4;
+  --color-vermilion-200: #FFC8A8;
+  --color-vermilion-300: #FFA270;
+  --color-vermilion-400: #FF6F37;
+  --color-vermilion-500: #FF5722;
+  --color-vermilion-600: #F02E06;
+  --color-vermilion-700: #C71E07;
+  --color-vermilion-800: #9E1A0E;
+  --color-vermilion-900: #7F190F;
+  --color-vermilion-950: #450805;
+
+  /* Midnight Black */
+  --color-midnight-black-50: #F6F6F6;
+  --color-midnight-black-100: #E7E7E7;
+  --color-midnight-black-200: #D1D1D1;
+  --color-midnight-black-300: #B0B0B0;
+  --color-midnight-black-400: #888888;
+  --color-midnight-black-500: #6D6D6D;
+  --color-midnight-black-600: #5D5D5D;
+  --color-midnight-black-700: #4F4F4F;
+  --color-midnight-black-800: #454545;
+  --color-midnight-black-900: #3D3D3D;
+  --color-midnight-black-950: #0E0E0E;
+
+  /* Tufts Blue */
+  --color-tufts-blue-50: #F1F8FD;
+  --color-tufts-blue-100: #DFF0FA;
+  --color-tufts-blue-200: #C5E5F8;
+  --color-tufts-blue-300: #9ED4F2;
+  --color-tufts-blue-400: #70BBEA;
+  --color-tufts-blue-500: #4299E1;
+  --color-tufts-blue-600: #3985D7;
+  --color-tufts-blue-700: #3070C5;
+  --color-tufts-blue-800: #2D5BA0;
+  --color-tufts-blue-900: #294D7F;
+  --color-tufts-blue-950: #1D304E;
+
+  /* Pizzaz */
+  --color-pizzaz-50: #FFFBED;
+  --color-pizzaz-100: #FFF7D4;
+  --color-pizzaz-200: #FFEBA8;
+  --color-pizzaz-300: #FFDA71;
+  --color-pizzaz-400: #FFBF38;
+  --color-pizzaz-500: #FDA712;
+  --color-pizzaz-600: #F79009;
+  --color-pizzaz-700: #C56A09;
+  --color-pizzaz-800: #9D530F;
+  --color-pizzaz-900: #7E4510;
+  --color-pizzaz-950: #442106;
+
+  /* Green */
+  --color-green-50: #E5FFE4;
+  --color-green-100: #C5FFC5;
+  --color-green-200: #92FF95;
+  --color-green-300: #53FF5C;
+  --color-green-400: #20FB32;
+  --color-green-500: #00EB17;
+  --color-green-600: #00B517;
+  --color-green-700: #028914;
+  --color-green-800: #086C16;
+  --color-green-900: #0C5B18;
+  --color-green-950: #00330A;
+
+  /* Cinnabar */
+  --color-cinnabar-50: #FDF3F3;
+  --color-cinnabar-100: #FDE3E3;
+  --color-cinnabar-200: #FCCCCC;
+  --color-cinnabar-300: #F8A9A9;
+  --color-cinnabar-400: #F27777;
+  --color-cinnabar-500: #E53E3E;
+  --color-cinnabar-600: #D32F2F;
+  --color-cinnabar-700: #B22323;
+  --color-cinnabar-800: #932121;
+  --color-cinnabar-900: #7A2222;
+  --color-cinnabar-950: #420D0D;
+
+  /* Black */
+  --color-black-1000: #000000;
+
+  /* White */
+  --color-white-0: #FFFFFF;
+}
