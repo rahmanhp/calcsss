@@ -3,7 +3,7 @@
 import { X } from "@phosphor-icons/react";
 import styles from "./Snackbar.module.css";
 
-type SnackbarTheme = "dark" | "light";
+type SnackbarTheme = "light" | "dark";
 
 interface SnackbarProps {
   message: string;

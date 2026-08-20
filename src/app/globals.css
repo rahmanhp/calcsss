@@ -16,13 +16,17 @@ html {
   display: none;
 }
 
+::selection {
+  background-color: var(--color-bg-neutral-inverse);
+  color: var(--color-text-neutral-inverse-primary);
+}
+
 body {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--color-bg-neutral);
-  /* background: var(--color-fg-neutral-secondary); */
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

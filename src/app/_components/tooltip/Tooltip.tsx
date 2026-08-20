@@ -1,6 +1,6 @@
 import styles from "./Tooltip.module.css";
 
-type TooltipTheme = "dark" | "light";
+type TooltipTheme = "light" | "dark";
 
 interface TooltipProps {
   message: string;

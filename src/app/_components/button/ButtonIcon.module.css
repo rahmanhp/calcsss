@@ -29,6 +29,21 @@
   height: 24px;
 }
 
+.buttonIcon[data-size="large"] > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.buttonIcon[data-size="medium"] > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.buttonIcon[data-size="small"] > svg {
+  width: 16px;
+  height: 16px;
+}
+
 @media (max-width: 768px) {
   .buttonIcon > svg {
     width: 16px;

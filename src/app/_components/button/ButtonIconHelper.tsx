@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import styles from "./ButtonIconHelper.module.css";
 
-type ButtonIconHelperTheme = "dark" | "light";
+type ButtonIconHelperTheme = "light" | "dark";
 
 interface ButtonIconHelperProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   icon: ReactNode;

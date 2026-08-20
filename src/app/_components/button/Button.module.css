@@ -41,6 +41,25 @@
   pointer-events: none;
 }
 
+.button[data-full-width="true"] {
+  width: 100%;
+}
+
+.button[data-size="large"] {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.button[data-size="medium"] {
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.button[data-size="small"] {
+  font-size: 14px;
+  line-height: 16px;
+}
+
 @media (max-width: 768px) {
   .button {
     font-size: 14px;

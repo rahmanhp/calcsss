@@ -8,6 +8,21 @@ const SITE_NAME = "Calcsss";
 const TITLE = "Simply. Calculate. — Calcsss";
 const DESCRIPTION = "Calcsss is a simple, fast web calculator with Standard and Scientific modes.";
 
+const THEME_STORAGE_KEY = "calcsss-theme";
+
+const THEME_INIT_SCRIPT = `
+(function () {
+  try {
+    var stored = localStorage.getItem("${THEME_STORAGE_KEY}");
+    var theme = stored === "light" || stored === "dark" ? stored : null;
+    if (!theme) {
+      theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.classList.add(theme);
+  } catch (e) {}
+})();
+`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -78,6 +93,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <main>{children}</main>
         <Analytics />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SinglePageNotice } from "@/app/_components/single-page-notice";
+import { Navbar } from "@/app/_patterns/navbar";
 import { SectionHero } from "@/app/_patterns/section-hero";
 
 export const metadata: Metadata = {
@@ -12,12 +13,8 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <Navbar />
       <SectionHero />
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, padding: 32 }}>
-
-      </div>
-
       <Suspense fallback={null}>
         <SinglePageNotice />
       </Suspense>

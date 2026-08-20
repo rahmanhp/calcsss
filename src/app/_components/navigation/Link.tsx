@@ -2,7 +2,7 @@ import NextLink from "next/link";
 import type { ComponentProps } from "react";
 import styles from "./Link.module.css";
 
-type LinkTheme = "dark" | "light";
+type LinkTheme = "light" | "dark";
 
 interface LinkProps extends ComponentProps<typeof NextLink> {
   theme?: LinkTheme;

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 import styles from "./ButtonCalculatorStandard.module.css";
 
-type ButtonCalculatorTheme = "dark" | "light";
+type ButtonCalculatorTheme = "light" | "dark";
 type ButtonCalculatorVariant = "brand" | "neutral-primary" | "neutral-secondary";
 
 interface ButtonCalculatorStandardProps extends ButtonHTMLAttributes<HTMLButtonElement> {

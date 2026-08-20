@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./LogoWordmark.module.css";
 
-type LogoTheme = "dark" | "light";
+type LogoTheme = "light" | "dark";
 
 interface LogoWordmarkProps {
   theme?: LogoTheme;

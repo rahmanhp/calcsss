@@ -51,3 +51,53 @@
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
 }
+
+.light {
+  /* Token Color System */
+  /* Text */
+  --color-text-brand-primary: var(--color-vermilion-500);
+  --color-text-brand-secondary: var(--color-vermilion-300);
+  --color-text-neutral-primary: var(--color-midnight-black-950);
+  --color-text-neutral-secondary: var(--color-midnight-black-500);
+  --color-text-neutral-tertiary: var(--color-midnight-black-300);
+  --color-text-neutral-inverse-primary: var(--color-white-0);
+  --color-text-neutral-inverse-secondary: var(--color-midnight-black-400);
+  --color-text-neutral-inverse-tertiary: var(--color-midnight-black-600);
+  /* Icon */
+  --color-icon-brand-primary: var(--color-vermilion-500);
+  --color-icon-brand-secondary: var(--color-vermilion-300);
+  --color-icon-neutral-primary: var(--color-midnight-black-950);
+  --color-icon-neutral-secondary: var(--color-midnight-black-500);
+  --color-icon-neutral-tertiary: var(--color-midnight-black-300);
+  --color-icon-neutral-inverse-primary: var(--color-white-0);
+  --color-icon-neutral-inverse-secondary: var(--color-midnight-black-400);
+  --color-icon-neutral-inverse-tertiary: var(--color-midnight-black-600);
+  /* Border */
+  --color-border-neutral-primary: var(--color-midnight-black-950);
+  --color-border-neutral-secondary: var(--color-midnight-black-500);
+  --color-border-neutral-tertiary: var(--color-midnight-black-100);
+  /* Foreground */
+  --color-fg-brand-primary: var(--color-vermilion-500);
+  --color-fg-brand-secondary: var(--color-vermilion-600);
+  --color-fg-brand-tertiary: var(--color-vermilion-50);
+  --color-fg-brand-quaternary: var(--color-vermilion-100);
+  --color-fg-neutral-primary: var(--color-white-0);
+  --color-fg-neutral-secondary: var(--color-midnight-black-50);
+  --color-fg-neutral-tertiary: var(--color-midnight-black-100);
+  --color-fg-neutral-quaternary: var(--color-midnight-black-200);
+  --color-fg-neutral-inverse-primary: var(--color-midnight-black-950);
+  --color-fg-neutral-inverse-secondary: var(--color-midnight-black-900);
+  --color-fg-neutral-inverse-tertiary: var(--color-midnight-black-800);
+  --color-fg-neutral-inverse-quaternary: var(--color-midnight-black-700);
+  /* Surface */
+  --color-sf-brand: var(--color-vermilion-500);
+  --color-sf-neutral: var(--color-midnight-black-900);
+  --color-sf-neutral-inverse: var(--color-midnight-black-50);
+  /* Background */
+  --color-bg-neutral: var(--color-white-0);
+  --color-bg-neutral-inverse: var(--color-midnight-black-950);
+
+  /* Token Typography */
+  --font-sans: 'Geist', sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+}

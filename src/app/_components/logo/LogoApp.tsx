@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./LogoApp.module.css";
 
-type LogoTheme = "dark" | "light";
+type LogoTheme = "light" | "dark";
 
 interface LogoAppProps {
   theme?: LogoTheme;
