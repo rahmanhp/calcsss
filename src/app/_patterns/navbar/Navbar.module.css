@@ -23,12 +23,37 @@
 
 @media (max-width: 768px) {
   .navbar {
-    padding: 16px 32px;
+    padding: 12px 32px;
   }
 }
 
 @media (max-width: 425px) {
   .navbar {
-    padding: 16px 24px;
+    padding: 8px 24px;
   }
+}
+
+.themeIconStack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.themeIcon {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
+
+:global(html[data-theme-mode="system"]) .themeIcon[data-icon="system"] {
+  display: inline-flex;
+}
+
+:global(html[data-theme-mode="light"]) .themeIcon[data-icon="light"] {
+  display: inline-flex;
+}
+
+:global(html[data-theme-mode="dark"]) .themeIcon[data-icon="dark"] {
+  display: inline-flex;
 }

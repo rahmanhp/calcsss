@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { Moon, Sun, Monitor } from "@phosphor-icons/react";
 import { LogoWordmark } from "@/app/_components/logo";
 import { ButtonIcon } from "@/app/_components/button";
@@ -18,12 +17,6 @@ const THEME_STORAGE_KEY = "calcsss-theme";
 
 const THEME_SEQUENCE: NavbarTheme[] = ["system", "light", "dark"];
 
-const THEME_ICON: Record<NavbarTheme, ReactNode> = {
-  system: <Monitor weight="regular" />,
-  light: <Sun weight="regular" />,
-  dark: <Moon weight="regular" />,
-};
-
 const THEME_LABEL: Record<NavbarTheme, string> = {
   system: "Switch to light theme",
   light: "Switch to dark theme",
@@ -39,9 +32,7 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
     if (storedTheme && THEME_SEQUENCE.includes(storedTheme)) {
       setTheme(storedTheme);
     }
-  }, []);
 
-  useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
     setSystemTheme(mediaQuery.matches ? "light" : "dark");
 
@@ -58,7 +49,8 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
     document.documentElement.classList.add(resolvedTheme);
-  }, [resolvedTheme]);
+    document.documentElement.setAttribute("data-theme-mode", theme);
+  }, [theme, resolvedTheme]);
 
   const handleThemeToggle = () => {
     const nextIndex = (THEME_SEQUENCE.indexOf(theme) + 1) % THEME_SEQUENCE.length;
@@ -72,7 +64,13 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
     <nav className={styles.navbar} data-theme={resolvedTheme}>
       <LogoWordmark theme={resolvedTheme} />
       <ButtonIcon
-        icon={THEME_ICON[theme]}
+        icon={
+          <span className={styles.themeIconStack}>
+            <Monitor weight="regular" className={styles.themeIcon} data-icon="system" />
+            <Sun weight="regular" className={styles.themeIcon} data-icon="light" />
+            <Moon weight="regular" className={styles.themeIcon} data-icon="dark" />
+          </span>
+        }
         label={THEME_LABEL[theme]}
         theme={resolvedTheme}
         onClick={handleThemeToggle}

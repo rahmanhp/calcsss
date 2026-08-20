@@ -14,11 +14,12 @@ const THEME_INIT_SCRIPT = `
 (function () {
   try {
     var stored = localStorage.getItem("${THEME_STORAGE_KEY}");
-    var theme = stored === "light" || stored === "dark" ? stored : null;
-    if (!theme) {
-      theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    }
-    document.documentElement.classList.add(theme);
+    var mode = stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+    var resolved = mode === "system"
+      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+      : mode;
+    document.documentElement.classList.add(resolved);
+    document.documentElement.setAttribute("data-theme-mode", mode);
   } catch (e) {}
 })();
 `;
