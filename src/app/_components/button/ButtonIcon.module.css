@@ -1,0 +1,37 @@
+.buttonIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: fit-content;
+  padding: 8px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: 50%;
+  background: var(--color-fg-neutral-primary);
+  color: var(--color-icon-neutral-primary);
+  cursor: pointer;
+}
+
+.buttonIcon:hover {
+  background: var(--color-fg-neutral-tertiary);
+}
+
+.buttonIcon:disabled {
+  border: none;
+  background: transparent;
+  color: var(--color-icon-neutral-secondary);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.buttonIcon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 768px) {
+  .buttonIcon > svg {
+    width: 16px;
+    height: 16px;
+  }
+}

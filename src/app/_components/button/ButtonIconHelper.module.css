@@ -1,0 +1,30 @@
+.buttonIconHelper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: fit-content;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-icon-neutral-secondary);
+  cursor: pointer;
+}
+
+.buttonIconHelper:hover {
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-icon-neutral-primary);
+}
+
+.buttonIconHelper:disabled {
+  background: transparent;
+  color: var(--color-icon-neutral-tertiary);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.buttonIconHelper > svg {
+  width: 16px;
+  height: 16px;
+}
