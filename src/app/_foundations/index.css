@@ -32,6 +32,9 @@
   --color-fg-neutral-primary: var(--color-midnight-black-950);
   --color-fg-neutral-secondary: var(--color-midnight-black-800);
   --color-fg-neutral-tertiary: var(--color-midnight-black-700);
+  --color-fg-neutral-inverse-primary: var(--color-midnight-white-0);
+  --color-fg-neutral-inverse-secondary: var(--color-midnight-black-100);
+  --color-fg-neutral-inverse-tertiary: var(--color-midnight-black-200);
   /* Surface */
   --color-sf-brand: var(--color-vermilion-500);
   --color-sf-neutral: var(--color-midnight-black-50);
