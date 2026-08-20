@@ -8,9 +8,9 @@
   border-radius: 400px;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
+  font-weight: 400;
   font-size: 16px;
   line-height: 100%;
-  font-weight: 400;
   cursor: pointer;
 }
 

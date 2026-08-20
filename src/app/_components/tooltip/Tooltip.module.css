@@ -12,8 +12,8 @@
 .label {
   color: var(--color-text-neutral-inverse-primary);
   font-family: var(--font-sans);
+  font-weight: 400;
   font-size: 14px;
   line-height: 100%;
-  font-weight: 400;
   white-space: nowrap;
 }

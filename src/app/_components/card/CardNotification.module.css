@@ -26,8 +26,8 @@
   width: 100%;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-size: 16px;
   font-weight: 400;
+  font-size: 16px;
   line-height: 100%;
 }
 
@@ -54,7 +54,7 @@
   width: 100%;
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
-  font-size: 12px;
   font-weight: 400;
+  font-size: 12px;
   line-height: 125%;
 }
