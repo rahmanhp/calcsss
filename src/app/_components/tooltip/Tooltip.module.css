@@ -1,0 +1,17 @@
+.tooltip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-bg-neutral-inverse);
+}
+
+.label {
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 100%;
+  font-weight: 400;
+  white-space: nowrap;
+}

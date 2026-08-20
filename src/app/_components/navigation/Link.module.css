@@ -1,0 +1,19 @@
+.link {
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text-brand-primary);
+}
+
+@media (max-width: 768px) {
+  .link {
+    font-size: 14px;
+    line-height: 16px;
+  }
+}
