@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { SinglePageNotice } from "@/app/_components/single-page-notice";
-import { Footer } from "@/app/_patterns/footer";
-import { Navbar } from "@/app/_patterns/navbar";
-import { SectionHero } from "@/app/_patterns/section-hero";
+import fs from "node:fs";
+import path from "node:path";
+import packageJson from "../../package.json";
+import { parseChangelog } from "@/app/_utils/changelog";
+import { Home } from "@/app/_templates/home";
 
 export const metadata: Metadata = {
   title: {
@@ -11,15 +11,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
-  return (
-    <>
-      <Navbar />
-      <SectionHero />
-      <Footer />
-      <Suspense fallback={null}>
-        <SinglePageNotice />
-      </Suspense>
-    </>
-  );
+export default function Page() {
+  const changelogRaw = fs.readFileSync(path.join(process.cwd(), "CHANGELOG.md"), "utf-8");
+  const changelogEntries = parseChangelog(changelogRaw);
+
+  return <Home currentVersion={packageJson.version} changelogEntries={changelogEntries} />;
 }

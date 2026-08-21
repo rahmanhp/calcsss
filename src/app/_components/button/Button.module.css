@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   width: fit-content;
-  height: fit-content;
+  height: 40px;
   padding: 8px 16px;
   border-radius: 400px;
   font-family: var(--font-sans);
@@ -46,22 +46,26 @@
 }
 
 .button[data-size="large"] {
+  height: 40px;
   font-size: 20px;
   line-height: 24px;
 }
 
 .button[data-size="medium"] {
+  height: 32px;
   font-size: 14px;
   line-height: 16px;
 }
 
 .button[data-size="small"] {
+  height: 32px;
   font-size: 14px;
   line-height: 16px;
 }
 
 @media (max-width: 768px) {
   .button {
+    height: 32px;
     font-size: 14px;
     line-height: 16px;
   }

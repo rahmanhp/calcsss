@@ -1,24 +1,24 @@
-import { Link } from "@/app/_components/navigation";
+import { Link, LinkDialog } from "@/app/_components/navigation";
 import packageJson from "../../../../package.json";
 import styles from "./Footer.module.css";
 
-const FOOTER_LINKS = [
-  { label: "Send Feedback", href: "mailto:rahmanhape@gmail.com", isExternal: true },
-  { label: "Changelog", href: "/changelog" },
-  { label: "Support This", href: "https://paypal.me/rahmanhape", isExternal: true },
-];
+interface FooterProps {
+  onOpenChangelog: () => void;
+}
 
-export default function Footer() {
+export default function Footer({ onOpenChangelog }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
     <footer className={styles.footer}>
       <nav className={styles.linkGroup} aria-label="Footer">
-        {FOOTER_LINKS.map(({ label, href, isExternal }) => (
-          <Link key={label} href={href} target={isExternal ? "_blank" : undefined}>
-            {label}
-          </Link>
-        ))}
+        <Link href="mailto:rahmanhape@gmail.com" target="_blank">
+          Send Feedback
+        </Link>
+        <LinkDialog onOpen={onOpenChangelog}>Changelog</LinkDialog>
+        <Link href="https://paypal.me/rahmanhape" target="_blank">
+          Support This
+        </Link>
       </nav>
       <div className={styles.meta}>
         <p>

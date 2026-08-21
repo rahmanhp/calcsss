@@ -1,0 +1,37 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.entryHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.version {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-neutral-primary);
+}
+
+.date {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--color-text-neutral-tertiary);
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  list-style: disc;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text-neutral-secondary);
+}
