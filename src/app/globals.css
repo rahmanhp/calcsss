@@ -21,6 +21,11 @@ html {
   color: var(--color-text-neutral-inverse-primary);
 }
 
+/* ::selection {
+  background-color: var(--color-bg-neutral-inverse);
+  color: var(--color-text-neutral-inverse-primary);
+} */
+
 body {
   position: relative;
   display: flex;
