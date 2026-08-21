@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
+import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
@@ -35,16 +36,16 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
     >
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
-        <button
-          type="button"
-          className={styles.closeButton}
+        <ButtonIcon
+          icon={<X size={16} weight="regular" />}
+          label={`Close ${title}`}
+          size="small"
           onClick={onClose}
-          aria-label={`Close ${title}`}
-        >
-          <X size={16} weight="regular" />
-        </button>
+        />
       </div>
-      {children}
+      <div className={styles.content}>
+        {children}
+      </div>
     </dialog>
   );
 }
