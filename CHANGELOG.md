@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://github.com/rahmanhp/calcsss/compare/v0.0.2...v0.0.3) (2026-08-21)
+
+
+### Features
+
+* add big changes in the app ([43344c2](https://github.com/rahmanhp/calcsss/commit/43344c2a31cc18ea56b3e58d09ff638c9a655ec2))
+
+
+### Bug Fixes
+
+* add tag version ([f62f654](https://github.com/rahmanhp/calcsss/commit/f62f654f2dda3dcb6b2038ad00c96a5b57880f25))
+* small fix ([278faff](https://github.com/rahmanhp/calcsss/commit/278faffcde1bfe1784388623d187426f1774705c))
+* small fix ([fde2e2f](https://github.com/rahmanhp/calcsss/commit/fde2e2f90af6918a8647a1279d176e8d3e857108))
+* small fix ([0dd604b](https://github.com/rahmanhp/calcsss/commit/0dd604bdd685d851d57231aed5a0179e3f623911))
+* small fix ([f5923cc](https://github.com/rahmanhp/calcsss/commit/f5923cc3c49253984c667756834d1122ae374f68))
+* small fix ([59c8964](https://github.com/rahmanhp/calcsss/commit/59c896413e3f0c553760d611c0ef5193a52f92a2))
+* small fix ([a045d9a](https://github.com/rahmanhp/calcsss/commit/a045d9a84b8bc8de6c3ce0491057925bb3058ff7))
+* small fix ([c70295c](https://github.com/rahmanhp/calcsss/commit/c70295c8ab108dd7372504eba1fa89b84a6de65d))
+* small fix ([2508362](https://github.com/rahmanhp/calcsss/commit/2508362ec7c50fe48e4e3a2c60dbc3c168d6b97a))
+* small fix ([6ed66cc](https://github.com/rahmanhp/calcsss/commit/6ed66cc4a4c373951b0266046cbdb77f017cd667))
+* small fix ([47be9a8](https://github.com/rahmanhp/calcsss/commit/47be9a810e29370d214f5185dceb14a9ac7ad263))
+* small fix ([d522f97](https://github.com/rahmanhp/calcsss/commit/d522f9788708b493ecaa4496ace05b48feb94f34))
+* small fix ([2b28044](https://github.com/rahmanhp/calcsss/commit/2b28044fb6a9086a8a39909cf3a5fea0a607802c))
+* small fix ([adbc6ae](https://github.com/rahmanhp/calcsss/commit/adbc6ae636db08e98228c1a1f572d5dec4262c43))
+
 ### [0.0.2](https://github.com/rahmanhp/calcsss/compare/v0.0.1...v0.0.2) (2026-08-16)
 
 
