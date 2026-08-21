@@ -1,6 +1,6 @@
 module.exports = {
   whatBump: (commits) => {
-    let level = 2; // default: patch
+    let level = 2;
     let breaking = false;
     let features = false;
 
@@ -14,9 +14,9 @@ module.exports = {
     });
 
     if (breaking) {
-      level = 0; // major
+      level = 0;
     } else if (features) {
-      level = 1; // minor
+      level = 1;
     }
 
     return { level };
