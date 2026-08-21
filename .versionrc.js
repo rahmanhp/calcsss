@@ -1,8 +1,9 @@
 module.exports = {
   whatBump: (commits) => {
-    let level = 2;
+    let level;
     let breaking = false;
     let features = false;
+    let fixes = false;
 
     commits.forEach((commit) => {
       if (commit.notes && commit.notes.length > 0) {
@@ -11,12 +12,17 @@ module.exports = {
       if (commit.type === "feat") {
         features = true;
       }
+      if (commit.type === "fix") {
+        fixes = true;
+      }
     });
 
     if (breaking) {
       level = 0;
     } else if (features) {
       level = 1;
+    } else if (fixes) {
+      level = 2;
     }
 
     return { level };
