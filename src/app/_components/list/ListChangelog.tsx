@@ -11,14 +11,21 @@ export function ListChangelog({ entries }: ListChangelogProps) {
       {entries.map((entry) => (
         <li key={entry.version} className={styles.entry}>
           <div className={styles.entryHeader}>
-            <span className={styles.version}>v{entry.version}</span>
+            <span className={styles.version}>Version {entry.version}</span>
             <span className={styles.date}>{entry.date}</span>
           </div>
-          <ul className={styles.changes}>
-            {entry.changes.map((change, index) => (
-              <li key={`${entry.version}-${index}`}>{change}</li>
+          <div className={styles.categoryGroup}>
+            {entry.categories.map((category, categoryIndex) => (
+              <div key={`${entry.version}-${categoryIndex}`} className={styles.category}>
+                <span className={styles.categoryName}>{category.name}:</span>
+                <ul className={styles.changes}>
+                  {category.changes.map((change, changeIndex) => (
+                    <li key={`${entry.version}-${categoryIndex}-${changeIndex}`}>{change}</li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </li>
       ))}
     </ul>
