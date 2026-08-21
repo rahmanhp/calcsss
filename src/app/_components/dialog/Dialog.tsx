@@ -44,7 +44,9 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
         />
       </div>
       <div className={styles.content}>
-        {children}
+        <div className={styles.contentScroll}>
+          {children}
+        </div>
       </div>
     </dialog>
   );
