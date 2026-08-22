@@ -67,9 +67,10 @@ export default function Calculator() {
     if (action === "evaluate") {
       if (!expression.trim()) return;
       try {
-        const evaluated = String(evaluateExpression(expression, angleMode));
+        const evaluated = String(evaluateExpression(nextExpression, angleMode));
+        setExpression(nextExpression);
         setResult(evaluated);
-        setHistory(saveHistoryEntry({ expression, result: evaluated }));
+        setHistory(saveHistoryEntry({ expression: nextExpression, result: evaluated }));
       } catch {
         setResult("Error");
       }

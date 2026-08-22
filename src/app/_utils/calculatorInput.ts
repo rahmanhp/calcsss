@@ -8,6 +8,24 @@ const BINARY_OPERATORS = ["+", "−", "×", "÷"];
 const POSTFIX_OPERATORS = ["%", "!", "²"];
 const NEGATIVE_PLACEHOLDER_PATTERN = /\(-\d*\.?\d*\)$/;
 
+function closeUnbalancedParens(expression: string): string {
+  const openCount = (expression.match(/\(/g) || []).length;
+  const closeCount = (expression.match(/\)/g) || []).length;
+  const missing = openCount - closeCount;
+  return missing > 0 ? expression + ")".repeat(missing) : expression;
+}
+
+function isInvalidPostfixPosition(expression: string): boolean {
+  const last = expression.slice(-1);
+  return (
+    !expression ||
+    BINARY_OPERATORS.includes(last) ||
+    last === "(" ||
+    POSTFIX_OPERATORS.includes(last) ||
+    last === "^"
+  );
+}
+
 function insertBeforeNegativePlaceholderClose(expression: string, insertion: string): string | null {
   const hasPercent = expression.endsWith("%");
   const base = hasPercent ? expression.slice(0, -1) : expression;
@@ -23,26 +41,29 @@ export function applyCalculatorInput(expression: string, value: string): Calcula
     case "CE":
       return { expression: removeLastToken(expression) };
     case "=":
-      return { expression, action: "evaluate" };
+      return { expression: closeUnbalancedParens(expression), action: "evaluate" };
     case "±":
       return { expression: toggleLastNumberSign(expression) };
     case "1/x":
       return { expression: wrapLastNumberInReciprocal(expression) };
-    case "x²":
+    case "x²": {
+      if (isInvalidPostfixPosition(expression)) return { expression };
       return { expression: expression + "²" };
-    case "x^y":
+    }
+    case "x^y": {
+      if (isInvalidPostfixPosition(expression)) return { expression };
       return { expression: expression + "^" };
+    }
     case "√":
       return { expression: expression + "√(" };
-    case "n!":
+    case "n!": {
+      if (isInvalidPostfixPosition(expression)) return { expression };
       return { expression: expression + "!" };
+    }
     case "EXP":
       return { expression: expression + "×10^" };
     case "%": {
-      const last = expression.slice(-1);
-      if (!expression || BINARY_OPERATORS.includes(last) || last === "(" || POSTFIX_OPERATORS.includes(last)) {
-        return { expression };
-      }
+      if (isInvalidPostfixPosition(expression)) return { expression };
       return { expression: expression + value };
     }
     case ".": {
@@ -128,9 +149,12 @@ function toggleLastNumberSign(expression: string): string {
 }
 
 function wrapLastNumberInReciprocal(expression: string): string {
-  const match = expression.match(LAST_NUMBER_PATTERN);
+  const hasPercent = expression.endsWith("%");
+  const base = hasPercent ? expression.slice(0, -1) : expression;
+  const match = base.match(LAST_NUMBER_PATTERN);
   if (!match) return expression;
   const token = match[0];
-  const prefix = expression.slice(0, expression.length - token.length);
-  return `${prefix}(1/${token})`;
+  const prefix = base.slice(0, base.length - token.length);
+  const wrapped = `${prefix}(1/${token})`;
+  return hasPercent ? wrapped + "%" : wrapped;
 }
