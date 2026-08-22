@@ -5,6 +5,7 @@ import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
 import { DisplayCalculator } from "@/app/_components/display";
 import { Dropdown, DropdownCategory, DropdownGroup, DropdownItem, DropdownItemGroup } from "@/app/_components/dropdown";
+import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelCalculator.module.css";
 
 export type CalculatorMode = "standard" | "scientific";
@@ -61,14 +62,16 @@ export function PanelCalculator({
             </DropdownItemGroup>
           </DropdownGroup>
         </Dropdown>
-        <ButtonIcon
-          icon={<ClockCounterClockwise weight="regular" />}
-          label={isHistoryOpen ? "Hide history" : "Show history"}
-          size="small"
-          inverse
-          aria-pressed={isHistoryOpen}
-          onClick={onToggleHistory}
-        />
+        <TooltipTrigger label={isHistoryOpen ? "Close history" : "Open history"}>
+          <ButtonIcon
+            icon={<ClockCounterClockwise weight="regular" />}
+            label={isHistoryOpen ? "Hide history" : "Show history"}
+            size="small"
+            inverse
+            aria-pressed={isHistoryOpen}
+            onClick={onToggleHistory}
+          />
+        </TooltipTrigger>
       </div>
       <DisplayCalculator expression={expression} result={result} />
       {mode === "standard" ? (

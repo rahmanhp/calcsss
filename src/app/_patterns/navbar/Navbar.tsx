@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun, Monitor } from "@phosphor-icons/react";
-import { LogoWordmark } from "@/app/_components/logo";
 import { ButtonIcon } from "@/app/_components/button";
+import { LogoWordmark } from "@/app/_components/logo";
+import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./Navbar.module.css";
 
 type NavbarTheme = "light" | "dark" | "system";
@@ -63,18 +64,20 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
   return (
     <nav className={styles.navbar} data-theme={resolvedTheme}>
       <LogoWordmark theme={resolvedTheme} />
-      <ButtonIcon
-        icon={
-          <span className={styles.themeIconStack}>
-            <Monitor weight="regular" className={styles.themeIcon} data-icon="system" />
-            <Sun weight="regular" className={styles.themeIcon} data-icon="light" />
-            <Moon weight="regular" className={styles.themeIcon} data-icon="dark" />
-          </span>
-        }
-        label={THEME_LABEL[theme]}
-        theme={resolvedTheme}
-        onClick={handleThemeToggle}
-      />
+      <TooltipTrigger label="Change theme" position="bottom">
+        <ButtonIcon
+          icon={
+            <span className={styles.themeIconStack}>
+              <Monitor weight="regular" className={styles.themeIcon} data-icon="system" />
+              <Sun weight="regular" className={styles.themeIcon} data-icon="light" />
+              <Moon weight="regular" className={styles.themeIcon} data-icon="dark" />
+            </span>
+          }
+          label={THEME_LABEL[theme]}
+          theme={resolvedTheme}
+          onClick={handleThemeToggle}
+        />
+      </TooltipTrigger>
     </nav>
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
 import { tokenizeForDisplay } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
 import { useSnackbar } from "@/app/_components/snackbar";
-import { Tooltip } from "@/app/_components/tooltip";
+import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
 
 interface PanelHistoryProps {
@@ -18,27 +18,6 @@ interface PanelHistoryProps {
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
-
-function TooltipTrigger({ label, children }: { label: string; children: ReactNode }) {
-  const [isVisible, setIsVisible] = useState(false);
-
-  return (
-    <span
-      className={styles.tooltipTrigger}
-      onMouseEnter={() => setIsVisible(true)}
-      onMouseLeave={() => setIsVisible(false)}
-      onFocus={() => setIsVisible(true)}
-      onBlur={() => setIsVisible(false)}
-    >
-      {children}
-      {isVisible && (
-        <span className={styles.tooltipAnchor}>
-          <Tooltip message={label} />
-        </span>
-      )}
-    </span>
-  );
-}
 
 export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
@@ -76,21 +55,25 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: Pa
       <div className={styles.header}>
         <span className={styles.title}>History</span>
         <div className={styles.headerActions}>
-          <ButtonIcon
-            icon={<Trash weight="regular" />}
-            label="Clear history"
-            size="small"
-            inverse
-            disabled={entries.length === 0}
-            onClick={onClearHistory}
-          />
-          <ButtonIcon
-            icon={<X weight="regular" />}
-            label="Close history"
-            size="small"
-            inverse
-            onClick={onClose}
-          />
+          <TooltipTrigger label="Delete all calculations">
+            <ButtonIcon
+              icon={<Trash weight="regular" />}
+              label="Clear history"
+              size="small"
+              inverse
+              disabled={entries.length === 0}
+              onClick={onClearHistory}
+            />
+          </TooltipTrigger>
+          <TooltipTrigger label="Close history">
+            <ButtonIcon
+              icon={<X weight="regular" />}
+              label="Close history"
+              size="small"
+              inverse
+              onClick={onClose}
+            />
+          </TooltipTrigger>
         </div>
       </div>
       {entries.length === 0 ? (

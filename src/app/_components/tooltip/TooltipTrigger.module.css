@@ -1,0 +1,22 @@
+.tooltipTrigger {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltipAnchorTop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tooltipAnchorBottom {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

@@ -6,6 +6,15 @@ export interface CalculatorInputResult {
 const FUNCTION_VALUES = ["sin", "cos", "tan", "log", "ln"];
 const BINARY_OPERATORS = ["+", "−", "×", "÷"];
 const POSTFIX_OPERATORS = ["%", "!", "²"];
+const NEGATIVE_PLACEHOLDER_PATTERN = /\(-\d*\.?\d*\)$/;
+
+function insertBeforeNegativePlaceholderClose(expression: string, insertion: string): string | null {
+  const hasPercent = expression.endsWith("%");
+  const base = hasPercent ? expression.slice(0, -1) : expression;
+  if (!NEGATIVE_PLACEHOLDER_PATTERN.test(base)) return null;
+  const updated = base.slice(0, -1) + insertion + ")";
+  return hasPercent ? updated + "%" : updated;
+}
 
 export function applyCalculatorInput(expression: string, value: string): CalculatorInputResult {
   switch (value) {
@@ -37,6 +46,17 @@ export function applyCalculatorInput(expression: string, value: string): Calcula
       return { expression: expression + value };
     }
     case ".": {
+      const hasPercent = expression.endsWith("%");
+      const base = hasPercent ? expression.slice(0, -1) : expression;
+      if (NEGATIVE_PLACEHOLDER_PATTERN.test(base)) {
+        const inner = base.slice(0, -1);
+        const openIndex = inner.lastIndexOf("(-");
+        const numberPart = inner.slice(openIndex + 2);
+        if (numberPart.includes(".")) return { expression };
+        const nextNumberPart = numberPart === "" ? "0." : numberPart + ".";
+        const updatedBase = inner.slice(0, openIndex + 2) + nextNumberPart + ")";
+        return { expression: hasPercent ? updatedBase + "%" : updatedBase };
+      }
       const lastSegment = expression.match(/[\d.]+$/);
       if (lastSegment && lastSegment[0].includes(".")) {
         return { expression };
@@ -54,12 +74,19 @@ export function applyCalculatorInput(expression: string, value: string): Calcula
       if (BINARY_OPERATORS.includes(value) && BINARY_OPERATORS.includes(expression.slice(-1))) {
         return { expression: expression.slice(0, -1) + value };
       }
+      if (/^\d$/.test(value)) {
+        const inserted = insertBeforeNegativePlaceholderClose(expression, value);
+        if (inserted !== null) return { expression: inserted };
+        if (expression.slice(-1) === "%") {
+          return { expression: expression.slice(0, -1) + value + "%" };
+        }
+      }
       return { expression: expression + value };
   }
 }
 
 const LAST_TOKEN_PATTERN =
-  /(sin\(|cos\(|tan\(|log\(|ln\(|√\(|\(-\d+(\.\d+)?\)|\(1\/\(?-?\d+(\.\d+)?\)?\)|\d+(\.\d+)?|[+\-×÷*/^%!²()]|π|e)$/;
+  /(sin\(|cos\(|tan\(|log\(|ln\(|√\(|\(-\d*(\.\d*)?\)|\(1\/\(?-?\d+(\.\d+)?\)?\)|\d+(\.\d+)?|[+\-×÷*/^%!²()]|π|e)$/;
 
 function removeLastToken(expression: string): string {
   const match = expression.match(LAST_TOKEN_PATTERN);
@@ -70,12 +97,14 @@ function removeLastToken(expression: string): string {
 const LAST_NUMBER_PATTERN = /(\(-\d+(\.\d+)?\)|-\d+(\.\d+)?|\d+(\.\d+)?|π|e)$/;
 
 function toggleLastNumberSign(expression: string): string {
+  if (expression.endsWith("(-)")) {
+    return expression.slice(0, -3);
+  }
   const match = expression.match(LAST_NUMBER_PATTERN);
   if (!match) {
     const last = expression.slice(-1);
-    if (last === "-") return expression.slice(0, -1);
     if (!expression || BINARY_OPERATORS.includes(last) || last === "(") {
-      return expression + "-";
+      return expression + "(-)";
     }
     return expression;
   }
