@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.1.0](https://github.com/rahmanhp/calcsss/compare/v3.0.0...v3.1.0) (2026-08-22)
+
+
+### Features
+
+* add styling dan functional ([964c73c](https://github.com/rahmanhp/calcsss/commit/964c73c9d4dd921f66225017b8b2f90fb8f2d871))
+
 ## [3.0.0](https://github.com/rahmanhp/calcsss/compare/v2.0.1...v3.0.0) (2026-08-22)
 
 
