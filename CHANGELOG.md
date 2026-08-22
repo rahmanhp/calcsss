@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.0.1](https://github.com/rahmanhp/calcsss/compare/v2.0.0...v2.0.1) (2026-08-22)
+
+
+### Bug Fixes
+
+* small fix ([ad07e3c](https://github.com/rahmanhp/calcsss/commit/ad07e3c680bdc5fd6dce31279a2cdae5a9e8de51))
+* small fix ([5061a4c](https://github.com/rahmanhp/calcsss/commit/5061a4c594190ebf7f2d4f30c81b5eaafe5646e3))
+* small fix ([d4d6332](https://github.com/rahmanhp/calcsss/commit/d4d6332e30d4aefaa10aaa1511c1bec403813e95))
+* small fix ([53ef455](https://github.com/rahmanhp/calcsss/commit/53ef455fa446152b0ccf5f2cfd651d33ec4ae679))
+* small fix ([4a782c7](https://github.com/rahmanhp/calcsss/commit/4a782c70a2967208e8e77f79e518671d4f0256c3))
+* small fix ([da27ba3](https://github.com/rahmanhp/calcsss/commit/da27ba377b37c9e676008ce48ee13863acacb82f))
+* small fix ([a39ddc5](https://github.com/rahmanhp/calcsss/commit/a39ddc5ca800b96400a7e659b1402767b83d90fc))
+* small fix ([0f7aeb1](https://github.com/rahmanhp/calcsss/commit/0f7aeb18719236d6e58e051a8547636c0db9461e))
+
 ## [2.0.0](https://github.com/rahmanhp/calcsss/compare/v1.1.0...v2.0.0) (2026-08-21)
 
 
