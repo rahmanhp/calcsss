@@ -5,6 +5,7 @@ export interface CalculatorInputResult {
 
 const FUNCTION_VALUES = ["sin", "cos", "tan", "log", "ln"];
 const BINARY_OPERATORS = ["+", "−", "×", "÷"];
+const POSTFIX_OPERATORS = ["%", "!", "²"];
 
 export function applyCalculatorInput(expression: string, value: string): CalculatorInputResult {
   switch (value) {
@@ -24,6 +25,28 @@ export function applyCalculatorInput(expression: string, value: string): Calcula
       return { expression: expression + "^" };
     case "√":
       return { expression: expression + "√(" };
+    case "n!":
+      return { expression: expression + "!" };
+    case "EXP":
+      return { expression: expression + "×10^" };
+    case "%": {
+      const last = expression.slice(-1);
+      if (!expression || BINARY_OPERATORS.includes(last) || last === "(" || POSTFIX_OPERATORS.includes(last)) {
+        return { expression };
+      }
+      return { expression: expression + value };
+    }
+    case ".": {
+      const lastSegment = expression.match(/[\d.]+$/);
+      if (lastSegment && lastSegment[0].includes(".")) {
+        return { expression };
+      }
+      const last = expression.slice(-1);
+      if (!expression || BINARY_OPERATORS.includes(last) || last === "(") {
+        return { expression: expression + "0." };
+      }
+      return { expression: expression + "." };
+    }
     default:
       if (FUNCTION_VALUES.includes(value)) {
         return { expression: expression + value + "(" };
@@ -44,14 +67,28 @@ function removeLastToken(expression: string): string {
   return expression.slice(0, expression.length - match[0].length);
 }
 
-const LAST_NUMBER_PATTERN = /(\(-\d+(\.\d+)?\)|\d+(\.\d+)?|π|e)$/;
+const LAST_NUMBER_PATTERN = /(\(-\d+(\.\d+)?\)|-\d+(\.\d+)?|\d+(\.\d+)?|π|e)$/;
 
 function toggleLastNumberSign(expression: string): string {
   const match = expression.match(LAST_NUMBER_PATTERN);
-  if (!match) return expression;
+  if (!match) {
+    const last = expression.slice(-1);
+    if (last === "-") return expression.slice(0, -1);
+    if (!expression || BINARY_OPERATORS.includes(last) || last === "(") {
+      return expression + "-";
+    }
+    return expression;
+  }
   const token = match[0];
   const prefix = expression.slice(0, expression.length - token.length);
-  const toggled = token.startsWith("(-") ? token.slice(2, -1) : `(-${token})`;
+  let toggled: string;
+  if (token.startsWith("(-")) {
+    toggled = token.slice(2, -1);
+  } else if (token.startsWith("-")) {
+    toggled = token.slice(1);
+  } else {
+    toggled = `(-${token})`;
+  }
   return prefix + toggled;
 }
 

@@ -16,6 +16,12 @@
   padding: 24px;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .title {
   color: var(--color-text-neutral-inverse-primary);
   font-family: var(--font-sans);
@@ -82,8 +88,6 @@
   min-height: 0;
   padding: 16px 24px;
   flex: 1;
-  display: flex;
-  flex-direction: column;
   overflow-y: auto;
 }
 
@@ -121,6 +125,13 @@
   gap: 8px;
 }
 
+.entryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
 .entryExpression {
   width: max-content;
   padding: 4px;
@@ -146,7 +157,14 @@
 }
 
 .equals {
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--color-fg-neutral-inverse-secondary);
   color: var(--color-text-brand-primary);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
 }
 
 .result {

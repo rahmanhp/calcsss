@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, MathOperations, X } from "@phosphor-icons/react";
+import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
 import { tokenizeForDisplay } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
@@ -11,7 +11,9 @@ import styles from "./PanelHistory.module.css";
 
 interface PanelHistoryProps {
   entries: HistoryEntry[];
+  maxHeight?: number | null;
   onClose: () => void;
+  onClearHistory: () => void;
 }
 
 const COPIED_RESET_MS = 3000;
@@ -38,7 +40,7 @@ function TooltipTrigger({ label, children }: { label: string; children: ReactNod
   );
 }
 
-export function PanelHistory({ entries, onClose }: PanelHistoryProps) {
+export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,16 +72,26 @@ export function PanelHistory({ entries, onClose }: PanelHistoryProps) {
   };
 
   return (
-    <div className={styles.panelHistory}>
+    <div className={styles.panelHistory} style={maxHeight ? { maxHeight } : undefined}>
       <div className={styles.header}>
         <span className={styles.title}>History</span>
-        <ButtonIcon
-          icon={<X weight="regular" />}
-          label="Close history"
-          size="small"
-          inverse
-          onClick={onClose}
-        />
+        <div className={styles.headerActions}>
+          <ButtonIcon
+            icon={<Trash weight="regular" />}
+            label="Clear history"
+            size="small"
+            inverse
+            disabled={entries.length === 0}
+            onClick={onClearHistory}
+          />
+          <ButtonIcon
+            icon={<X weight="regular" />}
+            label="Close history"
+            size="small"
+            inverse
+            onClick={onClose}
+          />
+        </div>
       </div>
       {entries.length === 0 ? (
         <div className={styles.emptyState}>
@@ -95,15 +107,17 @@ export function PanelHistory({ entries, onClose }: PanelHistoryProps) {
             <ul className={styles.list}>
               {entries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>
-                  <div className={styles.entryExpression}>
-                    {tokenizeForDisplay(entry.expression).map((token, index) => (
-                      <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
-                        {token.text}
-                      </span>
-                    ))}
-                    <span className={styles.equals}>=</span>
+                  <div className={styles.entryRow}>
+                    <div className={styles.entryExpression}>
+                      {tokenizeForDisplay(entry.expression).map((token, index) => (
+                        <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
+                          {token.text}
+                        </span>
+                      ))}
+                    </div>
+                    <div className={styles.equals}>=</div>
+                    <div className={styles.result}>{entry.result}</div>
                   </div>
-                  <span className={styles.result}>{entry.result}</span>
                   <div className={styles.entryFooter}>
                     <TooltipTrigger label="Copy">
                       <ButtonIconHelper

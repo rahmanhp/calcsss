@@ -25,11 +25,12 @@
 }
 
 .buttonIconHelper[data-inverse="true"] {
+  background: transparent;
   color: var(--color-icon-neutral-inverse-secondary);
 }
 
 .buttonIconHelper[data-inverse="true"]:hover {
-  background: var(--color-fg-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-inverse-secondary);
   color: var(--color-icon-neutral-inverse-primary);
 }
 

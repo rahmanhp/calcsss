@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
-import { loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
+import { clearHistory, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
 import { PanelCalculator, PanelHistory, type CalculatorMode } from "@/app/_components/panel";
 import styles from "./Calculator.module.css";
@@ -16,6 +16,8 @@ export default function Calculator() {
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [calculatorHeight, setCalculatorHeight] = useState<number | null>(null);
+  const calculatorPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
@@ -25,6 +27,16 @@ export default function Calculator() {
     setHistory(loadHistory());
   }, []);
 
+  useEffect(() => {
+    const node = calculatorPanelRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setCalculatorHeight(entry.contentRect.height);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const handleModeChange = (nextMode: CalculatorMode) => {
     setMode(nextMode);
     localStorage.setItem(CALCULATOR_MODE_KEY, nextMode);
@@ -32,6 +44,7 @@ export default function Calculator() {
 
   const handleToggleHistory = () => setIsHistoryOpen((prev) => !prev);
   const handleCloseHistory = () => setIsHistoryOpen(false);
+  const handleClearHistory = () => setHistory(clearHistory());
 
   const handleInput = (value: string) => {
     if (value === "Rad" || value === "Deg") {
@@ -68,17 +81,26 @@ export default function Calculator() {
 
   return (
     <div className={styles.calculator}>
-      <PanelCalculator
-        mode={mode}
-        isHistoryOpen={isHistoryOpen}
-        expression={expression}
-        result={result}
-        angleMode={angleMode}
-        onModeChange={handleModeChange}
-        onToggleHistory={handleToggleHistory}
-        onInput={handleInput}
-      />
-      {isHistoryOpen && <PanelHistory entries={history} onClose={handleCloseHistory} />}
+      <div ref={calculatorPanelRef}>
+        <PanelCalculator
+          mode={mode}
+          isHistoryOpen={isHistoryOpen}
+          expression={expression}
+          result={result}
+          angleMode={angleMode}
+          onModeChange={handleModeChange}
+          onToggleHistory={handleToggleHistory}
+          onInput={handleInput}
+        />
+      </div>
+      {isHistoryOpen && (
+        <PanelHistory
+          entries={history}
+          maxHeight={calculatorHeight}
+          onClose={handleCloseHistory}
+          onClearHistory={handleClearHistory}
+        />
+      )}
     </div>
   );
 }

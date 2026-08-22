@@ -25,7 +25,7 @@
 }
 
 .buttonIcon[data-inverse="true"] {
-  border-color: var(--color-border-neutral-inverse-tertiary);
+  border: 1px solid var(--color-border-neutral-inverse-tertiary);
   background: var(--color-fg-neutral-inverse-primary);
   color: var(--color-icon-neutral-inverse-primary);
 }
@@ -35,6 +35,8 @@
 }
 
 .buttonIcon[data-inverse="true"]:disabled {
+  border: none;
+  background: transparent;
   color: var(--color-icon-neutral-inverse-secondary);
 }
 

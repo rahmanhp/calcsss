@@ -31,6 +31,12 @@ export function saveHistoryEntry(entry: { expression: string; result: string }):
   return next;
 }
 
+export function clearHistory(): HistoryEntry[] {
+  if (typeof window === "undefined") return [];
+  localStorage.removeItem(HISTORY_STORAGE_KEY);
+  return [];
+}
+
 export function formatRelativeTime(timestamp: number, now: number = Date.now()): string {
   const diffSeconds = Math.max(0, Math.floor((now - timestamp) / 1000));
 
