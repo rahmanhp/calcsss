@@ -66,3 +66,126 @@
   font-size: 16px;
   line-height: 100%;
 }
+
+.content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 16px;
+  background: var(--color-fg-neutral-inverse-primary);
+  overflow: hidden;
+}
+
+.contentScroll {
+  min-height: 0;
+  padding: 16px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.content::before,
+.content::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 16px;
+  pointer-events: none;
+}
+
+.content::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--color-fg-neutral-inverse-primary), transparent);
+}
+
+.content::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--color-fg-neutral-inverse-primary), transparent);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entryExpression {
+  width: max-content;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-fg-neutral-inverse-secondary);
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
+}
+
+.value {
+  color: inherit;
+}
+
+.operator {
+  color: var(--color-text-brand-primary);
+}
+
+.equals {
+  color: var(--color-text-brand-primary);
+}
+
+.result {
+  width: max-content;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--color-fg-neutral-inverse-secondary);
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
+}
+
+.entryFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timestamp {
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
+  cursor: default;
+}
+
+.tooltipTrigger {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltipAnchor {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

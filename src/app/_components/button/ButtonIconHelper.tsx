@@ -7,6 +7,7 @@ interface ButtonIconHelperProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   icon: ReactNode;
   label: string;
   theme?: ButtonIconHelperTheme;
+  inverse?: boolean;
   disabled?: boolean;
 }
 
@@ -14,6 +15,7 @@ export function ButtonIconHelper({
   icon,
   label,
   theme = "dark",
+  inverse = false,
   disabled = false,
   ...props
 }: ButtonIconHelperProps) {
@@ -23,6 +25,7 @@ export function ButtonIconHelper({
       className={styles.buttonIconHelper}
       aria-label={label}
       data-theme={theme}
+      data-inverse={inverse}
       disabled={disabled}
       {...props}
     >

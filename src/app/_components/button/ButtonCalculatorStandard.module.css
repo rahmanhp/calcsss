@@ -37,3 +37,8 @@
 .buttonCalculatorStandard[data-variant="neutral-secondary"]:hover {
   background: var(--color-fg-neutral-inverse-quaternary);
 }
+
+.buttonCalculatorStandard[data-pressed="true"] {
+  background: var(--color-fg-neutral-inverse-quaternary);
+  transform: scale(0.9);
+}

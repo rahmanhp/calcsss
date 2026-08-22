@@ -6,6 +6,7 @@ import { CardNotification } from "@/app/_components/card";
 import { Dialog } from "@/app/_components/dialog";
 import { ListChangelog } from "@/app/_components/list";
 import { SinglePageNotice } from "@/app/_components/single-page-notice";
+import { SnackbarProvider } from "@/app/_components/snackbar";
 import { Footer } from "@/app/_patterns/footer";
 import { Navbar } from "@/app/_patterns/navbar";
 import { SectionHero } from "@/app/_patterns/section-hero";
@@ -46,7 +47,7 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
   };
 
   return (
-    <>
+    <SnackbarProvider>
       <Navbar />
       <SectionHero />
       <Footer onOpenChangelog={handleOpenChangelog} />
@@ -67,6 +68,6 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
           <ListChangelog entries={changelogEntries} />
         </Dialog>
       )}
-    </>
+    </SnackbarProvider>
   );
 }

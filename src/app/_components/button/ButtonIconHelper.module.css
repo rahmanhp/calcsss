@@ -24,6 +24,20 @@
   pointer-events: none;
 }
 
+.buttonIconHelper[data-inverse="true"] {
+  color: var(--color-icon-neutral-inverse-secondary);
+}
+
+.buttonIconHelper[data-inverse="true"]:hover {
+  background: var(--color-fg-neutral-inverse-tertiary);
+  color: var(--color-icon-neutral-inverse-primary);
+}
+
+.buttonIconHelper[data-inverse="true"]:disabled {
+  background: transparent;
+  color: var(--color-icon-neutral-inverse-tertiary);
+}
+
 .buttonIconHelper > svg {
   width: 16px;
   height: 16px;

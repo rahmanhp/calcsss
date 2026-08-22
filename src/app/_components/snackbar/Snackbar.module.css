@@ -1,8 +1,4 @@
 .snackbar {
-  position: fixed;
-  right: 40px;
-  bottom: 40px;
-  z-index: 100;
   padding: 8px 12px;
   display: inline-flex;
   align-items: center;
@@ -37,18 +33,4 @@
 .closeButton > svg {
   width: 100%;
   height: 100%;
-}
-
-@media (max-width: 768px) {
-  .snackbar {
-    right: 32px;
-    bottom: 32px;
-  }
-}
-
-@media (max-width: 425px) {
-  .snackbar {
-    right: 24px;
-    bottom: 24px;
-  }
 }
