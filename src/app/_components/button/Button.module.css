@@ -1,10 +1,10 @@
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: fit-content;
   height: 40px;
   padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 400px;
   font-family: var(--font-sans);
   font-weight: 400;

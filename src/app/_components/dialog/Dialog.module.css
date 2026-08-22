@@ -24,11 +24,11 @@
 }
 
 .header {
+  padding: 16px 24px;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
 }
 
 .title {
@@ -52,9 +52,9 @@
 }
 
 .contentScroll {
-  flex: 1;
   min-height: 0;
   padding: 16px 24px;
+  flex: 1;
   overflow-y: auto;
 }
 
@@ -64,9 +64,9 @@
   position: absolute;
   left: 0;
   right: 0;
+  z-index: 1;
   height: 16px;
   pointer-events: none;
-  z-index: 1;
 }
 
 .content::before {

@@ -39,3 +39,48 @@
   line-height: 125%;
   text-align: center;
 }
+
+@media (max-width: 1024px) {
+  .section {
+    padding: 144px 40px 72px;
+    gap: 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 112px 32px 56px;
+    gap: 48px;
+  }
+
+  .headingGroup {
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 44px;
+  }
+
+  .caption {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 425px) {
+  .section {
+    padding: 88px 24px 40px;
+    gap: 32px;
+  }
+
+  .headingGroup {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .caption {
+    font-size: 14px;
+  }
+}
