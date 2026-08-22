@@ -10,6 +10,7 @@ interface ButtonIconProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   icon: ReactNode;
   label: string;
   theme?: ButtonIconTheme;
+  inverse?: boolean;
   size?: ButtonIconSize;
   disabled?: boolean;
 }
@@ -18,6 +19,7 @@ export function ButtonIcon({
   icon,
   label,
   theme = "dark",
+  inverse = false,
   size = "large",
   disabled = false,
   ...props
@@ -26,9 +28,10 @@ export function ButtonIcon({
     <button
       type="button"
       className={styles.buttonIcon}
-      data-theme={theme}
-      data-size={size}
       aria-label={label}
+      data-theme={theme}
+      data-inverse={inverse}
+      data-size={size}
       disabled={disabled}
       {...props}
     >

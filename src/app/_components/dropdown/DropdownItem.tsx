@@ -4,17 +4,19 @@ import type { ReactNode } from "react";
 import styles from "./DropdownItem.module.css";
 
 interface DropdownItemProps {
+  inverse?: boolean;
   icon: ReactNode;
   selected?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }
 
-export function DropdownItem({ icon, selected = false, onClick, children }: DropdownItemProps) {
+export function DropdownItem({ icon, selected = false, inverse = false, onClick, children }: DropdownItemProps) {
   return (
     <button
       type="button"
       data-dropdown-item
+      data-inverse={inverse}
       data-selected={selected}
       className={styles.dropdownItem}
       role="menuitemradio"

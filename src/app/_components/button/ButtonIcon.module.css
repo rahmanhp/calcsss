@@ -24,9 +24,18 @@
   pointer-events: none;
 }
 
-.buttonIcon > svg {
-  width: 24px;
-  height: 24px;
+.buttonIcon[data-inverse="true"] {
+  border-color: var(--color-border-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-inverse-primary);
+  color: var(--color-icon-neutral-inverse-primary);
+}
+
+.buttonIcon[data-inverse="true"]:hover {
+  background: var(--color-fg-neutral-inverse-tertiary);
+}
+
+.buttonIcon[data-inverse="true"]:disabled {
+  color: var(--color-icon-neutral-inverse-secondary);
 }
 
 .buttonIcon[data-size="large"] {
@@ -34,24 +43,29 @@
   height: 40px;
 }
 
-.buttonIcon[data-size="large"] > svg {
-  width: 24px;
-  height: 24px;
-}
-
 .buttonIcon[data-size="medium"] {
   width: 32px;
   height: 32px;
 }
 
-.buttonIcon[data-size="medium"] > svg {
-  width: 16px;
-  height: 16px;
-}
-
 .buttonIcon[data-size="small"] {
   width: 32px;
   height: 32px;
+}
+
+.buttonIcon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.buttonIcon[data-size="large"] > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.buttonIcon[data-size="medium"] > svg {
+  width: 16px;
+  height: 16px;
 }
 
 .buttonIcon[data-size="small"] > svg {

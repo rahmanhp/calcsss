@@ -51,3 +51,23 @@
   border-radius: 16px;
   background: var(--color-fg-neutral-primary);
 }
+
+.dropdown[data-inverse="true"] .trigger {
+  border-color: var(--color-border-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-inverse-primary);
+  color: var(--color-text-neutral-inverse-primary);
+}
+
+.dropdown[data-inverse="true"] .trigger:hover,
+.dropdown[data-inverse="true"] .trigger[aria-expanded="true"] {
+  background: var(--color-fg-neutral-inverse-tertiary);
+}
+
+.dropdown[data-inverse="true"] .trigger > svg {
+  color: var(--color-icon-neutral-inverse-primary);
+}
+
+.dropdown[data-inverse="true"] .panel {
+  border-color: var(--color-border-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-inverse-primary);
+}

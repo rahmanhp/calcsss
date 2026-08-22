@@ -25,6 +25,14 @@
   background: var(--color-fg-brand-tertiary);
 }
 
+.dropdownItem[data-inverse="true"] {
+  color: var(--color-text-neutral-inverse-primary);
+}
+
+.dropdownItem[data-inverse="true"] .icon {
+  color: var(--color-icon-neutral-inverse-primary);
+}
+
 .dropdownItem[data-selected="true"] {
   background: var(--color-fg-brand-quaternary);
 }

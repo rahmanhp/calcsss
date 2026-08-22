@@ -1,0 +1,68 @@
+.panelHistory {
+  width: 328px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--color-fg-neutral-inverse-secondary);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+}
+
+.title {
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
+}
+
+.emptyState {
+  min-height: 280px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 24px;
+  border-radius: 16px;
+  background: var(--color-fg-neutral-inverse-primary);
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 80px;
+  height: 80px;
+  color: var(--color-fg-brand-primary);
+}
+
+.emptyInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.emptyTitle {
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 100%;
+}
+
+.emptyCaption {
+  color: var(--color-text-neutral-inverse-secondary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
+}

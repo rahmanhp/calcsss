@@ -14,6 +14,24 @@
   cursor: pointer;
 }
 
+.button[data-inverse="true"][data-variant="brand"] {
+  color: var(--color-text-neutral-inverse-primary);
+}
+
+.button[data-inverse="true"][data-variant="neutral"] {
+  border-color: var(--color-border-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-inverse-primary);
+  color: var(--color-text-neutral-inverse-primary);
+}
+
+.button[data-inverse="true"][data-variant="neutral"]:hover:not([aria-disabled="true"]) {
+  background: var(--color-fg-neutral-inverse-tertiary);
+}
+
+.button[data-inverse="true"][aria-disabled="true"] {
+  color: var(--color-text-neutral-inverse-secondary);
+}
+
 .button[data-variant="brand"] {
   background: var(--color-fg-brand-primary);
   color: var(--color-text-neutral-primary);
@@ -33,18 +51,6 @@
   background: var(--color-fg-neutral-tertiary);
 }
 
-.button[aria-disabled="true"] {
-  border: none;
-  background: transparent;
-  color: var(--color-text-neutral-secondary);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.button[data-full-width="true"] {
-  width: 100%;
-}
-
 .button[data-size="large"] {
   height: 40px;
   font-size: 20px;
@@ -61,6 +67,18 @@
   height: 32px;
   font-size: 14px;
   line-height: 16px;
+}
+
+.button[aria-disabled="true"] {
+  border: none;
+  background: transparent;
+  color: var(--color-text-neutral-secondary);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.button[data-full-width="true"] {
+  width: 100%;
 }
 
 @media (max-width: 768px) {

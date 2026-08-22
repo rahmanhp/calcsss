@@ -25,8 +25,8 @@ export function Snackbar({
         <button
           type="button"
           className={styles.closeButton}
-          onClick={onClose}
           aria-label="Dismiss"
+          onClick={onClose}
         >
           <X size={12} weight="regular" />
         </button>

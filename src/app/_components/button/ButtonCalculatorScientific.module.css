@@ -6,7 +6,7 @@
   height: 32px;
   border: none;
   border-radius: 400px;
-  color: var(--color-text-neutral-primary);
+  color: var(--color-text-neutral-inverse-primary);
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 16px;
@@ -23,17 +23,17 @@
 }
 
 .buttonCalculatorScientific[data-variant="neutral-primary"] {
-  background: var(--color-fg-neutral-primary);
+  background: var(--color-fg-neutral-inverse-primary);
 }
 
 .buttonCalculatorScientific[data-variant="neutral-primary"]:hover {
-  background: var(--color-fg-neutral-quaternary);
+  background: var(--color-fg-neutral-inverse-quaternary);
 }
 
 .buttonCalculatorScientific[data-variant="neutral-secondary"] {
-  background: var(--color-fg-neutral-tertiary);
+  background: var(--color-fg-neutral-inverse-tertiary);
 }
 
 .buttonCalculatorScientific[data-variant="neutral-secondary"]:hover {
-  background: var(--color-fg-neutral-quaternary);
+  background: var(--color-fg-neutral-inverse-quaternary);
 }

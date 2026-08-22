@@ -34,8 +34,8 @@ export function CardNotification({
             <button
               type="button"
               className={styles.closeButton}
-              onClick={onClose}
               aria-label="Dismiss"
+              onClick={onClose}
             >
               <X size={16} weight="regular" />
             </button>

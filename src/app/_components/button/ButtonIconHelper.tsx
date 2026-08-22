@@ -21,8 +21,8 @@ export function ButtonIconHelper({
     <button
       type="button"
       className={styles.buttonIconHelper}
-      data-theme={theme}
       aria-label={label}
+      data-theme={theme}
       disabled={disabled}
       {...props}
     >

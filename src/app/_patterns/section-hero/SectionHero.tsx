@@ -1,3 +1,4 @@
+import { Calculator } from "@/app/_patterns/calculator";
 import styles from "./SectionHero.module.css";
 
 export default function SectionHero() {
@@ -11,6 +12,7 @@ export default function SectionHero() {
           A calculator that counts in style. Every operate, every result, in motion.
         </p>
       </div>
+      <Calculator />
     </section>
   );
 }

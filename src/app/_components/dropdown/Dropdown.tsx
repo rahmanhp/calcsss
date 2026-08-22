@@ -6,10 +6,11 @@ import styles from "./Dropdown.module.css";
 
 interface DropdownProps {
   label: string;
+  inverse?: boolean;
   children: ReactNode;
 }
 
-export function Dropdown({ label, children }: DropdownProps) {
+export function Dropdown({ label, inverse = false, children }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function Dropdown({ label, children }: DropdownProps) {
   };
 
   return (
-    <div ref={rootRef} className={styles.dropdown}>
+    <div ref={rootRef} className={styles.dropdown} data-inverse={inverse}>
       <button
         ref={triggerRef}
         type="button"
@@ -56,7 +57,7 @@ export function Dropdown({ label, children }: DropdownProps) {
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <span className={styles.label}>{label}</span>
-        {isOpen ? <CaretUp size={16} weight="bold" /> : <CaretDown size={16} weight="bold" />}
+        {isOpen ? <CaretUp size={16} weight="regular" /> : <CaretDown size={16} weight="regular" />}
       </button>
       {isOpen && (
         <div className={styles.panel} role="menu" onClick={handlePanelClick}>

@@ -10,6 +10,7 @@ type ButtonSize = "large" | "medium" | "small";
 
 interface ButtonProps extends ComponentProps<typeof NextLink> {
   theme?: ButtonTheme;
+  inverse?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
@@ -22,6 +23,7 @@ export function Button({
   size = "large",
   disabled = false,
   fullWidth = false,
+  inverse = false,
   children,
   target,
   rel,
@@ -41,11 +43,12 @@ export function Button({
   return (
     <NextLink
       className={styles.button}
+      aria-disabled={disabled}
       data-theme={theme}
+      data-inverse={inverse}
       data-variant={variant}
       data-size={size}
       data-full-width={fullWidth}
-      aria-disabled={disabled}
       tabIndex={disabled ? -1 : undefined}
       target={target}
       rel={isNewTab ? rel ?? "noopener noreferrer" : rel}

@@ -26,11 +26,14 @@
   --color-border-neutral-primary: var(--color-white-0);
   --color-border-neutral-secondary: var(--color-midnight-black-400);
   --color-border-neutral-tertiary: var(--color-midnight-black-800);
+  --color-border-neutral-inverse-primary: var(--color-midnight-black-950);
+  --color-border-neutral-inverse-secondary: var(--color-midnight-black-500);
+  --color-border-neutral-inverse-tertiary: var(--color-midnight-black-100);
   /* Foreground */
   --color-fg-brand-primary: var(--color-vermilion-500);
   --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-950);
-  --color-fg-brand-quaternary: var(--color-vermilion-900);
+  --color-fg-brand-tertiary: var(--color-vermilion-50);
+  --color-fg-brand-quaternary: var(--color-vermilion-100);
   --color-fg-neutral-primary: var(--color-midnight-black-950);
   --color-fg-neutral-secondary: var(--color-midnight-black-900);
   --color-fg-neutral-tertiary: var(--color-midnight-black-800);
@@ -78,11 +81,14 @@
   --color-border-neutral-primary: var(--color-midnight-black-950);
   --color-border-neutral-secondary: var(--color-midnight-black-500);
   --color-border-neutral-tertiary: var(--color-midnight-black-100);
+  --color-border-neutral-inverse-primary: var(--color-white-0);
+  --color-border-neutral-inverse-secondary: var(--color-midnight-black-400);
+  --color-border-neutral-inverse-tertiary: var(--color-midnight-black-800);
   /* Foreground */
   --color-fg-brand-primary: var(--color-vermilion-500);
   --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-50);
-  --color-fg-brand-quaternary: var(--color-vermilion-100);
+  --color-fg-brand-tertiary: var(--color-vermilion-900);
+  --color-fg-brand-quaternary: var(--color-vermilion-950);
   --color-fg-neutral-primary: var(--color-white-0);
   --color-fg-neutral-secondary: var(--color-midnight-black-50);
   --color-fg-neutral-tertiary: var(--color-midnight-black-100);

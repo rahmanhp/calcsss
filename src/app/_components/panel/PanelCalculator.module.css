@@ -1,0 +1,33 @@
+.panelCalculator {
+  width: 328px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 24px;
+  border-radius: 16px;
+  background: var(--color-fg-neutral-inverse-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.display {
+  width: 100%;
+  height: 76px;
+  padding: 16px 8px;
+  border-radius: 8px;
+  background: var(--color-fg-neutral-inverse-primary);
+}
+
+.gridStandard,
+.gridScientific {
+  display: grid;
+  grid-template-columns: repeat(4, 64px);
+  justify-content: center;
+  gap: 8px;
+}
