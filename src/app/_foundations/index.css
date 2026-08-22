@@ -46,6 +46,8 @@
   /* Background */
   --color-bg-neutral: var(--color-midnight-black-950);
   --color-bg-neutral-inverse: var(--color-white-0);
+  /* Overlay */
+  --color-overlay-neutral-primary: rgba(14, 14, 14, 0.4);
 
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;
@@ -96,6 +98,8 @@
   /* Background */
   --color-bg-neutral: var(--color-white-0);
   --color-bg-neutral-inverse: var(--color-midnight-black-950);
+  /* Overlay */
+  --color-overlay-neutral-primary: rgba(255, 255, 255, 0.4);
 
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;

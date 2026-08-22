@@ -1,0 +1,10 @@
+.dropdownCategory {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 100%;
+}

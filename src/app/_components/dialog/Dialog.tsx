@@ -6,25 +6,17 @@ import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
-  open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function Dialog({ open, title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+    dialogRef.current?.showModal();
+  }, []);
 
   return (
     <dialog

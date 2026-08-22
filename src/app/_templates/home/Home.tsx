@@ -62,9 +62,11 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
       <Suspense fallback={null}>
         <SinglePageNotice />
       </Suspense>
-      <Dialog open={isDialogOpen} title="Changelog" onClose={handleCloseChangelog}>
-        <ListChangelog entries={changelogEntries} />
-      </Dialog>
+      {isDialogOpen && (
+        <Dialog title="Changelog" onClose={handleCloseChangelog}>
+          <ListChangelog entries={changelogEntries} />
+        </Dialog>
+      )}
     </>
   );
 }
