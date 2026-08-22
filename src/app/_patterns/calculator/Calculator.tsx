@@ -46,6 +46,11 @@ export default function Calculator() {
   const handleCloseHistory = () => setIsHistoryOpen(false);
   const handleClearHistory = () => setHistory(clearHistory());
 
+  const handleUseHistoryValue = (value: string) => {
+    setResult(null);
+    setExpression(value);
+  };
+
   const handleInput = (value: string) => {
     if (value === "Rad" || value === "Deg") {
       setAngleMode((prev) => (prev === "deg" ? "rad" : "deg"));
@@ -100,6 +105,7 @@ export default function Calculator() {
           maxHeight={calculatorHeight}
           onClose={handleCloseHistory}
           onClearHistory={handleClearHistory}
+          onUseValue={handleUseHistoryValue}
         />
       )}
     </div>

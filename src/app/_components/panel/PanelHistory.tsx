@@ -14,12 +14,13 @@ interface PanelHistoryProps {
   maxHeight?: number | null;
   onClose: () => void;
   onClearHistory: () => void;
+  onUseValue: (value: string) => void;
 }
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
 
-export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: PanelHistoryProps) {
+export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUseValue }: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -91,7 +92,19 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: Pa
               {entries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>
                   <div className={styles.entryRow}>
-                    <div className={styles.entryExpression}>
+                    <div
+                      className={styles.entryExpression}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Use this expression"
+                      onClick={() => onUseValue(entry.expression)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onUseValue(entry.expression);
+                        }
+                      }}
+                    >
                       {tokenizeForDisplay(entry.expression).map((token, index) => (
                         <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
                           {token.text}
@@ -99,7 +112,21 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory }: Pa
                       ))}
                     </div>
                     <div className={styles.equals}>=</div>
-                    <div className={styles.result}>{entry.result}</div>
+                    <div
+                      className={styles.result}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Use this result"
+                      onClick={() => onUseValue(entry.result)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onUseValue(entry.result);
+                        }
+                      }}
+                    >
+                      {entry.result}
+                    </div>
                   </div>
                   <div className={styles.entryFooter}>
                     <TooltipTrigger label="Copy">
