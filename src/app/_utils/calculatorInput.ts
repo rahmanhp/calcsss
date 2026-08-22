@@ -57,15 +57,14 @@ export function applyCalculatorInput(expression: string, value: string): Calcula
         const updatedBase = inner.slice(0, openIndex + 2) + nextNumberPart + ")";
         return { expression: hasPercent ? updatedBase + "%" : updatedBase };
       }
-      const lastSegment = expression.match(/[\d.]+$/);
+      const lastSegment = base.match(/[\d.]+$/);
       if (lastSegment && lastSegment[0].includes(".")) {
         return { expression };
       }
-      const last = expression.slice(-1);
-      if (!expression || BINARY_OPERATORS.includes(last) || last === "(") {
-        return { expression: expression + "0." };
-      }
-      return { expression: expression + "." };
+      const last = base.slice(-1);
+      const updatedBase =
+        !base || BINARY_OPERATORS.includes(last) || last === "(" ? base + "0." : base + ".";
+      return { expression: hasPercent ? updatedBase + "%" : updatedBase };
     }
     default:
       if (FUNCTION_VALUES.includes(value)) {
@@ -97,19 +96,25 @@ function removeLastToken(expression: string): string {
 const LAST_NUMBER_PATTERN = /(\(-\d+(\.\d+)?\)|-\d+(\.\d+)?|\d+(\.\d+)?|π|e)$/;
 
 function toggleLastNumberSign(expression: string): string {
-  if (expression.endsWith("(-)")) {
-    return expression.slice(0, -3);
+  const hasPercent = expression.endsWith("%");
+  const base = hasPercent ? expression.slice(0, -1) : expression;
+
+  if (base.endsWith("(-)")) {
+    const toggled = base.slice(0, -3);
+    return hasPercent ? toggled + "%" : toggled;
   }
-  const match = expression.match(LAST_NUMBER_PATTERN);
+
+  const match = base.match(LAST_NUMBER_PATTERN);
   if (!match) {
-    const last = expression.slice(-1);
-    if (!expression || BINARY_OPERATORS.includes(last) || last === "(") {
-      return expression + "(-)";
+    const last = base.slice(-1);
+    if (!base || BINARY_OPERATORS.includes(last) || last === "(") {
+      const toggled = base + "(-)";
+      return hasPercent ? toggled + "%" : toggled;
     }
     return expression;
   }
   const token = match[0];
-  const prefix = expression.slice(0, expression.length - token.length);
+  const prefix = base.slice(0, base.length - token.length);
   let toggled: string;
   if (token.startsWith("(-")) {
     toggled = token.slice(2, -1);
@@ -118,7 +123,8 @@ function toggleLastNumberSign(expression: string): string {
   } else {
     toggled = `(-${token})`;
   }
-  return prefix + toggled;
+  const result = prefix + toggled;
+  return hasPercent ? result + "%" : result;
 }
 
 function wrapLastNumberInReciprocal(expression: string): string {
