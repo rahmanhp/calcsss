@@ -10,7 +10,7 @@
   background: var(--color-fg-neutral-primary);
   color: var(--color-icon-neutral-primary);
   cursor: pointer;
-  transition: background-color 150ms ease-in-out;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
 }
 
 .buttonIcon:hover {

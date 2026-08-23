@@ -91,7 +91,7 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
                 <li key={entry.id} className={styles.entry}>
                   <div className={styles.entryRow}>
                     <div
-                      className={styles.entryExpression}
+                      className={`${styles.entryExpression} pressable`}
                       role="button"
                       tabIndex={0}
                       aria-label="Use this expression"
@@ -111,7 +111,7 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
                     </div>
                     <div className={styles.equals}>=</div>
                     <div
-                      className={styles.result}
+                      className={`${styles.result} pressable`}
                       role="button"
                       tabIndex={0}
                       aria-label="Use this result"

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
+
+const CLOSE_ANIMATION_MS = 150;
 
 interface DialogProps {
   title: string;
@@ -13,10 +15,16 @@ interface DialogProps {
 
 export function Dialog({ title, onClose, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
+
+  const handleCloseClick = () => {
+    setIsClosing(true);
+    setTimeout(onClose, CLOSE_ANIMATION_MS);
+  };
 
   return (
     <dialog
@@ -29,10 +37,10 @@ export function Dialog({ title, onClose, children }: DialogProps) {
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
         <ButtonIcon
-          icon={<X size={16} weight="regular" />}
+          icon={<X size={16} weight="regular" className={isClosing ? styles.iconClosing : undefined} />}
           label={`Close ${title}`}
           size="small"
-          onClick={onClose}
+          onClick={handleCloseClick}
         />
       </div>
       <div className={styles.content}>
