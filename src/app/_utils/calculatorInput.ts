@@ -31,9 +31,6 @@ function isInvalidPostfixPosition(tokens: CalcToken[]): boolean {
   return last.type === "operator" || last.type === "lparen" || last.type === "function" || last.type === "postfix";
 }
 
-// Trailing "%" berperilaku kayak suffix kosmetik — angka sebelumnya tetap bisa
-// diedit (lanjut digit/desimal, toggle sign, reciprocal), jadi kebanyakan
-// operasi "nembus" dia lewat helper ini.
 function splitTrailingPercent(tokens: CalcToken[]): { targetIndex: number; hasPercent: boolean } {
   const last = tokens[tokens.length - 1];
   const hasPercent = last?.type === "postfix" && last.value === "%";
