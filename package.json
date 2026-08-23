@@ -1,6 +1,6 @@
 {
   "name": "calcsss",
-  "version": "0.0.1",
+  "version": "0.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,8 +9,8 @@
     "lint": "eslint",
     "prepare": "husky",
     "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout dev",
-    "deploy": "npm run checkpoint && git checkout main && git pull origin main && git merge staging --no-edit && git push origin main && git checkout dev && git merge main --no-edit && git push origin dev",
-    "release": "npm run checkpoint && npx vercel --yes && git checkout main && git pull origin main && git merge staging --no-edit && standard-version && git checkout staging && git merge main --no-edit && git push origin staging && git checkout dev && git merge main --no-edit && git push origin dev"
+    "deploy": "npm run checkpoint && git checkout main && git pull origin main && git merge staging --no-edit && git push origin main && git checkout dev",
+    "release": "standard-version && git push --follow-tags origin dev && npx vercel --yes && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout main && git pull origin main && git merge staging --no-edit && git push --follow-tags origin main && git checkout dev"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
