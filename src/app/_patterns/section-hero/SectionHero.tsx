@@ -9,7 +9,7 @@ export default function SectionHero() {
           Simply. Calculate.
         </h1>
         <p className={styles.caption}>
-          A calculator that counts in style. Every operate, every result, in motion.
+          A calculator that counts in style. Every operation, every result, in motion.
         </p>
       </div>
       <Calculator />

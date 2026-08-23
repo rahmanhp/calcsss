@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
-import { tokenizeForDisplay } from "@/app/_utils/calculatorDisplay";
+import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, type HistoryEntry } from "@/app/_utils/calculatorHistory";
+import { stringToTokens } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
 import { useSnackbar } from "@/app/_components/snackbar";
 import { TooltipTrigger } from "@/app/_components/tooltip";
@@ -105,7 +106,7 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
                         }
                       }}
                     >
-                      {tokenizeForDisplay(entry.expression).map((token, index) => (
+                      {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
                         <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
                           {token.text}
                         </span>

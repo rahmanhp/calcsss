@@ -1,160 +1,190 @@
+import type { CalcToken } from "@/app/_utils/calculatorToken";
+
 export interface CalculatorInputResult {
-  expression: string;
+  tokens: CalcToken[];
   action?: "evaluate";
 }
 
 const FUNCTION_VALUES = ["sin", "cos", "tan", "log", "ln"];
-const BINARY_OPERATORS = ["+", "−", "×", "÷"];
-const POSTFIX_OPERATORS = ["%", "!", "²"];
-const NEGATIVE_PLACEHOLDER_PATTERN = /\(-\d*\.?\d*\)$/;
+const BINARY_OPERATOR_VALUES = ["+", "−", "×", "÷"];
+const NEGATIVE_PLACEHOLDER_PATTERN = /^\(-\d*\.?\d*\)$/;
+const OPEN_PLAIN_NUMBER_PATTERN = /^\d*\.?\d*$/;
+const WRAPPABLE_NUMBER_PATTERN = /^\d*\.?\d*$|^\(-\d*\.?\d*\)$/;
 
-function closeUnbalancedParens(expression: string): string {
-  const openCount = (expression.match(/\(/g) || []).length;
-  const closeCount = (expression.match(/\)/g) || []).length;
-  const missing = openCount - closeCount;
-  return missing > 0 ? expression + ")".repeat(missing) : expression;
+function replaceTokenAt(tokens: CalcToken[], index: number, token: CalcToken): CalcToken[] {
+  const next = [...tokens];
+  next[index] = token;
+  return next;
 }
 
-function isInvalidPostfixPosition(expression: string): boolean {
-  const last = expression.slice(-1);
-  return (
-    !expression ||
-    BINARY_OPERATORS.includes(last) ||
-    last === "(" ||
-    POSTFIX_OPERATORS.includes(last) ||
-    last === "^"
-  );
+function removeTokenAt(tokens: CalcToken[], index: number): CalcToken[] {
+  return [...tokens.slice(0, index), ...tokens.slice(index + 1)];
 }
 
-function insertBeforeNegativePlaceholderClose(expression: string, insertion: string): string | null {
-  const hasPercent = expression.endsWith("%");
-  const base = hasPercent ? expression.slice(0, -1) : expression;
-  if (!NEGATIVE_PLACEHOLDER_PATTERN.test(base)) return null;
-  const updated = base.slice(0, -1) + insertion + ")";
-  return hasPercent ? updated + "%" : updated;
+function isOpenPlainNumber(token: CalcToken | undefined): boolean {
+  return !!token && token.type === "number" && OPEN_PLAIN_NUMBER_PATTERN.test(token.value);
 }
 
-export function applyCalculatorInput(expression: string, value: string): CalculatorInputResult {
+function isInvalidPostfixPosition(tokens: CalcToken[]): boolean {
+  const last = tokens[tokens.length - 1];
+  if (!last) return true;
+  return last.type === "operator" || last.type === "lparen" || last.type === "function" || last.type === "postfix";
+}
+
+// Trailing "%" berperilaku kayak suffix kosmetik — angka sebelumnya tetap bisa
+// diedit (lanjut digit/desimal, toggle sign, reciprocal), jadi kebanyakan
+// operasi "nembus" dia lewat helper ini.
+function splitTrailingPercent(tokens: CalcToken[]): { targetIndex: number; hasPercent: boolean } {
+  const last = tokens[tokens.length - 1];
+  const hasPercent = last?.type === "postfix" && last.value === "%";
+  return { targetIndex: hasPercent ? tokens.length - 2 : tokens.length - 1, hasPercent };
+}
+
+function insertBeforeTrailingPercent(tokens: CalcToken[], hasPercent: boolean, token: CalcToken): CalcToken[] {
+  if (!hasPercent) return [...tokens, token];
+  return [...tokens.slice(0, tokens.length - 1), token, tokens[tokens.length - 1]];
+}
+
+function closeUnbalancedParens(tokens: CalcToken[]): CalcToken[] {
+  const opens = tokens.filter((token) => token.type === "function" || token.type === "lparen").length;
+  const closes = tokens.filter((token) => token.type === "rparen").length;
+  const missing = opens - closes;
+  if (missing <= 0) return tokens;
+  const closingTokens: CalcToken[] = Array.from({ length: missing }, () => ({ type: "rparen", value: ")" }));
+  return [...tokens, ...closingTokens];
+}
+
+function insertDigitIntoOpenNegativePlaceholder(tokens: CalcToken[], digit: string): CalcToken[] | null {
+  const { targetIndex } = splitTrailingPercent(tokens);
+  const target = tokens[targetIndex];
+  if (!target || target.type !== "number" || !NEGATIVE_PLACEHOLDER_PATTERN.test(target.value)) return null;
+  const inner = target.value.slice(2, -1);
+  return replaceTokenAt(tokens, targetIndex, { ...target, value: `(-${inner}${digit})` });
+}
+
+function insertDecimalPoint(tokens: CalcToken[]): CalcToken[] {
+  const { targetIndex, hasPercent } = splitTrailingPercent(tokens);
+  const target = tokens[targetIndex];
+
+  if (target?.type === "number" && NEGATIVE_PLACEHOLDER_PATTERN.test(target.value)) {
+    const inner = target.value.slice(2, -1);
+    if (inner.includes(".")) return tokens;
+    const nextInner = inner === "" ? "0." : `${inner}.`;
+    return replaceTokenAt(tokens, targetIndex, { ...target, value: `(-${nextInner})` });
+  }
+
+  if (isOpenPlainNumber(target) && !target!.value.includes(".")) {
+    return replaceTokenAt(tokens, targetIndex, { ...target!, value: `${target!.value}.` });
+  }
+
+  return insertBeforeTrailingPercent(tokens, hasPercent, { type: "number", value: "0." });
+}
+
+function toggleLastNumberSign(tokens: CalcToken[]): CalcToken[] {
+  const { targetIndex, hasPercent } = splitTrailingPercent(tokens);
+  const target = tokens[targetIndex];
+
+  if (target?.type === "number" && target.value === "(-)") {
+    return removeTokenAt(tokens, targetIndex);
+  }
+
+  if (!target || (target.type !== "number" && target.type !== "constant")) {
+    const canStartNegative = !target || target.type === "operator" || target.type === "lparen" || target.type === "function";
+    if (!canStartNegative) return tokens;
+    return insertBeforeTrailingPercent(tokens, hasPercent, { type: "number", value: "(-)" });
+  }
+
+  let toggledValue: string;
+  if (target.value.startsWith("(-")) {
+    toggledValue = target.value.slice(2, -1);
+  } else if (target.value.startsWith("-")) {
+    toggledValue = target.value.slice(1);
+  } else {
+    toggledValue = `(-${target.value})`;
+  }
+
+  return replaceTokenAt(tokens, targetIndex, { ...target, value: toggledValue });
+}
+
+function wrapLastNumberInReciprocal(tokens: CalcToken[]): CalcToken[] {
+  const { targetIndex } = splitTrailingPercent(tokens);
+  const target = tokens[targetIndex];
+  if (!target) return tokens;
+  const isWrappable = target.type === "constant" || (target.type === "number" && WRAPPABLE_NUMBER_PATTERN.test(target.value));
+  if (!isWrappable) return tokens;
+  return replaceTokenAt(tokens, targetIndex, { ...target, value: `(1/${target.value})` });
+}
+
+export function applyCalculatorInput(tokens: CalcToken[], value: string): CalculatorInputResult {
   switch (value) {
     case "C":
-      return { expression: "" };
+      return { tokens: [] };
     case "CE":
-      return { expression: removeLastToken(expression) };
+      return { tokens: tokens.slice(0, -1) };
     case "=":
-      return { expression: closeUnbalancedParens(expression), action: "evaluate" };
+      return { tokens: closeUnbalancedParens(tokens), action: "evaluate" };
     case "±":
-      return { expression: toggleLastNumberSign(expression) };
+      return { tokens: toggleLastNumberSign(tokens) };
     case "1/x":
-      return { expression: wrapLastNumberInReciprocal(expression) };
+      return { tokens: wrapLastNumberInReciprocal(tokens) };
     case "x²": {
-      if (isInvalidPostfixPosition(expression)) return { expression };
-      return { expression: expression + "²" };
+      if (isInvalidPostfixPosition(tokens)) return { tokens };
+      return { tokens: [...tokens, { type: "postfix", value: "²" }] };
     }
     case "x^y": {
-      if (isInvalidPostfixPosition(expression)) return { expression };
-      return { expression: expression + "^" };
+      if (isInvalidPostfixPosition(tokens)) return { tokens };
+      return { tokens: [...tokens, { type: "operator", value: "^" }] };
     }
     case "√":
-      return { expression: expression + "√(" };
+      return { tokens: [...tokens, { type: "function", value: "√(" }] };
     case "n!": {
-      if (isInvalidPostfixPosition(expression)) return { expression };
-      return { expression: expression + "!" };
+      if (isInvalidPostfixPosition(tokens)) return { tokens };
+      return { tokens: [...tokens, { type: "postfix", value: "!" }] };
     }
     case "EXP":
-      return { expression: expression + "×10^" };
+      return {
+        tokens: [
+          ...tokens,
+          { type: "operator", value: "×" },
+          { type: "number", value: "10" },
+          { type: "operator", value: "^" },
+        ],
+      };
     case "%": {
-      if (isInvalidPostfixPosition(expression)) return { expression };
-      return { expression: expression + value };
+      if (isInvalidPostfixPosition(tokens)) return { tokens };
+      return { tokens: [...tokens, { type: "postfix", value: "%" }] };
     }
-    case ".": {
-      const hasPercent = expression.endsWith("%");
-      const base = hasPercent ? expression.slice(0, -1) : expression;
-      if (NEGATIVE_PLACEHOLDER_PATTERN.test(base)) {
-        const inner = base.slice(0, -1);
-        const openIndex = inner.lastIndexOf("(-");
-        const numberPart = inner.slice(openIndex + 2);
-        if (numberPart.includes(".")) return { expression };
-        const nextNumberPart = numberPart === "" ? "0." : numberPart + ".";
-        const updatedBase = inner.slice(0, openIndex + 2) + nextNumberPart + ")";
-        return { expression: hasPercent ? updatedBase + "%" : updatedBase };
-      }
-      const lastSegment = base.match(/[\d.]+$/);
-      if (lastSegment && lastSegment[0].includes(".")) {
-        return { expression };
-      }
-      const last = base.slice(-1);
-      const updatedBase =
-        !base || BINARY_OPERATORS.includes(last) || last === "(" ? base + "0." : base + ".";
-      return { expression: hasPercent ? updatedBase + "%" : updatedBase };
-    }
+    case ".":
+      return { tokens: insertDecimalPoint(tokens) };
     default:
       if (FUNCTION_VALUES.includes(value)) {
-        return { expression: expression + value + "(" };
+        return { tokens: [...tokens, { type: "function", value: `${value}(` }] };
       }
-      if (BINARY_OPERATORS.includes(value) && BINARY_OPERATORS.includes(expression.slice(-1))) {
-        return { expression: expression.slice(0, -1) + value };
-      }
-      if (/^\d$/.test(value)) {
-        const inserted = insertBeforeNegativePlaceholderClose(expression, value);
-        if (inserted !== null) return { expression: inserted };
-        if (expression.slice(-1) === "%") {
-          return { expression: expression.slice(0, -1) + value + "%" };
+
+      if (BINARY_OPERATOR_VALUES.includes(value)) {
+        const last = tokens[tokens.length - 1];
+        if (last?.type === "operator" && BINARY_OPERATOR_VALUES.includes(last.value)) {
+          return { tokens: replaceTokenAt(tokens, tokens.length - 1, { type: "operator", value }) };
         }
+        return { tokens: [...tokens, { type: "operator", value }] };
       }
-      return { expression: expression + value };
+
+      if (/^\d$/.test(value)) {
+        const insertedIntoPlaceholder = insertDigitIntoOpenNegativePlaceholder(tokens, value);
+        if (insertedIntoPlaceholder) return { tokens: insertedIntoPlaceholder };
+
+        const { targetIndex, hasPercent } = splitTrailingPercent(tokens);
+        const target = tokens[targetIndex];
+        if (isOpenPlainNumber(target)) {
+          return { tokens: replaceTokenAt(tokens, targetIndex, { ...target!, value: target!.value + value }) };
+        }
+        return { tokens: insertBeforeTrailingPercent(tokens, hasPercent, { type: "number", value }) };
+      }
+
+      if (value === "(") return { tokens: [...tokens, { type: "lparen", value: "(" }] };
+      if (value === ")") return { tokens: [...tokens, { type: "rparen", value: ")" }] };
+      if (value === "π" || value === "e") return { tokens: [...tokens, { type: "constant", value }] };
+
+      return { tokens };
   }
-}
-
-const LAST_TOKEN_PATTERN =
-  /(sin\(|cos\(|tan\(|log\(|ln\(|√\(|\(-\d*(\.\d*)?\)|\(1\/\(?-?\d+(\.\d+)?\)?\)|\d+(\.\d+)?|[+\-×÷*/^%!²()]|π|e)$/;
-
-function removeLastToken(expression: string): string {
-  const match = expression.match(LAST_TOKEN_PATTERN);
-  if (!match) return expression.slice(0, -1);
-  return expression.slice(0, expression.length - match[0].length);
-}
-
-const LAST_NUMBER_PATTERN = /(\(-\d+(\.\d+)?\)|-\d+(\.\d+)?|\d+(\.\d+)?|π|e)$/;
-
-function toggleLastNumberSign(expression: string): string {
-  const hasPercent = expression.endsWith("%");
-  const base = hasPercent ? expression.slice(0, -1) : expression;
-
-  if (base.endsWith("(-)")) {
-    const toggled = base.slice(0, -3);
-    return hasPercent ? toggled + "%" : toggled;
-  }
-
-  const match = base.match(LAST_NUMBER_PATTERN);
-  if (!match) {
-    const last = base.slice(-1);
-    if (!base || BINARY_OPERATORS.includes(last) || last === "(") {
-      const toggled = base + "(-)";
-      return hasPercent ? toggled + "%" : toggled;
-    }
-    return expression;
-  }
-  const token = match[0];
-  const prefix = base.slice(0, base.length - token.length);
-  let toggled: string;
-  if (token.startsWith("(-")) {
-    toggled = token.slice(2, -1);
-  } else if (token.startsWith("-")) {
-    toggled = token.slice(1);
-  } else {
-    toggled = `(-${token})`;
-  }
-  const result = prefix + toggled;
-  return hasPercent ? result + "%" : result;
-}
-
-function wrapLastNumberInReciprocal(expression: string): string {
-  const hasPercent = expression.endsWith("%");
-  const base = hasPercent ? expression.slice(0, -1) : expression;
-  const match = base.match(LAST_NUMBER_PATTERN);
-  if (!match) return expression;
-  const token = match[0];
-  const prefix = base.slice(0, base.length - token.length);
-  const wrapped = `${prefix}(1/${token})`;
-  return hasPercent ? wrapped + "%" : wrapped;
 }

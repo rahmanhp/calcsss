@@ -12,7 +12,7 @@ export default function Footer({ onOpenChangelog }: FooterProps) {
   return (
     <footer className={styles.footer}>
       <nav className={styles.linkGroup} aria-label="Footer">
-        <Link href="mailto:rahmanhape@gmail.com?subject=Feedback%20for%20Calcsss" target="_blank">
+        <Link href="mailto:rahmanhape@gmail.com?subject=Feedback%20for%20Calcsss">
           Send Feedback
         </Link>
         <LinkDialog onOpen={onOpenChangelog}>Changelog</LinkDialog>

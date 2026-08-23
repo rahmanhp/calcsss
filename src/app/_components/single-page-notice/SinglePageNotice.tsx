@@ -11,7 +11,7 @@ export function SinglePageNotice() {
 
   useEffect(() => {
     if (searchParams.get("notice") !== "single-page") return;
-    showSnackbar("Calcsss only has one page");
+    showSnackbar("Calcsss lives on a single page — you're already here.");
     router.replace("/", { scroll: false });
   }, [searchParams, router, showSnackbar]);
 

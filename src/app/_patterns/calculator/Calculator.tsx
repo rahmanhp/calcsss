@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
+import { stringToTokens, tokensToExpressionString, type CalcToken } from "@/app/_utils/calculatorToken";
 import { PanelCalculator, PanelHistory, type CalculatorMode } from "@/app/_components/panel";
 import styles from "./Calculator.module.css";
 
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
+const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 
 export default function Calculator() {
   const [mode, setMode] = useState<CalculatorMode>("standard");
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [expression, setExpression] = useState("");
+  const [tokens, setTokens] = useState<CalcToken[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -48,7 +50,7 @@ export default function Calculator() {
 
   const handleUseHistoryValue = (value: string) => {
     setResult(null);
-    setExpression(value);
+    setTokens(stringToTokens(value));
   };
 
   const handleInput = (value: string) => {
@@ -58,31 +60,35 @@ export default function Calculator() {
     }
 
     if (result !== null) {
-      setResult(null);
       if (value === "C" || value === "CE") {
-        setExpression("");
+        setResult(null);
+        setTokens([]);
         return;
       }
-      setExpression(applyCalculatorInput("", value).expression);
+      const continuesFromResult = CONTINUATION_INPUTS.includes(value);
+      const startingTokens = continuesFromResult ? stringToTokens(result) : [];
+      setResult(null);
+      setTokens(applyCalculatorInput(startingTokens, value).tokens);
       return;
     }
 
-    const { expression: nextExpression, action } = applyCalculatorInput(expression, value);
+    const { tokens: nextTokens, action } = applyCalculatorInput(tokens, value);
 
     if (action === "evaluate") {
-      if (!expression.trim()) return;
+      if (tokens.length === 0) return;
+      const expressionString = tokensToExpressionString(nextTokens);
       try {
-        const evaluated = String(evaluateExpression(nextExpression, angleMode));
-        setExpression(nextExpression);
+        const evaluated = String(evaluateExpression(nextTokens, angleMode));
+        setTokens(nextTokens);
         setResult(evaluated);
-        setHistory(saveHistoryEntry({ expression: nextExpression, result: evaluated }));
+        setHistory(saveHistoryEntry({ expression: expressionString, result: evaluated }));
       } catch {
         setResult("Error");
       }
       return;
     }
 
-    setExpression(nextExpression);
+    setTokens(nextTokens);
   };
 
   return (
@@ -91,7 +97,7 @@ export default function Calculator() {
         <PanelCalculator
           mode={mode}
           isHistoryOpen={isHistoryOpen}
-          expression={expression}
+          tokens={tokens}
           result={result}
           angleMode={angleMode}
           onModeChange={handleModeChange}

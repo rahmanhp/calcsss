@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { tokenizeForDisplay } from "@/app/_utils/calculatorDisplay";
+import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
+import type { CalcToken } from "@/app/_utils/calculatorToken";
 import styles from "./DisplayCalculator.module.css";
 
 interface DisplayCalculatorProps {
-  expression: string;
+  tokens: CalcToken[];
   result: string | null;
 }
 
 interface ExpressionRowProps {
-  expression: string;
+  tokens: CalcToken[];
   variant: "active" | "history";
 }
 
-function ExpressionRow({ expression, variant }: ExpressionRowProps) {
+function ExpressionRow({ tokens, variant }: ExpressionRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
@@ -28,7 +29,7 @@ function ExpressionRow({ expression, variant }: ExpressionRowProps) {
     const observer = new ResizeObserver(checkOverflow);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [expression]);
+  }, [tokens]);
 
   const variantClassName = variant === "active" ? styles.rowActive : styles.rowHistory;
 
@@ -40,7 +41,7 @@ function ExpressionRow({ expression, variant }: ExpressionRowProps) {
         className={`${styles.row} ${variantClassName}`}
         data-size={isOverflowing ? "small" : "default"}
       >
-        {tokenizeForDisplay(expression).map((token, index) => (
+        {tokensToDisplayTokens(tokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
             {token.text}
           </span>
@@ -50,14 +51,14 @@ function ExpressionRow({ expression, variant }: ExpressionRowProps) {
   );
 }
 
-export function DisplayCalculator({ expression, result }: DisplayCalculatorProps) {
+export function DisplayCalculator({ tokens, result }: DisplayCalculatorProps) {
   return (
     <div className={styles.display}>
-      {result !== null && <ExpressionRow expression={expression} variant="history" />}
+      {result !== null && <ExpressionRow tokens={tokens} variant="history" />}
       {result !== null ? (
-        <span className={styles.result}>{result}</span>
+        <span className={styles.result} aria-live="polite" aria-atomic="true">{result}</span>
       ) : (
-        <ExpressionRow expression={expression} variant="active" />
+        <ExpressionRow tokens={tokens} variant="active" />
       )}
     </div>
   );

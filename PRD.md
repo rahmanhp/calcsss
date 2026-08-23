@@ -38,6 +38,8 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 - **Lazy evaluation**: while the user types/clicks, the display only shows the raw expression (e.g. `12 + 8 * 2`) — not yet calculated.
 - The result only appears after the user presses `=` (either by click or the Enter key on keyboard).
 - No live/real-time calculation in this MVP (out of scope, to keep complexity controlled).
+- **Continuation after result**: pressing a binary operator (+, −, ×, ÷) or power (x^y) right after a result is shown continues the calculation from that result (e.g. `5+3=` → `8`, then `+2=` → `10`). Pressing a digit or function instead starts a fresh expression.
+- **Percent semantics**: `%` is relative when directly combined with + or − (e.g. `50+10%` = `55`, i.e. 10% of the left-hand value). Combined with × or ÷, or used standalone, `%` is a flat divide-by-100 (e.g. `200×10%` = `20`).
 
 ### 4.3 Mode Switching
 - User can switch between Standard ↔ Scientific mode.
@@ -46,17 +48,19 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 ### 4.4 History
 - Calculation results are saved to the user's LocalStorage (no backend/database).
 - **Layout**: two-box layout — calculator box on the left, calculation history box on the right.
-- *(Detail on history data structure, entry limit, and display format — still to be defined.)*
+- **Data structure & limit**: each entry stores `expression`, `result`, `id`, and `timestamp`; capped at the 25 most recent entries, newest first.
+- **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
 
 ### 4.5 Theming
 - Supports Light/Dark mode.
-- *(Toggle mechanism detail and default theme — still to be defined.)*
+- **Toggle mechanism**: three-state cycle (System → Light → Dark) via a single navbar control; resolved theme derived from `prefers-color-scheme` when in System mode.
+- **Default**: System, applied with a zero-flash inline script before hydration to avoid theme mismatch on load.
 
 ## 5. Non-Functional / Technical Considerations
 
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
-- **Angle unit (scientific mode)**: needs a default decision between degrees vs radians for trigonometric functions.
+- **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
 - **Layout**: one-page view, height fit-content (not 100dvh/100vh) — needs to account for button grid size differences between Standard mode (more compact) and Scientific mode (larger), as well as the calculator + history two-box layout.
 
 ## 6. Out of Scope (MVP)
@@ -66,10 +70,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 
 ## 7. Open Questions / To Be Defined
 
-- UI transition behavior detail when switching modes (Standard ↔ Scientific)
-- History data structure & limits in LocalStorage
-- Default angle unit for scientific mode (degrees/radians)
-- Theming (light/dark) toggle mechanism and default state
+- UI transition behavior detail when switching modes (Standard ↔ Scientific) — pending animation phase
 
 ---
 *This document will continue to be updated as the project progresses.*

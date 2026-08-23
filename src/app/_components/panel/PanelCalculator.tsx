@@ -2,6 +2,7 @@
 
 import { Calculator, ClockCounterClockwise, Flask, MathOperations } from "@phosphor-icons/react";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
+import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
 import { DisplayCalculator } from "@/app/_components/display";
 import { Dropdown, DropdownCategory, DropdownGroup, DropdownItem, DropdownItemGroup } from "@/app/_components/dropdown";
@@ -18,7 +19,7 @@ const MODE_LABEL: Record<CalculatorMode, string> = {
 interface PanelCalculatorProps {
   mode: CalculatorMode;
   isHistoryOpen: boolean;
-  expression: string;
+  tokens: CalcToken[];
   result: string | null;
   angleMode: AngleMode;
   onModeChange: (mode: CalculatorMode) => void;
@@ -29,7 +30,7 @@ interface PanelCalculatorProps {
 export function PanelCalculator({
   mode,
   isHistoryOpen,
-  expression,
+  tokens,
   result,
   angleMode,
   onModeChange,
@@ -73,7 +74,7 @@ export function PanelCalculator({
           />
         </TooltipTrigger>
       </div>
-      <DisplayCalculator expression={expression} result={result} />
+      <DisplayCalculator tokens={tokens} result={result} />
       {mode === "standard" ? (
         <div className={styles.gridStandard}>
           <ButtonCalculatorStandard variant="neutral-primary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorStandard>

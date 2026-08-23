@@ -11,9 +11,29 @@ export const metadata: Metadata = {
   },
 };
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Calcsss",
+  url: "https://calcsss.vercel.app",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  description: "Calcsss is a simple, fast web calculator with Standard and Scientific modes.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
 export default function Page() {
   const changelogRaw = fs.readFileSync(path.join(process.cwd(), "CHANGELOG.md"), "utf-8");
   const changelogEntries = parseChangelog(changelogRaw);
 
-  return <Home currentVersion={packageJson.version} changelogEntries={changelogEntries} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+      <Home currentVersion={packageJson.version} changelogEntries={changelogEntries} />
+    </>
+  );
 }

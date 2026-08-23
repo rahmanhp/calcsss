@@ -1,3 +1,5 @@
+import type { CalcToken } from "@/app/_utils/calculatorToken";
+
 export type AngleMode = "deg" | "rad";
 
 type TokenType =
@@ -129,6 +131,57 @@ function tokenize(expression: string): Token[] {
   return tokens;
 }
 
+const OPERATOR_TOKEN_MAP: Record<string, Token> = {
+  "+": { type: "plus", value: "+" },
+  "−": { type: "minus", value: "-" },
+  "×": { type: "multiply", value: "*" },
+  "÷": { type: "divide", value: "/" },
+  "^": { type: "power", value: "^" },
+};
+
+const POSTFIX_TOKEN_MAP: Record<string, Token> = {
+  "%": { type: "percent", value: "%" },
+  "!": { type: "factorial", value: "!" },
+  "²": { type: "square", value: "²" },
+};
+
+function fromCalcTokens(calcTokens: CalcToken[]): Token[] {
+  const tokens: Token[] = [];
+  for (const calcToken of calcTokens) {
+    switch (calcToken.type) {
+      case "number":
+        if (calcToken.value.startsWith("(")) {
+          tokens.push(...tokenize(calcToken.value));
+        } else {
+          tokens.push({ type: "number", value: calcToken.value });
+        }
+        break;
+      case "constant":
+        tokens.push({ type: "constant", value: calcToken.value === "π" ? "pi" : "e" });
+        break;
+      case "operator":
+        tokens.push(OPERATOR_TOKEN_MAP[calcToken.value]);
+        break;
+      case "postfix":
+        tokens.push(POSTFIX_TOKEN_MAP[calcToken.value]);
+        break;
+      case "function": {
+        const name = calcToken.value.slice(0, -1);
+        tokens.push({ type: "function", value: name === "√" ? "sqrt" : name });
+        tokens.push({ type: "lparen", value: "(" });
+        break;
+      }
+      case "lparen":
+        tokens.push({ type: "lparen", value: "(" });
+        break;
+      case "rparen":
+        tokens.push({ type: "rparen", value: ")" });
+        break;
+    }
+  }
+  return tokens;
+}
+
 class Parser {
   private tokens: Token[];
   private position = 0;
@@ -162,8 +215,13 @@ class Parser {
     let value = this.parseTerm();
     while (this.peek()?.type === "plus" || this.peek()?.type === "minus") {
       const operator = this.consume();
+      const rightStartPosition = this.position;
       const right = this.parseTerm();
-      value = operator.type === "plus" ? value + right : value - right;
+      const isRelativePercent =
+        this.position - 1 >= rightStartPosition &&
+        this.tokens[this.position - 1]?.type === "percent";
+      const effectiveRight = isRelativePercent ? value * right : right;
+      value = operator.type === "plus" ? value + effectiveRight : value - effectiveRight;
     }
     return value;
   }
@@ -288,9 +346,10 @@ function factorial(value: number): number {
   return result;
 }
 
-export function evaluateExpression(expression: string, angleMode: AngleMode = "deg"): number {
-  if (!expression.trim()) return 0;
-  const tokens = tokenize(expression);
+export function evaluateExpression(input: string | CalcToken[], angleMode: AngleMode = "deg"): number {
+  if (typeof input === "string" && !input.trim()) return 0;
+  if (Array.isArray(input) && input.length === 0) return 0;
+  const tokens = typeof input === "string" ? tokenize(input) : fromCalcTokens(input);
   const parser = new Parser(tokens, angleMode);
   const result = parser.parse();
   if (!Number.isFinite(result)) throw new Error("Result is not a finite number");
