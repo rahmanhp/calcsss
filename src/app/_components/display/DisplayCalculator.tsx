@@ -14,6 +14,8 @@ interface DisplayCalculatorProps {
   reuseSignal: number;
   clearSignal: number;
   clearType: "C" | "CE" | null;
+  resultExitSignal: number;
+  onResultExitComplete: () => void;
 }
 
 interface ExpressionRowProps {
@@ -38,7 +40,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
 
   useImperativeHandle(forwardedRef, () => wrapperRef.current as HTMLDivElement);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = rowRef.current;
     if (!node) return;
 
@@ -50,6 +52,8 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     return () => observer.disconnect();
   }, [displayTokens]);
 
+  const pendingAnimationRef = useRef<"append" | "reuse" | null>(null);
+
   useLayoutEffect(() => {
     const prevTokens = prevTokensRef.current;
     const isClearTriggered = variant === "active" && clearSignal !== prevClearSignalRef.current;
@@ -58,36 +62,28 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     const node = rowRef.current;
 
     if (isClearTriggered && node && displayTokens.length > 0) {
-      const exitVars =
-        clearType === "CE" ? { x: -12, opacity: 0, scale: 0.5 } : { opacity: 0, scale: 0.5 };
-      gsap.to(node, {
-        ...exitVars,
-        duration: MOTION_DURATION,
-        ease: "none",
-        onComplete: () => {
-          gsap.set(node, { clearProps: "x,opacity,scale" });
-          setDisplayTokens(tokens);
-        },
-      });
+      const exitTarget = clearType === "CE" ? node.lastElementChild : node;
+      if (exitTarget) {
+        gsap.to(exitTarget, {
+          x: 12,
+          opacity: 0,
+          duration: MOTION_DURATION,
+          ease: "none",
+          onComplete: () => {
+            gsap.set(exitTarget, { clearProps: "x,opacity" });
+            setDisplayTokens(tokens);
+          },
+        });
+      } else {
+        setDisplayTokens(tokens);
+      }
+      pendingAnimationRef.current = null;
       prevTokensRef.current = tokens;
       return;
     }
 
     const isReuse = variant === "active" && reuseSignal !== prevReuseSignalRef.current;
     prevReuseSignalRef.current = reuseSignal;
-
-    setDisplayTokens(tokens);
-
-    if (variant !== "active" || !node) {
-      prevTokensRef.current = tokens;
-      return;
-    }
-
-    if (isReuse) {
-      gsap.fromTo(node, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
-      prevTokensRef.current = tokens;
-      return;
-    }
 
     const lastPrev = prevTokens[prevTokens.length - 1];
     const lastCurrent = tokens[tokens.length - 1];
@@ -96,11 +92,34 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       tokens.length === prevTokens.length && !!lastCurrent && !!lastPrev && lastCurrent.value !== lastPrev.value;
     prevTokensRef.current = tokens;
 
-    if (!isAppend && !isLastTokenEdited) return;
-    const targetToken = rowRef.current?.lastElementChild;
+    if (variant === "active" && isReuse) {
+      pendingAnimationRef.current = "reuse";
+    } else if (variant === "active" && (isAppend || isLastTokenEdited)) {
+      pendingAnimationRef.current = "append";
+    } else {
+      pendingAnimationRef.current = null;
+    }
+
+    setDisplayTokens(tokens);
+  }, [tokens, variant, reuseSignal, clearSignal, clearType]);
+
+  useLayoutEffect(() => {
+    const pending = pendingAnimationRef.current;
+    pendingAnimationRef.current = null;
+    if (!pending) return;
+
+    const node = rowRef.current;
+    if (!node) return;
+
+    if (pending === "reuse") {
+      gsap.fromTo(node, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
+      return;
+    }
+
+    const targetToken = node.lastElementChild;
     if (!targetToken) return;
     gsap.fromTo(targetToken, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
-  }, [tokens, variant, reuseSignal, clearSignal, clearType, displayTokens.length]);
+  }, [displayTokens]);
 
   const variantClassName = variant === "active" ? styles.rowActive : styles.rowHistory;
 
@@ -110,7 +129,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       <div
         ref={rowRef}
         className={`${styles.row} ${variantClassName}`}
-        data-size={isOverflowing ? "small" : "default"}
+        style={{ "--row-transition-duration": `${MOTION_DURATION}s` } as React.CSSProperties}
       >
         {tokensToDisplayTokens(displayTokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
@@ -122,11 +141,20 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   );
 });
 
-export function DisplayCalculator({ tokens, result, reuseSignal, clearSignal, clearType }: DisplayCalculatorProps) {
+export function DisplayCalculator({
+  tokens,
+  result,
+  reuseSignal,
+  clearSignal,
+  clearType,
+  resultExitSignal,
+  onResultExitComplete,
+}: DisplayCalculatorProps) {
   const rowWrapperRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLSpanElement>(null);
   const prevRowTopRef = useRef<number | null>(null);
   const prevResultRef = useRef<string | null>(null);
+  const prevResultExitSignalRef = useRef(resultExitSignal);
 
   useLayoutEffect(() => {
     const node = rowWrapperRef.current;
@@ -144,6 +172,28 @@ export function DisplayCalculator({ tokens, result, reuseSignal, clearSignal, cl
   }, [result]);
 
   useLayoutEffect(() => {
+    const isResultExitTriggered = resultExitSignal !== prevResultExitSignalRef.current;
+    prevResultExitSignalRef.current = resultExitSignal;
+    if (!isResultExitTriggered) return;
+
+    const node = resultRef.current;
+    if (!node) {
+      onResultExitComplete();
+      return;
+    }
+    gsap.to(node, {
+      y: 12,
+      opacity: 0,
+      duration: MOTION_DURATION,
+      ease: "none",
+      onComplete: () => {
+        gsap.set(node, { clearProps: "y,opacity" });
+        onResultExitComplete();
+      },
+    });
+  }, [resultExitSignal, onResultExitComplete]);
+
+  useLayoutEffect(() => {
     const isNewResult = result !== null && result !== prevResultRef.current;
     prevResultRef.current = result;
     if (!isNewResult) return;
@@ -152,8 +202,8 @@ export function DisplayCalculator({ tokens, result, reuseSignal, clearSignal, cl
     if (!node) return;
     gsap.fromTo(
       node,
-      { y: 12, opacity: 0, scale: 0.5 },
-      { y: 0, opacity: 1, scale: 1, duration: MOTION_DURATION, ease: "none" }
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
     );
   }, [result]);
 

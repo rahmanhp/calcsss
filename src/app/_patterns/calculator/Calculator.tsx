@@ -25,11 +25,13 @@ export default function Calculator() {
   const [reuseSignal, setReuseSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const [clearType, setClearType] = useState<"C" | "CE" | null>(null);
+  const [resultExitSignal, setResultExitSignal] = useState(0);
 
   const triggerClear = (type: "C" | "CE") => {
     setClearType(type);
     setClearSignal((tick) => tick + 1);
   };
+  const handleResultExitComplete = () => setResult(null);
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -118,12 +120,12 @@ export default function Calculator() {
     if (result !== null) {
       if (value === "C") {
         if (tokens.length > 0) triggerClear("C");
-        setResult(null);
         setTokens([]);
+        setResultExitSignal((tick) => tick + 1);
         return;
       }
       if (value === "CE") {
-        setResult(null);
+        setResultExitSignal((tick) => tick + 1);
         return;
       }
       const continuesFromResult = CONTINUATION_INPUTS.includes(value);
@@ -167,6 +169,8 @@ export default function Calculator() {
           reuseSignal={reuseSignal}
           clearSignal={clearSignal}
           clearType={clearType}
+          resultExitSignal={resultExitSignal}
+          onResultExitComplete={handleResultExitComplete}
           angleMode={angleMode}
           memory={memory}
           onModeChange={handleModeChange}

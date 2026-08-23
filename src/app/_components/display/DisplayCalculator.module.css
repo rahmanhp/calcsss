@@ -43,6 +43,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-align: right;
+  transition: color var(--row-transition-duration, 0.05s) linear;
 }
 
 .rowActive {
@@ -53,9 +54,10 @@
   line-height: 100%;
 }
 
-.rowActive[data-size="small"] {
+/* Temporarily disabled: font stays fixed at 24px regardless of overflow */
+/* .rowActive[data-size="small"] {
   font-size: 20px;
-}
+} */
 
 .rowHistory {
   color: var(--color-text-neutral-inverse-secondary);

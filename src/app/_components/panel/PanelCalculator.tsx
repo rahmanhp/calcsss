@@ -65,6 +65,8 @@ interface PanelCalculatorProps {
   reuseSignal: number;
   clearSignal: number;
   clearType: "C" | "CE" | null;
+  resultExitSignal: number;
+  onResultExitComplete: () => void;
   angleMode: AngleMode;
   memory: number;
   onModeChange: (mode: CalculatorMode) => void;
@@ -80,6 +82,8 @@ export function PanelCalculator({
   reuseSignal,
   clearSignal,
   clearType,
+  resultExitSignal,
+  onResultExitComplete,
   angleMode,
   memory,
   onModeChange,
@@ -132,6 +136,8 @@ export function PanelCalculator({
         reuseSignal={reuseSignal}
         clearSignal={clearSignal}
         clearType={clearType}
+        resultExitSignal={resultExitSignal}
+        onResultExitComplete={onResultExitComplete}
       />
       {mode === "standard" ? (
         <div className={styles.gridStandard}>
