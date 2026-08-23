@@ -18,6 +18,7 @@ const MOTION_DURATION = 0.05;
 interface PanelHistoryProps {
   entries: HistoryEntry[];
   maxHeight?: number | null;
+  canAnimate: boolean;
   onClose: () => void;
   onClearHistory: () => void;
   onUseValue: (value: string) => void;
@@ -30,6 +31,7 @@ const RELATIVE_TIME_REFRESH_MS = 1000;
 export function PanelHistory({
   entries,
   maxHeight,
+  canAnimate,
   onClose,
   onClearHistory,
   onUseValue,
@@ -52,6 +54,12 @@ export function PanelHistory({
     if (isFirstRenderRef.current) {
       isFirstRenderRef.current = false;
       setRenderEntries(entries.slice(0, HISTORY_LIMIT));
+      return;
+    }
+
+    if (!canAnimate) {
+      setRenderEntries(entries.slice(0, HISTORY_LIMIT));
+      if (entries.length > HISTORY_LIMIT) onOverflowSettled();
       return;
     }
 
@@ -96,7 +104,7 @@ export function PanelHistory({
         }
       }
     });
-  }, [entries, onOverflowSettled]);
+  }, [entries, onOverflowSettled, canAnimate]);
 
   useEffect(() => {
     return () => {

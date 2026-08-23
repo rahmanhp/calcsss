@@ -26,6 +26,7 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isNotificationVisible, setIsNotificationVisible] = useState(false);
   const [isPageReady, setIsPageReady] = useState(false);
+  const [isPageRevealed, setIsPageRevealed] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,8 +44,20 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
     if (!isPageReady) return;
     const node = pageRef.current;
     if (!node) return;
-    gsap.to(node, { opacity: 1, duration: REVEAL_MOTION_DURATION, ease: "none" });
+    gsap.to(node, {
+      opacity: 1,
+      duration: REVEAL_MOTION_DURATION,
+      ease: "none",
+      onComplete: () => setIsPageRevealed(true),
+    });
   }, [isPageReady]);
+
+  useLayoutEffect(() => {
+    document.body.style.overflow = isPageRevealed ? "" : "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isPageRevealed]);
 
   const handleCalculatorReady = () => setIsPageReady(true);
 
@@ -65,7 +78,7 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
     <div ref={pageRef} className={styles.pageReveal}>
       <SnackbarProvider>
         <Navbar />
-        <SectionHero onCalculatorReady={handleCalculatorReady} />
+        <SectionHero onCalculatorReady={handleCalculatorReady} isPageRevealed={isPageRevealed} />
         <Footer onOpenChangelog={handleOpenChangelog} />
         {isNotificationVisible && (
           <CardNotification

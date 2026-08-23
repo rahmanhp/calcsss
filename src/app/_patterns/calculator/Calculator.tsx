@@ -15,9 +15,10 @@ const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 
 interface CalculatorProps {
   onReady?: () => void;
+  isPageRevealed?: boolean;
 }
 
-export default function Calculator({ onReady }: CalculatorProps) {
+export default function Calculator({ onReady, isPageRevealed = false }: CalculatorProps) {
   const [mode, setMode] = useState<CalculatorMode>(() => {
     if (typeof window === "undefined") return "standard";
     const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
@@ -193,6 +194,7 @@ export default function Calculator({ onReady }: CalculatorProps) {
         <PanelHistory
           entries={history}
           maxHeight={calculatorHeight}
+          canAnimate={isPageRevealed}
           onClose={handleCloseHistory}
           onClearHistory={handleClearHistory}
           onUseValue={handleUseHistoryValue}
