@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { Calculator, Check, ClockCounterClockwise, Copy, Flask } from "@phosphor-icons/react";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
@@ -90,6 +91,9 @@ export function PanelCalculator({
   onToggleHistory,
   onInput,
 }: PanelCalculatorProps) {
+  const isNarrowViewport = useIsNarrowViewport();
+  const historyTooltipLabel = !isHistoryOpen ? "Open history" : isNarrowViewport ? "Go to history" : "Close history";
+
   return (
     <div className={styles.panelCalculator}>
       <div className={styles.header}>
@@ -118,7 +122,7 @@ export function PanelCalculator({
         </Dropdown>
         <div className={styles.headerActions}>
           <CopyResultButton result={result} />
-          <TooltipTrigger label={isHistoryOpen ? "Close history" : "Open history"}>
+          <TooltipTrigger label={historyTooltipLabel}>
             <ButtonIcon
               icon={<ClockCounterClockwise weight="regular" />}
               label={isHistoryOpen ? "Hide history" : "Show history"}

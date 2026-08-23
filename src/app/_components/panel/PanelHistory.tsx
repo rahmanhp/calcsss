@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
+import { ArrowLeft, Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
 import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
@@ -23,6 +23,7 @@ interface PanelHistoryProps {
   onClearHistory: () => void;
   onUseValue: (value: string) => void;
   onOverflowSettled: () => void;
+  onScrollToCalculator: () => void;
 }
 
 const COPIED_RESET_MS = 3000;
@@ -36,6 +37,7 @@ export function PanelHistory({
   onClearHistory,
   onUseValue,
   onOverflowSettled,
+  onScrollToCalculator,
 }: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -125,9 +127,22 @@ export function PanelHistory({
   };
 
   return (
-    <div className={styles.panelHistory} style={maxHeight ? { maxHeight } : undefined}>
+    <div className={styles.panelHistory} style={maxHeight ? { height: maxHeight } : undefined}>
       <div className={styles.header}>
-        <span className={styles.title}>History</span>
+        <div className={styles.headerLeft}>
+          <div className={styles.backButtonWrapper}>
+            <TooltipTrigger label="Go to calculator">
+              <ButtonIcon
+                icon={<ArrowLeft weight="regular" />}
+                label="Back to calculator"
+                size="small"
+                inverse
+                onClick={onScrollToCalculator}
+              />
+            </TooltipTrigger>
+          </div>
+          <span className={styles.title}>History</span>
+        </div>
         <div className={styles.headerActions}>
           <TooltipTrigger label="Delete all calculations">
             <ButtonIcon

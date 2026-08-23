@@ -45,10 +45,16 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   };
   const handleResultExitComplete = () => setResult(null);
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const pendingScrollToHistoryRef = useRef(false);
 
   useEffect(() => {
     setHistory(loadHistory());
     setMemory(loadMemory());
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollContainerRef.current?.scrollTo({ left: 0 });
   }, []);
 
   useLayoutEffect(() => {
@@ -71,7 +77,27 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     localStorage.setItem(CALCULATOR_MODE_KEY, nextMode);
   };
 
+  const scrollToCalculator = () => {
+    scrollContainerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  };
+  const scrollToHistoryPanel = () => {
+    const node = scrollContainerRef.current;
+    if (!node) return;
+    node.scrollTo({ left: node.scrollWidth, behavior: "smooth" });
+  };
+
   const handleToggleHistory = () => {
+    const isNarrowViewport = window.matchMedia("(max-width: 768px)").matches;
+    if (isNarrowViewport) {
+      if (!isHistoryOpen) {
+        pendingScrollToHistoryRef.current = true;
+        setIsHistoryOpen(true);
+        localStorage.setItem(HISTORY_OPEN_KEY, "true");
+        return;
+      }
+      scrollToHistoryPanel();
+      return;
+    }
     setIsHistoryOpen((prev) => {
       const next = !prev;
       localStorage.setItem(HISTORY_OPEN_KEY, String(next));
@@ -81,6 +107,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const handleCloseHistory = () => {
     setIsHistoryOpen(false);
     localStorage.setItem(HISTORY_OPEN_KEY, "false");
+    scrollContainerRef.current?.scrollTo({ left: 0 });
   };
   const handleClearHistory = () => setHistory(clearHistory());
   const handleOverflowSettled = () => setHistory((current) => current.slice(0, HISTORY_LIMIT));
@@ -170,8 +197,14 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     setTokens(nextTokens);
   };
 
+  useEffect(() => {
+    if (!pendingScrollToHistoryRef.current || !isHistoryOpen) return;
+    pendingScrollToHistoryRef.current = false;
+    requestAnimationFrame(scrollToHistoryPanel);
+  }, [isHistoryOpen]);
+
   return (
-    <div className={styles.calculator}>
+    <div className={styles.calculator} ref={scrollContainerRef}>
       <div ref={calculatorPanelRef}>
         <PanelCalculator
           mode={mode}
@@ -199,6 +232,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
           onClearHistory={handleClearHistory}
           onUseValue={handleUseHistoryValue}
           onOverflowSettled={handleOverflowSettled}
+          onScrollToCalculator={scrollToCalculator}
         />
       )}
     </div>
