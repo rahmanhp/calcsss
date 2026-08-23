@@ -42,7 +42,7 @@ export function Button({
 
   return (
     <NextLink
-      className={styles.button}
+      className={`${styles.button} pressable`}
       aria-disabled={disabled}
       data-theme={theme}
       data-inverse={inverse}

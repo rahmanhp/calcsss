@@ -22,7 +22,7 @@ export function ButtonIconHelper({
   return (
     <button
       type="button"
-      className={styles.buttonIconHelper}
+      className={`${styles.buttonIconHelper} pressable`}
       aria-label={label}
       data-theme={theme}
       data-inverse={inverse}

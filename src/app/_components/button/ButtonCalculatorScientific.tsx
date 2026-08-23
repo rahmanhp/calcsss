@@ -27,7 +27,7 @@ export function ButtonCalculatorScientific({
     <button
       ref={buttonRef}
       type="button"
-      className={styles.buttonCalculatorScientific}
+      className={`${styles.buttonCalculatorScientific} pressable`}
       data-theme={theme}
       data-variant={variant}
       data-pressed={pressed}

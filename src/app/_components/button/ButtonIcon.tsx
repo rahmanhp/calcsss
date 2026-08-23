@@ -27,7 +27,7 @@ export function ButtonIcon({
   return (
     <button
       type="button"
-      className={styles.buttonIcon}
+      className={`${styles.buttonIcon} pressable`}
       aria-label={label}
       data-theme={theme}
       data-inverse={inverse}

@@ -18,7 +18,7 @@ export function DropdownItem({ icon, selected = false, inverse = false, onClick,
       data-dropdown-item
       data-inverse={inverse}
       data-selected={selected}
-      className={styles.dropdownItem}
+      className={`${styles.dropdownItem} pressable`}
       role="menuitemradio"
       aria-checked={selected}
       onClick={onClick}

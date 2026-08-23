@@ -24,7 +24,7 @@ export function Snackbar({
       {hasIconClose && (
         <button
           type="button"
-          className={styles.closeButton}
+          className={`${styles.closeButton} pressable`}
           aria-label="Dismiss"
           onClick={onClose}
         >

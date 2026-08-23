@@ -13,7 +13,7 @@ export function Link({ theme = "dark", children, target, rel, ...props }: LinkPr
 
   return (
     <NextLink
-      className={styles.link}
+      className={`${styles.link} pressable`}
       data-theme={theme}
       target={target}
       rel={isNewTab ? rel ?? "noopener noreferrer" : rel}

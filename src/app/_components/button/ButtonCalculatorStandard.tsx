@@ -27,7 +27,7 @@ export function ButtonCalculatorStandard({
     <button
       ref={buttonRef}
       type="button"
-      className={styles.buttonCalculatorStandard}
+      className={`${styles.buttonCalculatorStandard} pressable`}
       data-theme={theme}
       data-variant={variant}
       data-pressed={pressed}

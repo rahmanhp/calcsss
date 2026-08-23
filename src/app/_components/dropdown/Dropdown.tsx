@@ -51,7 +51,7 @@ export function Dropdown({ label, inverse = false, children }: DropdownProps) {
       <button
         ref={triggerRef}
         type="button"
-        className={styles.trigger}
+        className={`${styles.trigger} pressable`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}

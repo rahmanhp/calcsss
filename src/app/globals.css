@@ -21,6 +21,15 @@ html {
   color: var(--color-text-neutral-inverse-primary);
 }
 
+.pressable {
+  transition: transform 150ms ease-in-out;
+}
+
+.pressable:active:not(:disabled):not([aria-disabled="true"]),
+.pressable[data-pressed="true"] {
+  transform: scale(0.9);
+}
+
 body {
   position: relative;
   display: flex;
