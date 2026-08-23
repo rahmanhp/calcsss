@@ -62,9 +62,29 @@ Web-based calculator built as a personal playground project to sharpen coding an
 ```
 node deploy.js build
 node deploy.js push "fix:/feat:/feat!: commit message"
+node deploy.js checkpoint "fix:/feat:/feat!: commit message"
 node deploy.js deploy "fix:/feat:/feat!: commit message"
 node deploy.js release "fix:/feat:/feat!: commit message"
 ```
+
+Branch flow: `dev` (daily work) → `checkpoint` buffers into `staging` → `deploy`/`release` merges `staging` into `main`. The `staging` branch must exist on the remote before first use:
+
+```
+git checkout -b staging
+git push -u origin staging
+git checkout dev
+```
+
+## Troubleshooting:
+
+**`Error: Not authorized` from Vercel CLI during `release`** — the local Vercel CLI session expired. Re-authenticate, then re-run the same command:
+
+```
+npx vercel login
+node deploy.js release
+```
+
+If the failure happened before the `git checkout main` step, `dev`/`staging` are already pushed safely and nothing else needs cleanup — just re-run.
 
 ## Reset Version:
 
