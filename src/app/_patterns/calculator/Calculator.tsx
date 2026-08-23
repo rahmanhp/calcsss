@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
-import { clearHistory, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
+import { clearHistory, HISTORY_LIMIT, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
 import { clearMemory, loadMemory, saveMemory } from "@/app/_utils/calculatorMemory";
 import { stringToTokens, tokensToExpressionString, type CalcToken } from "@/app/_utils/calculatorToken";
@@ -22,6 +22,14 @@ export default function Calculator() {
   const [memory, setMemory] = useState<number>(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [calculatorHeight, setCalculatorHeight] = useState<number | null>(null);
+  const [reuseSignal, setReuseSignal] = useState(0);
+  const [clearSignal, setClearSignal] = useState(0);
+  const [clearType, setClearType] = useState<"C" | "CE" | null>(null);
+
+  const triggerClear = (type: "C" | "CE") => {
+    setClearType(type);
+    setClearSignal((tick) => tick + 1);
+  };
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,10 +69,12 @@ export default function Calculator() {
     localStorage.setItem(HISTORY_OPEN_KEY, "false");
   };
   const handleClearHistory = () => setHistory(clearHistory());
+  const handleOverflowSettled = () => setHistory((current) => current.slice(0, HISTORY_LIMIT));
 
   const handleUseHistoryValue = (value: string) => {
     setResult(null);
     setTokens(stringToTokens(value));
+    setReuseSignal((tick) => tick + 1);
   };
 
   const getCurrentValue = (): number | null => {
@@ -107,6 +117,7 @@ export default function Calculator() {
 
     if (result !== null) {
       if (value === "C") {
+        if (tokens.length > 0) triggerClear("C");
         setResult(null);
         setTokens([]);
         return;
@@ -123,6 +134,10 @@ export default function Calculator() {
     }
 
     const { tokens: nextTokens, action } = applyCalculatorInput(tokens, value);
+
+    if ((value === "C" || value === "CE") && tokens.length > 0) {
+      triggerClear(value);
+    }
 
     if (action === "evaluate") {
       if (tokens.length === 0) return;
@@ -149,6 +164,9 @@ export default function Calculator() {
           isHistoryOpen={isHistoryOpen}
           tokens={tokens}
           result={result}
+          reuseSignal={reuseSignal}
+          clearSignal={clearSignal}
+          clearType={clearType}
           angleMode={angleMode}
           memory={memory}
           onModeChange={handleModeChange}
@@ -163,6 +181,7 @@ export default function Calculator() {
           onClose={handleCloseHistory}
           onClearHistory={handleClearHistory}
           onUseValue={handleUseHistoryValue}
+          onOverflowSettled={handleOverflowSettled}
         />
       )}
     </div>

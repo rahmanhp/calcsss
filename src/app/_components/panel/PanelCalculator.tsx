@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Calculator, Check, ClockCounterClockwise, Copy, Flask, MathOperations } from "@phosphor-icons/react";
+import { Calculator, Check, ClockCounterClockwise, Copy, Flask } from "@phosphor-icons/react";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
@@ -62,6 +62,9 @@ interface PanelCalculatorProps {
   isHistoryOpen: boolean;
   tokens: CalcToken[];
   result: string | null;
+  reuseSignal: number;
+  clearSignal: number;
+  clearType: "C" | "CE" | null;
   angleMode: AngleMode;
   memory: number;
   onModeChange: (mode: CalculatorMode) => void;
@@ -74,6 +77,9 @@ export function PanelCalculator({
   isHistoryOpen,
   tokens,
   result,
+  reuseSignal,
+  clearSignal,
+  clearType,
   angleMode,
   memory,
   onModeChange,
@@ -120,10 +126,16 @@ export function PanelCalculator({
           </TooltipTrigger>
         </div>
       </div>
-      <DisplayCalculator tokens={tokens} result={result} />
+      <DisplayCalculator
+        tokens={tokens}
+        result={result}
+        reuseSignal={reuseSignal}
+        clearSignal={clearSignal}
+        clearType={clearType}
+      />
       {mode === "standard" ? (
         <div className={styles.gridStandard}>
-          <ButtonCalculatorStandard variant="neutral-primary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorStandard>
+          <ButtonCalculatorStandard variant="neutral-primary" value="C" keyBinding={["Escape", "Delete"]} onClick={() => onInput("C")}>C</ButtonCalculatorStandard>
           <ButtonCalculatorStandard variant="neutral-primary" value="CE" keyBinding="Backspace" onClick={() => onInput("CE")}>CE</ButtonCalculatorStandard>
           <ButtonCalculatorStandard variant="neutral-primary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorStandard>
           <ButtonCalculatorStandard variant="neutral-secondary" value="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</ButtonCalculatorStandard>
@@ -166,7 +178,7 @@ export function PanelCalculator({
           <ButtonCalculatorScientific variant="neutral-secondary" value="MR" disabled={memory === 0} onClick={() => onInput("MR")}>MR</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="M+" onClick={() => onInput("M+")}>M+</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="M−" onClick={() => onInput("M−")}>M−</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-primary" value="C" keyBinding={["Escape", "Delete"]} onClick={() => onInput("C")}>C</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="CE" keyBinding="Backspace" onClick={() => onInput("CE")}>CE</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</ButtonCalculatorScientific>

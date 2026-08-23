@@ -6,7 +6,7 @@ export interface HistoryEntry {
 }
 
 const HISTORY_STORAGE_KEY = "calcsss-history";
-const HISTORY_LIMIT = 25;
+export const HISTORY_LIMIT = 25;
 
 export function loadHistory(): HistoryEntry[] {
   if (typeof window === "undefined") return [];
@@ -26,9 +26,10 @@ export function saveHistoryEntry(entry: { expression: string; result: string }):
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     timestamp: Date.now(),
   };
-  const next = [newEntry, ...loadHistory()].slice(0, HISTORY_LIMIT);
-  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
-  return next;
+  const withNewEntry = [newEntry, ...loadHistory()];
+  const persisted = withNewEntry.slice(0, HISTORY_LIMIT);
+  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(persisted));
+  return withNewEntry.slice(0, HISTORY_LIMIT + 1);
 }
 
 export function clearHistory(): HistoryEntry[] {

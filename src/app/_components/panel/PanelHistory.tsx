@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Flip } from "gsap/Flip";
+import gsap from "gsap";
 import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
 import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
-import { formatFullTimestamp, formatRelativeTime, type HistoryEntry } from "@/app/_utils/calculatorHistory";
+import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
+
+gsap.registerPlugin(Flip);
+
+const MOTION_DURATION = 0.05;
 
 interface PanelHistoryProps {
   entries: HistoryEntry[];
@@ -15,21 +21,79 @@ interface PanelHistoryProps {
   onClose: () => void;
   onClearHistory: () => void;
   onUseValue: (value: string) => void;
+  onOverflowSettled: () => void;
 }
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
 
-export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUseValue }: PanelHistoryProps) {
+export function PanelHistory({
+  entries,
+  maxHeight,
+  onClose,
+  onClearHistory,
+  onUseValue,
+  onOverflowSettled,
+}: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [renderEntries, setRenderEntries] = useState<HistoryEntry[]>(entries);
+  const isFirstRenderRef = useRef(true);
 
   useEffect(() => {
     if (entries.length === 0) return;
     const interval = setInterval(() => forceRerender((tick) => tick + 1), RELATIVE_TIME_REFRESH_MS);
     return () => clearInterval(interval);
   }, [entries.length]);
+
+  useLayoutEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      setRenderEntries(entries.slice(0, HISTORY_LIMIT));
+      return;
+    }
+
+    const listNode = listRef.current;
+    if (!listNode) {
+      setRenderEntries(entries.slice(0, HISTORY_LIMIT));
+      return;
+    }
+
+    const state = Flip.getState(listNode.children);
+    const hasOverflow = entries.length > HISTORY_LIMIT;
+    setRenderEntries(entries);
+
+    requestAnimationFrame(() => {
+      const targets = listRef.current?.children;
+      if (!targets) return;
+
+      Flip.from(state, {
+        targets,
+        duration: MOTION_DURATION,
+        ease: "none",
+        onEnter: (elements) =>
+          gsap.fromTo(
+            elements,
+            { y: -12, opacity: 0 },
+            { y: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
+          ),
+      });
+
+      if (hasOverflow) {
+        const excessNode = listRef.current?.lastElementChild;
+        if (excessNode) {
+          gsap.to(excessNode, {
+            opacity: 0,
+            duration: MOTION_DURATION,
+            ease: "none",
+            onComplete: onOverflowSettled,
+          });
+        }
+      }
+    });
+  }, [entries, onOverflowSettled]);
 
   useEffect(() => {
     return () => {
@@ -86,8 +150,8 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
       ) : (
         <div className={styles.content}>
           <div className={styles.contentScroll}>
-            <ul className={styles.list}>
-              {entries.map((entry) => (
+            <ul ref={listRef} className={styles.list}>
+              {renderEntries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>
                   <div className={styles.entryRow}>
                     <TooltipTrigger label="Reuse this expression">
