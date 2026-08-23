@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Calcsss
+
+A web-based calculator built as a personal playground project to sharpen coding and design skills. Not intended to reinvent the calculator — similar apps already exist — but built with close attention to interaction and motion design detail.
+
+**Live app:** [calcsss.vercel.app](https://calcsss.vercel.app)
+
+## Tech Stack
+
+| Aspect | Choice |
+|---|---|
+| Framework | Next.js (App Router) + TypeScript |
+| Styling | CSS Modules with a global design token system |
+| Animation | GSAP |
+| Theming | Light / Dark mode |
+| Storage | Browser LocalStorage (no backend) |
+| Testing | Vitest |
+| Hosting | Vercel |
+| Design | Figma |
+
+## Features
+
+- **Standard & Scientific modes** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
+- **Lazy evaluation** — the display shows the raw expression while typing; the result only appears after `=`.
+- **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries, reusable back into the active expression.
+- **Memory functions** — `MC` / `MR` / `M+` / `M−`, persisted to LocalStorage.
+- **Copy to clipboard** — copy the current result or any history entry.
+- **Light / Dark / System theming** — resolved from `prefers-color-scheme` when in System mode, applied pre-hydration to avoid a flash of the wrong theme.
+- **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
 
-```bash
+\`\`\`bash
+npm install
+\`\`\`
+
+Run the development server:
+
+\`\`\`bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+\`\`\`
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`).
 
-## Learn More
+\`\`\`bash
+npx vitest run
+\`\`\`
 
-To learn more about Next.js, take a look at the following resources:
+## Type Checking
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+\`\`\`bash
+npx tsc --noEmit
+\`\`\`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Continuous Integration
 
-## Deploy on Vercel
+Every push and pull request to `main` or `dev` runs type checking, unit tests, and a production build via GitHub Actions (see `.github/workflows/ci.yml`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+\`\`\`
+src/app/
+  _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
+  _foundations/   # Design tokens: raw color palette, typography
+  _patterns/       # Page-level composed sections (e.g. Calculator)
+  _templates/    # Page templates
+  _utils/            # Core logic: expression engine, input handling, history, memory
+\`\`\`
+
+Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-theme`) rather than conditional class names.
+
+## Versioning & Release
+
+This project uses [`standard-version`](https://github.com/conventional-changelog/standard-version) with Conventional Commits. Bump behavior is customized via `.versionrc.js`:
+
+- `fix:` → patch bump
+- `feat:` → minor bump
+- Breaking change footer → major bump
+
+Releases are handled through the `deploy` and `release` scripts in `package.json`.
+
+## Full Project Requirements
+
+See [`PRD.md`](./PRD.md) for the complete product requirements document.
