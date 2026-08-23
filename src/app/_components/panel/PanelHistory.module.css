@@ -132,7 +132,8 @@
 }
 
 .entryExpression {
-  width: max-content;
+  min-width: 0;
+  max-width: 100%;
   padding: 4px;
   border-radius: 4px;
   display: flex;
@@ -146,13 +147,28 @@
   font-size: 16px;
   line-height: 100%;
   cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.entryExpression:hover {
+  background: var(--color-fg-brand-tertiary);
+}
+
+.entryExpression:active {
+  background: var(--color-fg-brand-quaternary);
 }
 
 .value {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-all;
   color: inherit;
 }
 
 .operator {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-all;
   color: var(--color-text-brand-primary);
 }
 
@@ -165,10 +181,14 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 100%;
+  pointer-events: none;
 }
 
 .result {
-  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-all;
   padding: 4px;
   border-radius: 4px;
   background: var(--color-fg-neutral-inverse-secondary);
@@ -178,6 +198,15 @@
   font-size: 16px;
   line-height: 100%;
   cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.result:hover {
+  background: var(--color-fg-brand-tertiary);
+}
+
+.result:active {
+  background: var(--color-fg-brand-quaternary);
 }
 
 .entryFooter {

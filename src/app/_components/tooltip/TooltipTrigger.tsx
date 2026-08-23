@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Tooltip } from "./Tooltip";
 import styles from "./TooltipTrigger.module.css";
 
@@ -12,23 +13,46 @@ interface TooltipTriggerProps {
   children: ReactNode;
 }
 
+interface TooltipCoords {
+  top: number;
+  left: number;
+}
+
 export function TooltipTrigger({ label, position = "top", children }: TooltipTriggerProps) {
-  const [isVisible, setIsVisible] = useState(false);
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const [coords, setCoords] = useState<TooltipCoords | null>(null);
+
+  const showTooltip = () => {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setCoords({
+      top: position === "bottom" ? rect.bottom + 8 : rect.top - 8,
+      left: rect.left + rect.width / 2,
+    });
+  };
+
+  const hideTooltip = () => setCoords(null);
 
   return (
     <span
+      ref={triggerRef}
       className={styles.tooltipTrigger}
-      onMouseEnter={() => setIsVisible(true)}
-      onMouseLeave={() => setIsVisible(false)}
-      onFocus={() => setIsVisible(true)}
-      onBlur={() => setIsVisible(false)}
+      onMouseEnter={showTooltip}
+      onMouseLeave={hideTooltip}
+      onFocus={showTooltip}
+      onBlur={hideTooltip}
     >
       {children}
-      {isVisible && (
-        <span className={position === "bottom" ? styles.tooltipAnchorBottom : styles.tooltipAnchorTop}>
-          <Tooltip message={label} />
-        </span>
-      )}
+      {coords &&
+        createPortal(
+          <span
+            className={position === "bottom" ? styles.tooltipAnchorBottom : styles.tooltipAnchorTop}
+            style={{ top: coords.top, left: coords.left }}
+          >
+            <Tooltip message={label} />
+          </span>,
+          document.body
+        )}
     </span>
   );
 }

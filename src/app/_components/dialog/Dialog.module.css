@@ -111,5 +111,6 @@
 }
 
 .iconClosing {
+  display: inline-flex;
   animation: dialogCloseIconPop 150ms ease-in forwards;
 }

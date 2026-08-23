@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { X } from "@phosphor-icons/react";
 import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
@@ -23,7 +23,13 @@ export function Dialog({ title, onClose, children }: DialogProps) {
 
   const handleCloseClick = () => {
     setIsClosing(true);
+    dialogRef.current?.close();
     setTimeout(onClose, CLOSE_ANIMATION_MS);
+  };
+
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    handleCloseClick();
   };
 
   return (
@@ -31,17 +37,18 @@ export function Dialog({ title, onClose, children }: DialogProps) {
       ref={dialogRef}
       className={styles.dialog}
       aria-label={title}
-      onClose={onClose}
-      onCancel={onClose}
+      onCancel={handleCancel}
     >
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
-        <ButtonIcon
-          icon={<X size={16} weight="regular" className={isClosing ? styles.iconClosing : undefined} />}
-          label={`Close ${title}`}
-          size="small"
-          onClick={handleCloseClick}
-        />
+        <span className={isClosing ? styles.iconClosing : undefined}>
+          <ButtonIcon
+            icon={<X size={16} weight="regular" />}
+            label={`Close ${title}`}
+            size="small"
+            onClick={handleCloseClick}
+          />
+        </span>
       </div>
       <div className={styles.content}>
         <div className={styles.contentScroll}>

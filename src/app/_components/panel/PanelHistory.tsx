@@ -90,41 +90,45 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
               {entries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>
                   <div className={styles.entryRow}>
-                    <div
-                      className={`${styles.entryExpression} pressable`}
-                      role="button"
-                      tabIndex={0}
-                      aria-label="Use this expression"
-                      onClick={() => onUseValue(entry.expression)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          onUseValue(entry.expression);
-                        }
-                      }}
-                    >
-                      {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
-                        <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
-                          {token.text}
-                        </span>
-                      ))}
-                    </div>
+                    <TooltipTrigger label="Reuse this expression">
+                      <div
+                        className={`${styles.entryExpression} pressable`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Reuse this expression"
+                        onClick={() => onUseValue(entry.expression)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onUseValue(entry.expression);
+                          }
+                        }}
+                      >
+                        {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
+                          <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
+                            {token.text}
+                          </span>
+                        ))}
+                      </div>
+                    </TooltipTrigger>
                     <div className={styles.equals}>=</div>
-                    <div
-                      className={`${styles.result} pressable`}
-                      role="button"
-                      tabIndex={0}
-                      aria-label="Use this result"
-                      onClick={() => onUseValue(entry.result)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          onUseValue(entry.result);
-                        }
-                      }}
-                    >
-                      {entry.result}
-                    </div>
+                    <TooltipTrigger label="Reuse this result">
+                      <div
+                        className={`${styles.result} pressable`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Reuse this result"
+                        onClick={() => onUseValue(entry.result)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onUseValue(entry.result);
+                          }
+                        }}
+                      >
+                        {entry.result}
+                      </div>
+                    </TooltipTrigger>
                   </div>
                   <div className={styles.entryFooter}>
                     <TooltipTrigger label={copiedId === entry.id ? "Copied!" : "Copy"}>
