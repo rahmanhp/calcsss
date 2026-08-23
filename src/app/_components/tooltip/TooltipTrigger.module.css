@@ -3,13 +3,35 @@
   display: inline-flex;
 }
 
+@keyframes tooltipFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes tooltipFadeInDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
 .tooltipAnchorTop {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
   z-index: 10;
-  transform: translateX(-50%);
   pointer-events: none;
+  animation: tooltipFadeInUp 150ms ease-out forwards;
 }
 
 .tooltipAnchorBottom {
@@ -17,6 +39,6 @@
   top: calc(100% + 8px);
   left: 50%;
   z-index: 10;
-  transform: translateX(-50%);
   pointer-events: none;
+  animation: tooltipFadeInDown 150ms ease-out forwards;
 }

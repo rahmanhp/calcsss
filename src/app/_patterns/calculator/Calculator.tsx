@@ -10,6 +10,7 @@ import { PanelCalculator, PanelHistory, type CalculatorMode } from "@/app/_compo
 import styles from "./Calculator.module.css";
 
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
+const HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 
 export default function Calculator() {
@@ -28,6 +29,7 @@ export default function Calculator() {
     if (storedMode === "standard" || storedMode === "scientific") {
       setMode(storedMode);
     }
+    setIsHistoryOpen(localStorage.getItem(HISTORY_OPEN_KEY) === "true");
     setHistory(loadHistory());
     setMemory(loadMemory());
   }, []);
@@ -47,8 +49,17 @@ export default function Calculator() {
     localStorage.setItem(CALCULATOR_MODE_KEY, nextMode);
   };
 
-  const handleToggleHistory = () => setIsHistoryOpen((prev) => !prev);
-  const handleCloseHistory = () => setIsHistoryOpen(false);
+  const handleToggleHistory = () => {
+    setIsHistoryOpen((prev) => {
+      const next = !prev;
+      localStorage.setItem(HISTORY_OPEN_KEY, String(next));
+      return next;
+    });
+  };
+  const handleCloseHistory = () => {
+    setIsHistoryOpen(false);
+    localStorage.setItem(HISTORY_OPEN_KEY, "false");
+  };
   const handleClearHistory = () => setHistory(clearHistory());
 
   const handleUseHistoryValue = (value: string) => {

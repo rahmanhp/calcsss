@@ -10,6 +10,7 @@
   background: transparent;
   color: var(--color-icon-neutral-secondary);
   cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
 }
 
 .buttonIconHelper:hover {

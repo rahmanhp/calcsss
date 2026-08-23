@@ -4,6 +4,7 @@
   grid-auto-flow: column;
   grid-auto-columns: 328px;
   justify-content: center;
+  align-items: start;
   gap: 40px;
 }
 
