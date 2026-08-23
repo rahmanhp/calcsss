@@ -8,9 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "prepare": "husky",
-    "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev && git push origin staging && git checkout dev",
-    "deploy": "npm run checkpoint && git checkout main && git pull origin main && git merge staging && git push origin main && git checkout dev && git merge main && git push origin dev",
-    "release": "npm run checkpoint && npx vercel --yes && git checkout main && git pull origin main && git merge staging && standard-version && git checkout staging && git merge main && git push origin staging && git checkout dev && git merge main && git push origin dev"
+    "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout dev",
+    "deploy": "npm run checkpoint && git checkout main && git pull origin main && git merge staging --no-edit && git push origin main && git checkout dev && git merge main --no-edit && git push origin dev",
+    "release": "npm run checkpoint && npx vercel --yes && git checkout main && git pull origin main && git merge staging --no-edit && standard-version && git checkout staging && git merge main --no-edit && git push origin staging && git checkout dev && git merge main --no-edit && git push origin dev"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
