@@ -1,12 +1,13 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import styles from "./DisplayCalculator.module.css";
 
-const MOTION_DURATION = 0.05;
+const MOTION_DURATION = 1;
 
 interface DisplayCalculatorProps {
   tokens: CalcToken[];
@@ -56,7 +57,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
 
   useLayoutEffect(() => {
     const prevTokens = prevTokensRef.current;
-    const isClearTriggered = variant === "active" && clearSignal !== prevClearSignalRef.current;
+    const isClearTriggered = clearSignal !== prevClearSignalRef.current;
     prevClearSignalRef.current = clearSignal;
 
     const node = rowRef.current;
@@ -70,8 +71,8 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           duration: MOTION_DURATION,
           ease: "none",
           onComplete: () => {
+            flushSync(() => setDisplayTokens(tokens));
             gsap.set(exitTarget, { clearProps: "x,opacity" });
-            setDisplayTokens(tokens);
           },
         });
       } else {
@@ -182,12 +183,11 @@ export function DisplayCalculator({
       return;
     }
     gsap.to(node, {
-      y: 12,
+      x: 12,
       opacity: 0,
       duration: MOTION_DURATION,
       ease: "none",
-      onComplete: () => {
-        gsap.set(node, { clearProps: "y,opacity" });
+       onComplete: () => {
         onResultExitComplete();
       },
     });
