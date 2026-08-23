@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
+import { clearMemory, loadMemory, saveMemory } from "@/app/_utils/calculatorMemory";
 import { stringToTokens, tokensToExpressionString, type CalcToken } from "@/app/_utils/calculatorToken";
 import { PanelCalculator, PanelHistory, type CalculatorMode } from "@/app/_components/panel";
 import styles from "./Calculator.module.css";
@@ -17,6 +18,7 @@ export default function Calculator() {
   const [tokens, setTokens] = useState<CalcToken[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
+  const [memory, setMemory] = useState<number>(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [calculatorHeight, setCalculatorHeight] = useState<number | null>(null);
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
@@ -27,6 +29,7 @@ export default function Calculator() {
       setMode(storedMode);
     }
     setHistory(loadHistory());
+    setMemory(loadMemory());
   }, []);
 
   useEffect(() => {
@@ -53,16 +56,52 @@ export default function Calculator() {
     setTokens(stringToTokens(value));
   };
 
+  const getCurrentValue = (): number | null => {
+    if (result !== null) {
+      const parsed = Number(result);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    if (tokens.length === 0) return 0;
+    try {
+      return evaluateExpression(tokens, angleMode);
+    } catch {
+      return null;
+    }
+  };
+
   const handleInput = (value: string) => {
     if (value === "Rad" || value === "Deg") {
       setAngleMode((prev) => (prev === "deg" ? "rad" : "deg"));
       return;
     }
 
+    if (value === "MC" || value === "MR" || value === "M+" || value === "M−") {
+      if (value === "MC") {
+        setMemory(clearMemory());
+        return;
+      }
+      if (value === "M+" || value === "M−") {
+        const currentValue = getCurrentValue();
+        if (currentValue === null) return;
+        setMemory(saveMemory(value === "M+" ? memory + currentValue : memory - currentValue));
+        return;
+      }
+      if (memory === 0) return;
+      const memoryValue = memory < 0 ? `(-${Math.abs(memory)})` : String(memory);
+      const memoryToken: CalcToken = { type: "number", value: memoryValue };
+      setResult(null);
+      setTokens(result !== null ? [memoryToken] : [...tokens, memoryToken]);
+      return;
+    }
+
     if (result !== null) {
-      if (value === "C" || value === "CE") {
+      if (value === "C") {
         setResult(null);
         setTokens([]);
+        return;
+      }
+      if (value === "CE") {
+        setResult(null);
         return;
       }
       const continuesFromResult = CONTINUATION_INPUTS.includes(value);
@@ -100,6 +139,7 @@ export default function Calculator() {
           tokens={tokens}
           result={result}
           angleMode={angleMode}
+          memory={memory}
           onModeChange={handleModeChange}
           onToggleHistory={handleToggleHistory}
           onInput={handleInput}

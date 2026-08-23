@@ -16,6 +16,12 @@
   gap: 8px;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .gridStandard,
 .gridScientific {
   display: grid;

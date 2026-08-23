@@ -1,6 +1,7 @@
 "use client";
 
-import { Calculator, ClockCounterClockwise, Flask, MathOperations } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { Calculator, Check, ClockCounterClockwise, Copy, Flask, MathOperations } from "@phosphor-icons/react";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
@@ -16,12 +17,53 @@ const MODE_LABEL: Record<CalculatorMode, string> = {
   scientific: "Scientific",
 };
 
+function CopyResultButton({ result }: { result: string | null }) {
+  const [isCopied, setIsCopied] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (result === null) setIsCopied(false);
+  }, [result]);
+
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result);
+      setIsCopied(true);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setIsCopied(false), 1500);
+    } catch {
+
+    }
+  };
+
+  return (
+    <TooltipTrigger label={isCopied ? "Copied!" : "Copy result"}>
+      <ButtonIcon
+        icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
+        label={isCopied ? "Copied" : "Copy result"}
+        size="small"
+        inverse
+        disabled={result === null}
+        onClick={handleCopy}
+      />
+    </TooltipTrigger>
+  );
+}
+
 interface PanelCalculatorProps {
   mode: CalculatorMode;
   isHistoryOpen: boolean;
   tokens: CalcToken[];
   result: string | null;
   angleMode: AngleMode;
+  memory: number;
   onModeChange: (mode: CalculatorMode) => void;
   onToggleHistory: () => void;
   onInput: (value: string) => void;
@@ -33,6 +75,7 @@ export function PanelCalculator({
   tokens,
   result,
   angleMode,
+  memory,
   onModeChange,
   onToggleHistory,
   onInput,
@@ -63,16 +106,19 @@ export function PanelCalculator({
             </DropdownItemGroup>
           </DropdownGroup>
         </Dropdown>
-        <TooltipTrigger label={isHistoryOpen ? "Close history" : "Open history"}>
-          <ButtonIcon
-            icon={<ClockCounterClockwise weight="regular" />}
-            label={isHistoryOpen ? "Hide history" : "Show history"}
-            size="small"
-            inverse
-            aria-pressed={isHistoryOpen}
-            onClick={onToggleHistory}
-          />
-        </TooltipTrigger>
+        <div className={styles.headerActions}>
+          <CopyResultButton result={result} />
+          <TooltipTrigger label={isHistoryOpen ? "Close history" : "Open history"}>
+            <ButtonIcon
+              icon={<ClockCounterClockwise weight="regular" />}
+              label={isHistoryOpen ? "Hide history" : "Show history"}
+              size="small"
+              inverse
+              aria-pressed={isHistoryOpen}
+              onClick={onToggleHistory}
+            />
+          </TooltipTrigger>
+        </div>
       </div>
       <DisplayCalculator tokens={tokens} result={result} />
       {mode === "standard" ? (
@@ -116,6 +162,10 @@ export function PanelCalculator({
           <ButtonCalculatorScientific variant="neutral-secondary" value=")" keyBinding=")" onClick={() => onInput(")")}>)</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="n!" onClick={() => onInput("n!")}>n!</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="EXP" onClick={() => onInput("EXP")}>EXP</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="MC" disabled={memory === 0} onClick={() => onInput("MC")}>MC</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="MR" disabled={memory === 0} onClick={() => onInput("MR")}>MR</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="M+" onClick={() => onInput("M+")}>M+</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="M−" onClick={() => onInput("M−")}>M−</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="CE" keyBinding="Backspace" onClick={() => onInput("CE")}>CE</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>
