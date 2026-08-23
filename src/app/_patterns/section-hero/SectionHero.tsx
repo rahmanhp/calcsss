@@ -1,5 +1,9 @@
-import { Calculator } from "@/app/_patterns/calculator";
+import dynamic from "next/dynamic";
 import styles from "./SectionHero.module.css";
+
+const Calculator = dynamic(() => import("@/app/_patterns/calculator").then((mod) => mod.Calculator), {
+  ssr: false,
+});
 
 export default function SectionHero() {
   return (

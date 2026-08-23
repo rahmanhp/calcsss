@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, HISTORY_LIMIT, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
@@ -14,8 +14,15 @@ const HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 
 export default function Calculator() {
-  const [mode, setMode] = useState<CalculatorMode>("standard");
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [mode, setMode] = useState<CalculatorMode>(() => {
+    if (typeof window === "undefined") return "standard";
+    const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
+    return storedMode === "standard" || storedMode === "scientific" ? storedMode : "standard";
+  });
+  const [isHistoryOpen, setIsHistoryOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem(HISTORY_OPEN_KEY) === "true";
+  });
   const [tokens, setTokens] = useState<CalcToken[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
@@ -35,18 +42,14 @@ export default function Calculator() {
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
-    if (storedMode === "standard" || storedMode === "scientific") {
-      setMode(storedMode);
-    }
-    setIsHistoryOpen(localStorage.getItem(HISTORY_OPEN_KEY) === "true");
     setHistory(loadHistory());
     setMemory(loadMemory());
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = calculatorPanelRef.current;
     if (!node) return;
+    setCalculatorHeight(node.getBoundingClientRect().height);
     const observer = new ResizeObserver(([entry]) => {
       setCalculatorHeight(entry.contentRect.height);
     });

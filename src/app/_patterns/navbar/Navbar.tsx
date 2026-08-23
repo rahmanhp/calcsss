@@ -48,9 +48,18 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
   const resolvedTheme: ResolvedTheme = theme === "system" ? systemTheme : theme;
 
   useEffect(() => {
-    document.documentElement.classList.remove("light", "dark");
-    document.documentElement.classList.add(resolvedTheme);
-    document.documentElement.setAttribute("data-theme-mode", theme);
+    const root = document.documentElement;
+    root.setAttribute("data-theme-switching", "true");
+    root.classList.remove("light", "dark");
+    root.classList.add(resolvedTheme);
+    root.setAttribute("data-theme-mode", theme);
+
+    const rafId = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.removeAttribute("data-theme-switching");
+      });
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [theme, resolvedTheme]);
 
   const handleThemeToggle = () => {
