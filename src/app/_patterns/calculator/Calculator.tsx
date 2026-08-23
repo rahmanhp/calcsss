@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, HISTORY_LIMIT, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
@@ -47,6 +48,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const calculatorPanelRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pendingScrollToHistoryRef = useRef(false);
+  const isNarrowViewport = useIsNarrowViewport();
 
   useEffect(() => {
     setHistory(loadHistory());
@@ -87,7 +89,6 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   };
 
   const handleToggleHistory = () => {
-    const isNarrowViewport = window.matchMedia("(max-width: 768px)").matches;
     if (isNarrowViewport) {
       if (!isHistoryOpen) {
         pendingScrollToHistoryRef.current = true;
@@ -109,7 +110,17 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     localStorage.setItem(HISTORY_OPEN_KEY, "false");
     scrollContainerRef.current?.scrollTo({ left: 0 });
   };
-  const handleClearHistory = () => setHistory(clearHistory());
+  const handleClearHistory = () => {
+    setHistory(clearHistory());
+    if (result !== null) {
+      if (tokens.length > 0) triggerClear("C");
+      setTokens([]);
+      setResultExitSignal((tick) => tick + 1);
+      return;
+    }
+    if (tokens.length > 0) triggerClear("C");
+    setTokens([]);
+  };
   const handleOverflowSettled = () => setHistory((current) => current.slice(0, HISTORY_LIMIT));
 
   const handleUseHistoryValue = (value: string) => {
@@ -204,7 +215,12 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   }, [isHistoryOpen]);
 
   return (
-    <div className={styles.calculator} ref={scrollContainerRef}>
+    <div
+      className={styles.calculator}
+      ref={scrollContainerRef}
+      aria-label="Calculator and history, scroll to switch panels"
+      tabIndex={isNarrowViewport ? 0 : undefined}
+    >
       <div ref={calculatorPanelRef}>
         <PanelCalculator
           mode={mode}

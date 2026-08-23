@@ -57,11 +57,6 @@
   line-height: 100%;
 }
 
-/* Temporarily disabled: font stays fixed at 24px regardless of overflow */
-/* .rowActive[data-size="small"] {
-  font-size: 20px;
-} */
-
 .rowHistory {
   color: var(--color-text-neutral-inverse-secondary);
   font-family: var(--font-mono);

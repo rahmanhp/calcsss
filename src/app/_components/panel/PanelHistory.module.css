@@ -45,6 +45,16 @@
   line-height: 100%;
 }
 
+.contentWrapper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-radius: 16px;
+  background: var(--color-fg-neutral-inverse-primary);
+  overflow: hidden;
+}
+
 .emptyState {
   min-height: 280px;
   padding: 16px 24px;
@@ -54,8 +64,6 @@
   justify-content: center;
   flex: 1;
   gap: 24px;
-  border-radius: 16px;
-  background: var(--color-fg-neutral-inverse-primary);
   text-align: center;
 }
 
@@ -89,14 +97,10 @@
 }
 
 .content {
-  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  border-radius: 16px;
-  background: var(--color-fg-neutral-inverse-primary);
-  overflow: hidden;
 }
 
 .contentScroll {

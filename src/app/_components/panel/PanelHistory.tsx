@@ -43,8 +43,11 @@ export function PanelHistory({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const swapRef = useRef<HTMLDivElement>(null);
   const [renderEntries, setRenderEntries] = useState<HistoryEntry[]>(entries);
   const isFirstRenderRef = useRef(true);
+  const isEmpty = entries.length === 0;
+  const previousIsEmptyRef = useRef(isEmpty);
 
   useEffect(() => {
     if (entries.length === 0) return;
@@ -114,6 +117,14 @@ export function PanelHistory({
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (previousIsEmptyRef.current === isEmpty) return;
+    previousIsEmptyRef.current = isEmpty;
+    const node = swapRef.current;
+    if (!node) return;
+    gsap.fromTo(node, { opacity: 0 }, { opacity: 1, duration: MOTION_DURATION, ease: "none" });
+  }, [isEmpty]);
+
   const handleCopy = async (entry: HistoryEntry) => {
     if (copiedId === entry.id) return;
     try {
@@ -165,17 +176,18 @@ export function PanelHistory({
           </TooltipTrigger>
         </div>
       </div>
-      {entries.length === 0 ? (
-        <div className={styles.emptyState}>
-          <MathOperations className={styles.emptyIcon} weight="regular" aria-hidden="true" />
-          <div className={styles.emptyInfo}>
-            <p className={styles.emptyTitle}>No calculations yet</p>
-            <p className={styles.emptyCaption}>Go make your first calculation.</p>
+      <div className={styles.contentWrapper}>
+        {isEmpty ? (
+          <div ref={swapRef} className={styles.emptyState}>
+            <MathOperations className={styles.emptyIcon} weight="regular" aria-hidden="true" />
+            <div className={styles.emptyInfo}>
+              <p className={styles.emptyTitle}>No calculations yet</p>
+              <p className={styles.emptyCaption}>Go make your first calculation.</p>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className={styles.content}>
-          <div className={styles.contentScroll}>
+        ) : (
+          <div ref={swapRef} className={styles.content}>
+            <div className={styles.contentScroll}>
             <ul ref={listRef} className={styles.list}>
               {renderEntries.map((entry) => (
                 <li key={entry.id} className={styles.entry}>
@@ -239,7 +251,8 @@ export function PanelHistory({
             </ul>
           </div>
         </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

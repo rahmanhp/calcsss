@@ -172,22 +172,22 @@ export function PanelCalculator({
           <ButtonCalculatorScientific variant="neutral-secondary" value="sin" onClick={() => onInput("sin")}>sin</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="cos" onClick={() => onInput("cos")}>cos</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="tan" onClick={() => onInput("tan")}>tan</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="x²" onClick={() => onInput("x²")}>x²</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="x^y" onClick={() => onInput("x^y")}>x^y</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="√" onClick={() => onInput("√")}>√</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="log" onClick={() => onInput("log")}>log</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="x²" aria-label="x squared" onClick={() => onInput("x²")}>x²</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="x^y" aria-label="x to the power of y" onClick={() => onInput("x^y")}>x^y</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="√" aria-label="Square root" onClick={() => onInput("√")}>√</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="log" aria-label="Logarithm base 10" onClick={() => onInput("log")}>log</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="π" onClick={() => onInput("π")}>π</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="e" onClick={() => onInput("e")}>e</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="ln" onClick={() => onInput("ln")}>ln</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="1/x" onClick={() => onInput("1/x")}>1/x</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="ln" aria-label="Natural logarithm" onClick={() => onInput("ln")}>ln</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="1/x" aria-label="Reciprocal" onClick={() => onInput("1/x")}>1/x</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="(" keyBinding="(" onClick={() => onInput("(")}>(</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value=")" keyBinding=")" onClick={() => onInput(")")}>)</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="n!" onClick={() => onInput("n!")}>n!</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="EXP" onClick={() => onInput("EXP")}>EXP</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="MC" disabled={memory === 0} onClick={() => onInput("MC")}>MC</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="MR" disabled={memory === 0} onClick={() => onInput("MR")}>MR</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="M+" onClick={() => onInput("M+")}>M+</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="M−" onClick={() => onInput("M−")}>M−</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="n!" aria-label="Factorial" onClick={() => onInput("n!")}>n!</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="EXP" aria-label="Exponent" onClick={() => onInput("EXP")}>EXP</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="MC" aria-label="Memory clear" disabled={memory === 0} onClick={() => onInput("MC")}>MC</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="MR" aria-label="Memory recall" disabled={memory === 0} onClick={() => onInput("MR")}>MR</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="M+" aria-label="Memory add" onClick={() => onInput("M+")}>M+</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="M−" aria-label="Memory subtract" onClick={() => onInput("M−")}>M−</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="C" keyBinding={["Escape", "Delete"]} onClick={() => onInput("C")}>C</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="CE" keyBinding="Backspace" onClick={() => onInput("CE")}>CE</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>

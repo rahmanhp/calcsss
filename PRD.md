@@ -50,6 +50,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 - **Layout**: two-box layout — calculator box on the left, calculation history box on the right.
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, and `timestamp`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
+- **Responsive behavior (tablet & mobile, ≤768px)**: the two-box layout becomes a horizontally-scrollable, edge-to-edge view instead of a fixed side-by-side grid. On load, the Calculator panel is always the default visible view. The history-icon button on the Calculator panel navigates to the History panel (mounting it on first use) instead of toggling visibility. A back-arrow button in the History header returns the view to the Calculator panel. Above 768px, behavior is unchanged (toggle show/hide).
 
 ### 4.5 Theming
 - Supports Light/Dark mode.

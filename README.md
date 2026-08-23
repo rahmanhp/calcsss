@@ -26,6 +26,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Copy to clipboard** — copy the current result or any history entry.
 - **Light / Dark / System theming** — resolved from `prefers-color-scheme` when in System mode, applied pre-hydration to avoid a flash of the wrong theme.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
+- **Responsive history navigation** — on tablet & mobile, the calculator and history panels become a horizontally-scrollable view with dedicated navigation controls, defaulting to the calculator panel on load.
 
 ## Getting Started
 
