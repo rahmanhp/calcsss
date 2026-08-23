@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.0.0](https://github.com/rahmanhp/calcsss/compare/v3.2.0...v4.0.0) (2026-08-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* big changes before release app
+* add small animations
+
+### Features
+
+* add animation on load page ([5e8a9d7](https://github.com/rahmanhp/calcsss/commit/5e8a9d7ed2f091ec3e1c955b7c35476cde9e7182))
+* add animations on actions components ([3d6148c](https://github.com/rahmanhp/calcsss/commit/3d6148cab1121157b57393681ceb69f0fdf418af))
+* add big changes before release app ([f0db2d2](https://github.com/rahmanhp/calcsss/commit/f0db2d23e072de05dee53dd64e1d16f756b53ac1))
+* add big changes on animations ([95d772a](https://github.com/rahmanhp/calcsss/commit/95d772aa6bb720ec30a30670eb243cbd0dadfdf1))
+* add effects ([239ec26](https://github.com/rahmanhp/calcsss/commit/239ec26a888eb3b93847c3231535eda8783ff0d5))
+* add small animations ([8bb63c8](https://github.com/rahmanhp/calcsss/commit/8bb63c883dcbe4b6014c34013aa5e47f678597f3))
+* add small animations ([39b857d](https://github.com/rahmanhp/calcsss/commit/39b857d93d2dd8c5f669ccd9c360e8a42fe2a32b))
+* big changes animations ([a0d8b60](https://github.com/rahmanhp/calcsss/commit/a0d8b605a1abf8f43972fb1e0f03d18a13e97a15))
+* big changes before release app ([4e6873b](https://github.com/rahmanhp/calcsss/commit/4e6873b87e679fe8692c8f52306aaf79f28b59d4))
+
+
+### Bug Fixes
+
+* small fix ([b5c5e3d](https://github.com/rahmanhp/calcsss/commit/b5c5e3d10954a0144ceb38e004d52d32198a988a))
+* small fix ([f0db7d1](https://github.com/rahmanhp/calcsss/commit/f0db7d1ae5116dd3d748536ac28045c28dbd8180))
+* small fix ([16ab07b](https://github.com/rahmanhp/calcsss/commit/16ab07b0b249f0524bf77a2d262b12f96a3d9d8e))
+* small fix ([825f326](https://github.com/rahmanhp/calcsss/commit/825f32638d85c3203b0d2c3e94fcab15d13bfcb7))
+* small fix ([fd5a959](https://github.com/rahmanhp/calcsss/commit/fd5a959696e43cbe5ab237e01472dffd6d83aea9))
+
 ## [3.2.0](https://github.com/rahmanhp/calcsss/compare/v3.1.0...v3.2.0) (2026-08-23)
 
 
