@@ -13,7 +13,11 @@ const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
 const HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 
-export default function Calculator() {
+interface CalculatorProps {
+  onReady?: () => void;
+}
+
+export default function Calculator({ onReady }: CalculatorProps) {
   const [mode, setMode] = useState<CalculatorMode>(() => {
     if (typeof window === "undefined") return "standard";
     const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
@@ -47,9 +51,13 @@ export default function Calculator() {
   }, []);
 
   useLayoutEffect(() => {
+    onReady?.();
+  }, [onReady]);
+
+  useLayoutEffect(() => {
     const node = calculatorPanelRef.current;
     if (!node) return;
-    setCalculatorHeight(node.getBoundingClientRect().height);
+    setCalculatorHeight(node.offsetHeight);
     const observer = new ResizeObserver(([entry]) => {
       setCalculatorHeight(entry.contentRect.height);
     });

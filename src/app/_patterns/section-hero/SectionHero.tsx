@@ -5,7 +5,11 @@ const Calculator = dynamic(() => import("@/app/_patterns/calculator").then((mod)
   ssr: false,
 });
 
-export default function SectionHero() {
+interface SectionHeroProps {
+  onCalculatorReady?: () => void;
+}
+
+export default function SectionHero({ onCalculatorReady }: SectionHeroProps) {
   return (
     <section className={styles.section}>
       <div className={styles.headingGroup}>
@@ -16,7 +20,7 @@ export default function SectionHero() {
           A calculator that counts in style. Every operation, every result, in motion.
         </p>
       </div>
-      <Calculator />
+      <Calculator onReady={onCalculatorReady} />
     </section>
   );
 }

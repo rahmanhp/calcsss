@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Moon, Sun, Monitor } from "@phosphor-icons/react";
 import { ButtonIcon } from "@/app/_components/button";
 import { LogoWordmark } from "@/app/_components/logo";
@@ -28,7 +28,7 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
   const [theme, setTheme] = useState<NavbarTheme>("system");
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>("dark");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const storedTheme = localStorage.getItem(THEME_STORAGE_KEY) as NavbarTheme | null;
     if (storedTheme && THEME_SEQUENCE.includes(storedTheme)) {
       setTheme(storedTheme);
