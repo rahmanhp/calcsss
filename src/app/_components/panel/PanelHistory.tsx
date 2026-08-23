@@ -69,6 +69,8 @@ export function PanelHistory({
       const targets = listRef.current?.children;
       if (!targets) return;
 
+      const gapValue = parseFloat(getComputedStyle(listNode).rowGap || "0");
+
       Flip.from(state, {
         targets,
         duration: MOTION_DURATION,
@@ -76,7 +78,7 @@ export function PanelHistory({
         onEnter: (elements) =>
           gsap.fromTo(
             elements,
-            { y: -12, opacity: 0 },
+            { y: (_i: number, target: Element) => -(target.getBoundingClientRect().height + gapValue), opacity: 0 },
             { y: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
           ),
       });
@@ -85,6 +87,7 @@ export function PanelHistory({
         const excessNode = listRef.current?.lastElementChild;
         if (excessNode) {
           gsap.to(excessNode, {
+            y: excessNode.getBoundingClientRect().height + gapValue,
             opacity: 0,
             duration: MOTION_DURATION,
             ease: "none",

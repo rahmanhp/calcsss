@@ -7,7 +7,7 @@ import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import styles from "./DisplayCalculator.module.css";
 
-const MOTION_DURATION = 1;
+const MOTION_DURATION = 0.05;
 
 interface DisplayCalculatorProps {
   tokens: CalcToken[];

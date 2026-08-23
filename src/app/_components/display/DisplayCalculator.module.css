@@ -1,6 +1,7 @@
 .display {
   position: relative;
   width: 100%;
+  max-height: 76px;
   min-height: 76px;
   padding: 16px 0;
   display: flex;
@@ -43,7 +44,9 @@
   overflow: hidden;
   white-space: nowrap;
   text-align: right;
-  transition: color var(--row-transition-duration, 0.05s) linear;
+  transition:
+    color var(--row-transition-duration, 0.05s) linear,
+    font-size var(--row-transition-duration, 0.05s) linear;
 }
 
 .rowActive {
