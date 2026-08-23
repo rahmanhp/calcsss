@@ -6,7 +6,6 @@ import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
-import { useSnackbar } from "@/app/_components/snackbar";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
 
@@ -25,7 +24,6 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     if (entries.length === 0) return;
@@ -46,7 +44,6 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
     } catch {
       return;
     }
-    showSnackbar("Copied calculation");
     setCopiedId(entry.id);
     if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
     copiedTimerRef.current = setTimeout(() => setCopiedId(null), COPIED_RESET_MS);
@@ -130,10 +127,10 @@ export function PanelHistory({ entries, maxHeight, onClose, onClearHistory, onUs
                     </div>
                   </div>
                   <div className={styles.entryFooter}>
-                    <TooltipTrigger label="Copy">
+                    <TooltipTrigger label={copiedId === entry.id ? "Copied!" : "Copy"}>
                       <ButtonIconHelper
                         icon={copiedId === entry.id ? <Check weight="bold" /> : <Copy weight="regular" />}
-                        label="Copy calculation"
+                        label={copiedId === entry.id ? "Copied" : "Copy"}
                         inverse
                         disabled={copiedId === entry.id}
                         onClick={() => handleCopy(entry)}
