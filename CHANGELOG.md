@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.2.0](https://github.com/rahmanhp/calcsss/compare/v3.1.0...v3.2.0) (2026-08-23)
+
+
+### Features
+
+* add big improvements ([be3989d](https://github.com/rahmanhp/calcsss/commit/be3989da800a7a505e96939e1318916c8784050c))
+* add small visual fix ([50907e2](https://github.com/rahmanhp/calcsss/commit/50907e25bd5f59b2aa9c6953e8437fe10f2e42a9))
+* add test files ([d0901e4](https://github.com/rahmanhp/calcsss/commit/d0901e4926b2bb86765186a40c102e009c71477a))
+* handling all fixes ([7242c42](https://github.com/rahmanhp/calcsss/commit/7242c42c5aff75ec017f1d5c8658eadf506d4bfa))
+
+
+### Bug Fixes
+
+* small fix ([f5e8565](https://github.com/rahmanhp/calcsss/commit/f5e8565e59bc4b9af157b7a54592a5c2bfaab4de))
+* sync package-lock.json with package.json ([99cb4b9](https://github.com/rahmanhp/calcsss/commit/99cb4b9d6743db7dff36317bc72a45c1c1c25e3b))
+
 ## [3.1.0](https://github.com/rahmanhp/calcsss/compare/v3.0.0...v3.1.0) (2026-08-22)
 
 
