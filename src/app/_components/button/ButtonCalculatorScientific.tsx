@@ -15,9 +15,10 @@ export function ButtonCalculatorScientific({
   theme = "dark",
   variant = "neutral-primary",
   keyBinding,
-  onMouseDown,
-  onMouseUp,
-  onMouseLeave,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
   children,
   ...props
 }: ButtonCalculatorScientificProps) {
@@ -31,17 +32,21 @@ export function ButtonCalculatorScientific({
       data-theme={theme}
       data-variant={variant}
       data-pressed={pressed}
-      onMouseDown={(event) => {
+      onPointerDown={(event) => {
         setPressed(true);
-        onMouseDown?.(event);
+        onPointerDown?.(event);
       }}
-      onMouseUp={(event) => {
+      onPointerUp={(event) => {
         setPressed(false);
-        onMouseUp?.(event);
+        onPointerUp?.(event);
       }}
-      onMouseLeave={(event) => {
+      onPointerLeave={(event) => {
         setPressed(false);
-        onMouseLeave?.(event);
+        onPointerLeave?.(event);
+      }}
+      onPointerCancel={(event) => {
+        setPressed(false);
+        onPointerCancel?.(event);
       }}
       {...props}
     >

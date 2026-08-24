@@ -31,13 +31,19 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
     });
   };
 
+  const showTooltipOnHover = () => {
+    const isHoverCapable = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!isHoverCapable) return;
+    showTooltip();
+  };
+
   const hideTooltip = () => setCoords(null);
 
   return (
     <span
       ref={triggerRef}
       className={styles.tooltipTrigger}
-      onMouseEnter={showTooltip}
+      onMouseEnter={showTooltipOnHover}
       onMouseLeave={hideTooltip}
       onFocus={showTooltip}
       onBlur={hideTooltip}

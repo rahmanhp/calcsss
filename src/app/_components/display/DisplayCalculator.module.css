@@ -14,6 +14,11 @@
   overflow: hidden;
 }
 
+.display ::selection {
+  background-color: var(--color-bg-neutral);
+  color: var(--color-text-neutral-primary);
+}
+
 .display::before {
   content: "";
   position: absolute;
