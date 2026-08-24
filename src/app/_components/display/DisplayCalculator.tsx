@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
-import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
+import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import styles from "./DisplayCalculator.module.css";
 
@@ -219,7 +219,7 @@ export function DisplayCalculator({
       />
       {result !== null && (
         <span ref={resultRef} className={styles.result} aria-live="polite" aria-atomic="true">
-          {result}
+          {formatResultString(result)}
         </span>
       )}
     </div>

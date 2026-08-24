@@ -70,7 +70,8 @@ function insertDecimalPoint(tokens: CalcToken[]): CalcToken[] {
     return replaceTokenAt(tokens, targetIndex, { ...target, value: `(-${nextInner})` });
   }
 
-  if (isOpenPlainNumber(target) && !target!.value.includes(".")) {
+  if (isOpenPlainNumber(target)) {
+    if (target!.value.includes(".")) return tokens;
     return replaceTokenAt(tokens, targetIndex, { ...target!, value: `${target!.value}.` });
   }
 

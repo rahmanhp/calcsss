@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
 import { ArrowLeft, Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
-import { tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
+import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
@@ -228,7 +228,7 @@ export function PanelHistory({
                           }
                         }}
                       >
-                        {entry.result}
+                        {formatResultString(entry.result)}
                       </div>
                     </TooltipTrigger>
                   </div>
