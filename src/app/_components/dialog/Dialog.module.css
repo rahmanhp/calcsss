@@ -13,20 +13,17 @@
   color: var(--color-text-neutral-primary);
   overflow: hidden;
   opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 150ms ease-out, transform 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
+  transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 }
 
 .dialog[open] {
   display: flex;
   opacity: 1;
-  transform: scale(1);
 }
 
 @starting-style {
   .dialog[open] {
     opacity: 0;
-    transform: scale(0.9);
   }
 }
 

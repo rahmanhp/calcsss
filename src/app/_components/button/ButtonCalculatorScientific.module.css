@@ -3,6 +3,7 @@
   align-items: center;
   justify-content: center;
   width: 64px;
+  touch-action: manipulation;
   height: 32px;
   border: none;
   border-radius: 400px;

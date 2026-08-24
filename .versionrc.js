@@ -1,4 +1,7 @@
 module.exports = {
+  skip: {
+    changelog: true,
+  },
   whatBump: (commits) => {
     let level;
     let breaking = false;

@@ -10,22 +10,32 @@ interface DropdownProps {
   children: ReactNode;
 }
 
+const CLOSE_ANIMATION_DURATION = 150;
+
 export function Dropdown({ label, inverse = false, children }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const closeDropdown = () => {
     setIsOpen(false);
+    setIsClosing(true);
     triggerRef.current?.focus();
   };
+
+  useEffect(() => {
+    if (!isClosing) return;
+    const timeout = setTimeout(() => setIsClosing(false), CLOSE_ANIMATION_DURATION);
+    return () => clearTimeout(timeout);
+  }, [isClosing]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
+        closeDropdown();
       }
     };
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -46,6 +56,15 @@ export function Dropdown({ label, inverse = false, children }: DropdownProps) {
     }
   };
 
+  const handleTriggerClick = () => {
+    if (isOpen) {
+      closeDropdown();
+    } else {
+      setIsClosing(false);
+      setIsOpen(true);
+    }
+  };
+
   return (
     <div ref={rootRef} className={styles.dropdown} data-inverse={inverse}>
       <button
@@ -54,13 +73,13 @@ export function Dropdown({ label, inverse = false, children }: DropdownProps) {
         className={`${styles.trigger} pressable`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={handleTriggerClick}
       >
         <span className={styles.label}>{label}</span>
         {isOpen ? <CaretUp size={16} weight="regular" /> : <CaretDown size={16} weight="regular" />}
       </button>
-      {isOpen && (
-        <div className={styles.panel} role="menu" onClick={handlePanelClick}>
+      {(isOpen || isClosing) && (
+        <div className={styles.panel} data-closing={isClosing} role="menu" onClick={handlePanelClick}>
           {children}
         </div>
       )}
