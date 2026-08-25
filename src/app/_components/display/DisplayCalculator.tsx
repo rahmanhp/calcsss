@@ -6,6 +6,7 @@ import { Flip } from "gsap/Flip";
 import gsap from "gsap";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
+import { useIsMobileOrTabletDevice } from "@/app/_hooks/useIsMobileOrTabletDevice";
 import styles from "./DisplayCalculator.module.css";
 
 gsap.registerPlugin(Flip);
@@ -56,6 +57,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   { tokens, variant, reuseSignal, clearSignal, clearType },
   forwardedRef
 ) {
+  const isMobileOrTablet = useIsMobileOrTabletDevice();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -90,6 +92,12 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     const node = rowRef.current;
 
     if (isClearTriggered && node && displayTokens.length > 0) {
+      if (isMobileOrTablet) {
+        setDisplayTokens(tokens);
+        pendingAnimationRef.current = null;
+        prevTokensRef.current = tokens;
+        return;
+      }
       const lastTokenNode = node.lastElementChild;
       const isBackspacePartialEdit = clearType === "Backspace" && tokens.length === displayTokens.length;
       const lastDisplayToken = tokensToDisplayTokens(displayTokens)[displayTokens.length - 1];
@@ -140,7 +148,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       /^\(-.*\)$/.test(lastPrev.value);
     prevTokensRef.current = tokens;
 
-    if (isSignToggleToPositive && node) {
+    if (isSignToggleToPositive && node && !isMobileOrTablet) {
       const lastTokenNode = node.lastElementChild;
       const wrapperTargets = pickSignWrapperTargets(lastTokenNode);
       if (wrapperTargets.length > 0) {
@@ -159,7 +167,10 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       }
     }
 
-    if (variant === "active" && isReuse) {
+    if (isMobileOrTablet) {
+      pendingAnimationRef.current = null;
+      flipStateRef.current = null;
+    } else if (variant === "active" && isReuse) {
       pendingAnimationRef.current = "reuse";
       flipStateRef.current = null;
     } else if (variant === "active" && isAppend) {
@@ -175,14 +186,14 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     }
 
     setDisplayTokens(tokens);
-  }, [tokens, variant, reuseSignal, clearSignal, clearType]);
+  }, [tokens, variant, reuseSignal, clearSignal, clearType, isMobileOrTablet]);
 
   useLayoutEffect(() => {
     const pending = pendingAnimationRef.current;
     pendingAnimationRef.current = null;
     const flipState = flipStateRef.current;
     flipStateRef.current = null;
-    if (!pending) return;
+    if (!pending || isMobileOrTablet) return;
 
     const node = rowRef.current;
     if (!node) return;
@@ -211,7 +222,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           ? pickEditableCharTarget(lastTokenNode, lastDisplayToken.text) ?? lastTokenNode
           : lastTokenNode;
     gsap.fromTo(target, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
-  }, [displayTokens]);
+  }, [displayTokens, isMobileOrTablet]);
 
   const variantClassName = variant === "active" ? styles.rowActive : styles.rowHistory;
 
@@ -221,7 +232,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       <div
         ref={rowRef}
         className={`${styles.row} ${variantClassName}`}
-        style={{ "--row-transition-duration": `${MOTION_DURATION}s` } as React.CSSProperties}
+        style={{ "--row-transition-duration": `${isMobileOrTablet ? 0 : MOTION_DURATION}s` } as React.CSSProperties}
       >
         {tokensToDisplayTokens(displayTokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
@@ -244,6 +255,7 @@ export function DisplayCalculator({
   resultExitSignal,
   onResultExitComplete,
 }: DisplayCalculatorProps) {
+  const isMobileOrTablet = useIsMobileOrTabletDevice();
   const rowWrapperRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLSpanElement>(null);
   const prevRowTopRef = useRef<number | null>(null);
@@ -260,7 +272,7 @@ export function DisplayCalculator({
     if (!node) return;
 
     const currentTop = node.offsetTop;
-    if (prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
+    if (!isMobileOrTablet && prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
       const delta = prevRowTopRef.current - currentTop;
       gsap.set(node, { y: delta });
       requestAnimationFrame(() => {
@@ -268,7 +280,7 @@ export function DisplayCalculator({
       });
     }
     prevRowTopRef.current = currentTop;
-  }, [result]);
+  }, [result, isMobileOrTablet]);
 
   useLayoutEffect(() => {
     const resyncRowTop = () => {
@@ -287,7 +299,7 @@ export function DisplayCalculator({
     if (!isResultExitTriggered) return;
 
     const node = resultRef.current;
-    if (!node) {
+    if (!node || isMobileOrTablet) {
       setDisplayResult(null);
       onResultExitComplete();
       return;
@@ -302,12 +314,12 @@ export function DisplayCalculator({
         onResultExitComplete();
       },
     });
-  }, [resultExitSignal, onResultExitComplete]);
+  }, [resultExitSignal, onResultExitComplete, isMobileOrTablet]);
 
   useLayoutEffect(() => {
     const isNewResult = displayResult !== null && displayResult !== prevResultRef.current;
     prevResultRef.current = displayResult;
-    if (!isNewResult) return;
+    if (!isNewResult || isMobileOrTablet) return;
 
     const node = resultRef.current;
     if (!node) return;
@@ -316,7 +328,7 @@ export function DisplayCalculator({
       { x: 12, opacity: 0 },
       { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
     );
-  }, [displayResult]);
+  }, [displayResult, isMobileOrTablet]);
 
   return (
     <div className={styles.display}>
