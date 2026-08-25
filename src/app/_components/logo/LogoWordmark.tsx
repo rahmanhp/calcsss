@@ -17,8 +17,8 @@ export function LogoWordmark({ theme = "dark" }: LogoWordmarkProps) {
     <Image
       src={LOGO_WORDMARK_SRC[theme]}
       alt="Calcsss"
-      width={122}
-      height={24}
+      width={81}
+      height={16}
       className={styles.logoWordmark}
       data-theme={theme}
       priority

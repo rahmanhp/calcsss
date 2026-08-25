@@ -1,6 +1,6 @@
 .link {
-  width: fit-content;
-  height: fit-content;
+  width: auto;
+  height: auto;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
   font-weight: 600;

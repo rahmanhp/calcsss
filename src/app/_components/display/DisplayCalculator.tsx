@@ -259,7 +259,7 @@ export function DisplayCalculator({
     const node = rowWrapperRef.current;
     if (!node) return;
 
-    const currentTop = node.getBoundingClientRect().top;
+    const currentTop = node.offsetTop;
     if (prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
       const delta = prevRowTopRef.current - currentTop;
       gsap.set(node, { y: delta });
@@ -269,6 +269,17 @@ export function DisplayCalculator({
     }
     prevRowTopRef.current = currentTop;
   }, [result]);
+
+  useLayoutEffect(() => {
+    const resyncRowTop = () => {
+      const node = rowWrapperRef.current;
+      if (!node) return;
+      prevRowTopRef.current = node.offsetTop;
+    };
+
+    window.addEventListener("resize", resyncRowTop);
+    return () => window.removeEventListener("resize", resyncRowTop);
+  }, []);
 
   useLayoutEffect(() => {
     const isResultExitTriggered = resultExitSignal !== prevResultExitSignalRef.current;
@@ -302,8 +313,8 @@ export function DisplayCalculator({
     if (!node) return;
     gsap.fromTo(
       node,
-      { y: 12, opacity: 0 },
-      { y: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
+      { x: 12, opacity: 0 },
+      { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
     );
   }, [displayResult]);
 
