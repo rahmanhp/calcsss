@@ -2,8 +2,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border: none;
   border-radius: 400px;
   color: var(--color-text-neutral-inverse-primary);
@@ -42,4 +42,9 @@
 
 .buttonCalculatorStandard[data-pressed="true"] {
   background: var(--color-fg-neutral-inverse-quaternary);
+}
+
+.buttonCalculatorStandard[data-type="icon"] svg {
+  width: 24px;
+  height: 24px;
 }

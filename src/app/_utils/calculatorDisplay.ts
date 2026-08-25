@@ -5,7 +5,7 @@ export type ExpressionToken = {
   type: "value" | "operator";
 };
 
-const OPERATOR_DISPLAY_VALUES = ["+", "−", "×", "÷", "^", "!"];
+const OPERATOR_DISPLAY_VALUES = ["+", "−", "×", "÷", "!"];
 
 function formatIntegerPart(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");

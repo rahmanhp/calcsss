@@ -9,12 +9,34 @@ import styles from "./DisplayCalculator.module.css";
 
 const MOTION_DURATION = 0.05;
 
+function pickEditableCharTarget(tokenNode: Element | null | undefined, text: string): Element | null | undefined {
+  if (!tokenNode) return tokenNode;
+  const isNegativePlaceholder = /^\(-.*\)$/.test(text);
+  const targetIndex = tokenNode.children.length - (isNegativePlaceholder ? 2 : 1);
+  return tokenNode.children[targetIndex] ?? tokenNode.lastElementChild;
+}
+
+function pickSignWrapperTargets(tokenNode: Element | null | undefined): Element[] {
+  if (!tokenNode || tokenNode.children.length < 3) return [];
+  const children = Array.from(tokenNode.children);
+  return [children[0], children[1], children[children.length - 1]];
+}
+
+function isSignToggleEdit(prevText: string, nextText: string): boolean {
+  const prevIsNegative = /^\(-.*\)$/.test(prevText);
+  const nextIsNegative = /^\(-.*\)$/.test(nextText);
+  if (prevIsNegative === nextIsNegative) return false;
+  const prevDigits = (prevIsNegative ? prevText.slice(2, -1) : prevText).replace(/,/g, "");
+  const nextDigits = (nextIsNegative ? nextText.slice(2, -1) : nextText).replace(/,/g, "");
+  return prevDigits === nextDigits;
+}
+
 interface DisplayCalculatorProps {
   tokens: CalcToken[];
   result: string | null;
   reuseSignal: number;
   clearSignal: number;
-  clearType: "C" | "CE" | null;
+  clearType: "C" | "CE" | "Backspace" | null;
   resultExitSignal: number;
   onResultExitComplete: () => void;
 }
@@ -24,7 +46,7 @@ interface ExpressionRowProps {
   variant: "active" | "history";
   reuseSignal: number;
   clearSignal: number;
-  clearType: "C" | "CE" | null;
+  clearType: "C" | "CE" | "Backspace" | null;
 }
 
 const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function ExpressionRow(
@@ -53,7 +75,8 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     return () => observer.disconnect();
   }, [displayTokens]);
 
-  const pendingAnimationRef = useRef<"append" | "reuse" | null>(null);
+  const pendingAnimationRef = useRef<"append-token" | "append-char" | "reuse" | null>(null);
+  const pendingPrevLastValueRef = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const prevTokens = prevTokensRef.current;
@@ -63,7 +86,14 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     const node = rowRef.current;
 
     if (isClearTriggered && node && displayTokens.length > 0) {
-      const exitTarget = clearType === "CE" ? node.lastElementChild : node;
+      const lastTokenNode = node.lastElementChild;
+      const isBackspacePartialEdit = clearType === "Backspace" && tokens.length === displayTokens.length;
+      const lastDisplayToken = tokensToDisplayTokens(displayTokens)[displayTokens.length - 1];
+      const exitTarget = clearType === "C"
+        ? node
+        : isBackspacePartialEdit
+          ? pickEditableCharTarget(lastTokenNode, lastDisplayToken.text)
+          : lastTokenNode;
       if (exitTarget) {
         gsap.to(exitTarget, {
           x: 12,
@@ -91,12 +121,41 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     const isAppend = tokens.length > prevTokens.length;
     const isLastTokenEdited =
       tokens.length === prevTokens.length && !!lastCurrent && !!lastPrev && lastCurrent.value !== lastPrev.value;
+    const isSignToggleToPositive =
+      variant === "active" &&
+      isLastTokenEdited &&
+      !!lastPrev &&
+      !!lastCurrent &&
+      isSignToggleEdit(lastPrev.value, lastCurrent.value) &&
+      /^\(-.*\)$/.test(lastPrev.value);
     prevTokensRef.current = tokens;
+
+    if (isSignToggleToPositive && node) {
+      const lastTokenNode = node.lastElementChild;
+      const wrapperTargets = pickSignWrapperTargets(lastTokenNode);
+      if (wrapperTargets.length > 0) {
+        gsap.to(wrapperTargets, {
+          x: 12,
+          opacity: 0,
+          duration: MOTION_DURATION,
+          ease: "none",
+          onComplete: () => {
+            flushSync(() => setDisplayTokens(tokens));
+            gsap.set(wrapperTargets, { clearProps: "x,opacity" });
+          },
+        });
+        pendingAnimationRef.current = null;
+        return;
+      }
+    }
 
     if (variant === "active" && isReuse) {
       pendingAnimationRef.current = "reuse";
-    } else if (variant === "active" && (isAppend || isLastTokenEdited)) {
-      pendingAnimationRef.current = "append";
+    } else if (variant === "active" && isAppend) {
+      pendingAnimationRef.current = "append-token";
+    } else if (variant === "active" && isLastTokenEdited) {
+      pendingAnimationRef.current = "append-char";
+      pendingPrevLastValueRef.current = lastPrev.value;
     } else {
       pendingAnimationRef.current = null;
     }
@@ -117,9 +176,21 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       return;
     }
 
-    const targetToken = node.lastElementChild;
-    if (!targetToken) return;
-    gsap.fromTo(targetToken, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
+    const lastTokenNode = node.lastElementChild;
+    if (!lastTokenNode) return;
+    const lastDisplayToken = tokensToDisplayTokens(displayTokens)[displayTokens.length - 1];
+    const prevLastValue = pendingPrevLastValueRef.current;
+    pendingPrevLastValueRef.current = null;
+    const isSignToggleToNegative =
+      pending === "append-char" && prevLastValue !== null && isSignToggleEdit(prevLastValue, lastDisplayToken.text);
+    const wrapperTargets = isSignToggleToNegative ? pickSignWrapperTargets(lastTokenNode) : [];
+    const target =
+      wrapperTargets.length > 0
+        ? wrapperTargets
+        : pending === "append-char"
+          ? pickEditableCharTarget(lastTokenNode, lastDisplayToken.text) ?? lastTokenNode
+          : lastTokenNode;
+    gsap.fromTo(target, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
   }, [displayTokens]);
 
   const variantClassName = variant === "active" ? styles.rowActive : styles.rowHistory;
@@ -134,7 +205,9 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       >
         {tokensToDisplayTokens(displayTokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
-            {token.text}
+            {token.text.split("").map((char, charIndex) => (
+              <span key={charIndex} className={styles.char}>{char}</span>
+            ))}
           </span>
         ))}
       </div>
@@ -156,6 +229,11 @@ export function DisplayCalculator({
   const prevRowTopRef = useRef<number | null>(null);
   const prevResultRef = useRef<string | null>(null);
   const prevResultExitSignalRef = useRef(resultExitSignal);
+  const [displayResult, setDisplayResult] = useState(result);
+
+  useLayoutEffect(() => {
+    if (result !== null) setDisplayResult(result);
+  }, [result]);
 
   useLayoutEffect(() => {
     const node = rowWrapperRef.current;
@@ -163,11 +241,11 @@ export function DisplayCalculator({
 
     const currentTop = node.getBoundingClientRect().top;
     if (prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
-      gsap.fromTo(
-        node,
-        { y: prevRowTopRef.current - currentTop },
-        { y: 0, duration: MOTION_DURATION, ease: "none" }
-      );
+      const delta = prevRowTopRef.current - currentTop;
+      gsap.set(node, { y: delta });
+      requestAnimationFrame(() => {
+        gsap.to(node, { y: 0, duration: MOTION_DURATION, ease: "none" });
+      });
     }
     prevRowTopRef.current = currentTop;
   }, [result]);
@@ -179,6 +257,7 @@ export function DisplayCalculator({
 
     const node = resultRef.current;
     if (!node) {
+      setDisplayResult(null);
       onResultExitComplete();
       return;
     }
@@ -188,14 +267,15 @@ export function DisplayCalculator({
       duration: MOTION_DURATION,
       ease: "none",
        onComplete: () => {
+        setDisplayResult(null);
         onResultExitComplete();
       },
     });
   }, [resultExitSignal, onResultExitComplete]);
 
   useLayoutEffect(() => {
-    const isNewResult = result !== null && result !== prevResultRef.current;
-    prevResultRef.current = result;
+    const isNewResult = displayResult !== null && displayResult !== prevResultRef.current;
+    prevResultRef.current = displayResult;
     if (!isNewResult) return;
 
     const node = resultRef.current;
@@ -205,7 +285,7 @@ export function DisplayCalculator({
       { y: 12, opacity: 0 },
       { y: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
     );
-  }, [result]);
+  }, [displayResult]);
 
   return (
     <div className={styles.display}>
@@ -217,9 +297,14 @@ export function DisplayCalculator({
         clearSignal={clearSignal}
         clearType={clearType}
       />
-      {result !== null && (
-        <span ref={resultRef} className={styles.result} aria-live="polite" aria-atomic="true">
-          {formatResultString(result)}
+      {displayResult !== null && (
+        <span
+          ref={resultRef}
+          className={result === null ? `${styles.result} ${styles.resultExiting}` : styles.result}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {formatResultString(displayResult)}
         </span>
       )}
     </div>

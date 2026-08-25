@@ -12,9 +12,9 @@ export interface CalcToken {
   value: string;
 }
 
-const FUNCTION_NAMES = ["sin", "cos", "tan", "log", "ln"];
+const FUNCTION_NAMES = ["sin", "cos", "tan", "log", "ln", "asin", "acos", "atan", "exp", "pow10"];
 const BINARY_OPERATOR_CHARACTERS = "+−×÷^";
-const POSTFIX_CHARACTERS = "%!²";
+const POSTFIX_CHARACTERS = "%!²³";
 
 export function tokensToExpressionString(tokens: CalcToken[]): string {
   return tokens.map((token) => token.value).join("");

@@ -79,8 +79,18 @@
   line-height: 100%;
 }
 
+.resultExiting {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+}
+
 .value {
   color: inherit;
+}
+
+.char {
+  display: inline-block;
 }
 
 .operator {

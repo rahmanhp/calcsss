@@ -3,16 +3,19 @@ import { useCalculatorButtonPress } from "@/app/_hooks/useCalculatorButtonPress"
 import styles from "./ButtonCalculatorScientific.module.css";
 
 type ButtonCalculatorTheme = "light" | "dark";
+type ButtonCalculatorType = "text" | "icon";
 type ButtonCalculatorVariant = "brand" | "neutral-primary" | "neutral-secondary";
 
-interface ButtonCalculatorScientificProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonCalculatorScientificProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
   theme?: ButtonCalculatorTheme;
+  type?: ButtonCalculatorType;
   variant?: ButtonCalculatorVariant;
   keyBinding?: string | string[];
 }
 
 export function ButtonCalculatorScientific({
   theme = "dark",
+  type = "text",
   variant = "neutral-primary",
   keyBinding,
   onPointerDown,
@@ -30,6 +33,7 @@ export function ButtonCalculatorScientific({
       type="button"
       className={`${styles.buttonCalculatorScientific} pressable`}
       data-theme={theme}
+      data-type={type}
       data-variant={variant}
       data-pressed={pressed}
       onPointerDown={(event) => {

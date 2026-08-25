@@ -1,5 +1,7 @@
 .panelCalculator {
-  width: 328px;
+  min-width: 320px;
+  max-width: 320px;
+  width: 320px;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -25,7 +27,14 @@
 .gridStandard,
 .gridScientific {
   display: grid;
-  grid-template-columns: repeat(4, 64px);
   justify-content: center;
   gap: 8px;
+}
+
+.gridStandard {
+  grid-template-columns: repeat(4, 62px);
+}
+
+.gridScientific {
+  grid-template-columns: repeat(5, 48px);
 }
