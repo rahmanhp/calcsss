@@ -14,6 +14,7 @@ export function useCalculatorButtonPress(keyBinding?: string | string[]) {
       if (!keys.includes(event.key.toLowerCase())) return;
       event.preventDefault();
       setPressed(true);
+      buttonRef.current?.focus({ preventScroll: true });
       buttonRef.current?.click();
     };
 
