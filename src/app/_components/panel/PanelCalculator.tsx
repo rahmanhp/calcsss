@@ -44,8 +44,10 @@ function CopyResultButton({ result }: { result: string | null }) {
     }
   };
 
+  const tooltipLabel = result === null ? "Nothing yet to copy" : isCopied ? "Copied!" : "Copy result";
+
   return (
-    <TooltipTrigger label={isCopied ? "Copied!" : "Copy result"}>
+    <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
         icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
         label={isCopied ? "Copied" : "Copy result"}

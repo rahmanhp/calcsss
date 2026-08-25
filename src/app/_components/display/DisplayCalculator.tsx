@@ -2,10 +2,13 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Flip } from "gsap/Flip";
 import gsap from "gsap";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import styles from "./DisplayCalculator.module.css";
+
+gsap.registerPlugin(Flip);
 
 const MOTION_DURATION = 0.05;
 
@@ -77,6 +80,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
 
   const pendingAnimationRef = useRef<"append-token" | "append-char" | "reuse" | null>(null);
   const pendingPrevLastValueRef = useRef<string | null>(null);
+  const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null);
 
   useLayoutEffect(() => {
     const prevTokens = prevTokensRef.current;
@@ -95,6 +99,9 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           ? pickEditableCharTarget(lastTokenNode, lastDisplayToken.text)
           : lastTokenNode;
       if (exitTarget) {
+        const flipState = isBackspacePartialEdit
+          ? Flip.getState(Array.from(node.children).slice(0, -1))
+          : null;
         gsap.to(exitTarget, {
           x: 12,
           opacity: 0,
@@ -103,6 +110,9 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           onComplete: () => {
             flushSync(() => setDisplayTokens(tokens));
             gsap.set(exitTarget, { clearProps: "x,opacity" });
+            if (flipState) {
+              Flip.from(flipState, { duration: MOTION_DURATION, ease: "none" });
+            }
           },
         });
       } else {
@@ -151,13 +161,17 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
 
     if (variant === "active" && isReuse) {
       pendingAnimationRef.current = "reuse";
+      flipStateRef.current = null;
     } else if (variant === "active" && isAppend) {
       pendingAnimationRef.current = "append-token";
+      flipStateRef.current = node ? Flip.getState(Array.from(node.children)) : null;
     } else if (variant === "active" && isLastTokenEdited) {
       pendingAnimationRef.current = "append-char";
       pendingPrevLastValueRef.current = lastPrev.value;
+      flipStateRef.current = node ? Flip.getState(Array.from(node.children).slice(0, -1)) : null;
     } else {
       pendingAnimationRef.current = null;
+      flipStateRef.current = null;
     }
 
     setDisplayTokens(tokens);
@@ -166,6 +180,8 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   useLayoutEffect(() => {
     const pending = pendingAnimationRef.current;
     pendingAnimationRef.current = null;
+    const flipState = flipStateRef.current;
+    flipStateRef.current = null;
     if (!pending) return;
 
     const node = rowRef.current;
@@ -174,6 +190,10 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     if (pending === "reuse") {
       gsap.fromTo(node, { x: 12, opacity: 0 }, { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" });
       return;
+    }
+
+    if (flipState) {
+      Flip.from(flipState, { duration: MOTION_DURATION, ease: "none" });
     }
 
     const lastTokenNode = node.lastElementChild;

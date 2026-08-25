@@ -155,7 +155,7 @@ export function PanelHistory({
           <span className={styles.title}>History</span>
         </div>
         <div className={styles.headerActions}>
-          <TooltipTrigger label="Delete all calculations">
+          <TooltipTrigger label={entries.length === 0 ? "Nothing yet to delete" : "Delete all calculations"}>
             <ButtonIcon
               icon={<Trash weight="regular" />}
               label="Clear history"

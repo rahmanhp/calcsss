@@ -215,6 +215,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
       }
       const continuesFromResult = CONTINUATION_INPUTS.includes(resolvedValue);
       const startingTokens = continuesFromResult ? stringToTokens(result) : [];
+      setResultExitSignal((tick) => tick + 1);
       setResult(null);
       setTokens(applyCalculatorInput(startingTokens, resolvedValue).tokens);
       return;
