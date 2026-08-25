@@ -11,6 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: padding 150ms ease;
 }
 
 @media (max-width: 1024px) {

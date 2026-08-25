@@ -2,6 +2,7 @@
   display: block;
   width: 48px;
   height: 48px;
+  transition: width 150ms ease, height 150ms ease;
 }
 
 @media (max-width: 768px) {

@@ -2,9 +2,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  touch-action: manipulation;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   border: none;
   border-radius: 400px;
   color: var(--color-text-neutral-inverse-primary);
@@ -13,6 +12,7 @@
   font-size: 16px;
   line-height: 100%;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
 }
 
@@ -42,4 +42,9 @@
 
 .buttonCalculatorScientific[data-pressed="true"] {
   background: var(--color-fg-neutral-inverse-quaternary);
+}
+
+.buttonCalculatorScientific[data-type="icon"] svg {
+  width: 20px;
+  height: 20px;
 }

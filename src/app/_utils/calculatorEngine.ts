@@ -13,6 +13,7 @@ type TokenType =
   | "percent"
   | "factorial"
   | "square"
+  | "cube"
   | "lparen"
   | "rparen"
   | "function";
@@ -22,7 +23,7 @@ interface Token {
   value: string;
 }
 
-const FUNCTION_NAMES = ["sin", "cos", "tan", "log", "ln"] as const;
+const FUNCTION_NAMES = ["sin", "cos", "tan", "log", "ln", "asin", "acos", "atan", "exp", "pow10"] as const;
 type FunctionName = (typeof FUNCTION_NAMES)[number] | "sqrt";
 
 function tokenize(expression: string): Token[] {
@@ -114,6 +115,11 @@ function tokenize(expression: string): Token[] {
       i++;
       continue;
     }
+    if (char === "³") {
+      tokens.push({ type: "cube", value: "³" });
+      i++;
+      continue;
+    }
     if (char === "(") {
       tokens.push({ type: "lparen", value: char });
       i++;
@@ -143,6 +149,7 @@ const POSTFIX_TOKEN_MAP: Record<string, Token> = {
   "%": { type: "percent", value: "%" },
   "!": { type: "factorial", value: "!" },
   "²": { type: "square", value: "²" },
+  "³": { type: "cube", value: "³" },
 };
 
 function fromCalcTokens(calcTokens: CalcToken[]): Token[] {
@@ -268,15 +275,18 @@ class Parser {
     while (
       this.peek()?.type === "factorial" ||
       this.peek()?.type === "percent" ||
-      this.peek()?.type === "square"
+      this.peek()?.type === "square" ||
+      this.peek()?.type === "cube"
     ) {
       const operator = this.consume();
       if (operator.type === "factorial") {
         value = factorial(value);
       } else if (operator.type === "percent") {
         value = value / 100;
-      } else {
+      } else if (operator.type === "square") {
         value = Math.pow(value, 2);
+      } else {
+        value = Math.pow(value, 3);
       }
     }
     return value;
@@ -320,6 +330,7 @@ class Parser {
 
 function applyFunction(name: FunctionName, argument: number, angleMode: AngleMode): number {
   const toRadians = (value: number) => (angleMode === "deg" ? (value * Math.PI) / 180 : value);
+  const toAngleMode = (radians: number) => (angleMode === "deg" ? (radians * 180) / Math.PI : radians);
 
   switch (name) {
     case "sin":
@@ -334,6 +345,16 @@ function applyFunction(name: FunctionName, argument: number, angleMode: AngleMod
       return Math.log(argument);
     case "sqrt":
       return Math.sqrt(argument);
+    case "asin":
+      return toAngleMode(Math.asin(argument));
+    case "acos":
+      return toAngleMode(Math.acos(argument));
+    case "atan":
+      return toAngleMode(Math.atan(argument));
+    case "exp":
+      return Math.exp(argument);
+    case "pow10":
+      return Math.pow(10, argument);
   }
 }
 

@@ -1,0 +1,60 @@
+# Testing — Calcsss
+
+Testing approach is split into two: **automated** (unit tests via Vitest) and **manual** (checklist below).
+
+## Automated (Vitest)
+
+| Category | File |
+|---|---|
+| Calculation & button logic (pure token editing) | `src/app/_utils/__tests__/calculatorInput.test.ts` |
+| Expression evaluation | `src/app/_utils/__tests__/calculatorEngine.test.ts` |
+| Responsive breakpoint state | `src/app/_hooks/__tests__/useIsNarrowViewport.test.ts` |
+| Memory (MC/MR/MS/M+/M−), Ans, Deg/Rad, INV mode | `src/app/_patterns/calculator/__tests__/Calculator.test.tsx` |
+
+Run:
+
+```bash
+npm run test
+npm run test:watch
+```
+
+## Manual
+
+### 1. Calculation (cross-check against unit tests)
+All button behavior is already covered by the unit tests above. This manual check is only a sanity check on the rendered output (not re-deriving the logic):
+- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE, Backspace, %, ±
+- [ ] Scientific mode: x², x³, x^y, n!, √, 1/x, EXP
+- [ ] Memory: MS stores a value → MR recalls it → MC clears it (MR/MC disabled while memory is empty)
+- [ ] Ans appears after `=`, can be reused in a new expression
+- [ ] Deg/Rad: `sin(90)` in Deg = `1`, gives a different result after switching to Rad
+- [ ] INV: button labels change (`sin`→`sin⁻¹`, etc.), inverse function is applied on evaluation
+
+### 2. Animation (visual check, browser)
+Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `PanelHistory.tsx`).
+- [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
+- [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
+- [ ] Switching mode Standard ↔ Scientific → button grid transition is smooth
+- [ ] Opening/closing the History panel → slides/fades in the correct direction, no lag
+- [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)
+- [ ] Reusing an expression/result from History → highlight animation fires once, not doubled
+- [ ] Resizing the viewport while an animation is running → doesn't break/freeze
+
+### 3. Visual / design fidelity
+Compare the browser render against the Figma design file **Calcsss**, per breakpoint:
+- [ ] 1024px
+- [ ] 768px
+- [ ] 425px
+- [ ] Colors, spacing, border-radius, typography match design tokens
+- [ ] Both dark/light themes match
+
+### 4. Touch behavior
+Physical device or DevTools device emulation:
+- [ ] Tapping calculator buttons is responsive, no delay/ghost click
+- [ ] Press-and-hold doesn't get stuck in the `pressed` state (Pointer Events)
+- [ ] Scrolling between panels (Calculator ↔ History) on a narrow viewport works smoothly
+
+### 5. Responsive visual
+Manually resize the browser window / use a real device:
+- [ ] Layout doesn't break at any breakpoint (including in-between 1024/768/425)
+- [ ] Scientific/Standard button grid stays clean at narrow widths
+- [ ] History panel doesn't overflow/get clipped

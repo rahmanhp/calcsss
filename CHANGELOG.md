@@ -2,11 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [0.0.2](https://github.com/rahmanhp/calcsss/compare/v0.0.1...v0.0.2) (2026-08-24)
+## [0.1.0](https://github.com/rahmanhp/calcsss/compare/v0.0.2...v0.1.0) (2026-08-25)
+
+### Features
+
+* Add PWA manifest (installable app support)
+* Add unit test coverage for calculator input handling and hooks (Vitest + Testing Library)
+* Meta improvements for SEO and metadata consistency
 
 ### Bug Fixes
 
-* Redesigned OG image
+* Fixed pointer events not registering correctly on calculator buttons
+* Fixed tooltip animation (label fade + box resize on message change)
+* Fixed dropdown and dialog animation behavior
+* Fixed `::selection` styling not applying consistently across display and global scope
+* Fixed devIndicators showing unintentionally in development mode
+* Fixed result-stacking issue on the display when a new result is generated
+* Fixed digit flash animation using GSAP Flip on rapid input
+* Fixed resize transition behavior across 11 affected component files
+
+## [0.0.2](https://github.com/rahmanhp/calcsss/compare/v0.0.1...v0.0.2) (2026-08-24)
+
+### Chores
+
+* Routine version bump, no functional changes to the app
 
 ## [0.0.1](https://github.com/rahmanhp/calcsss/compare/v0.0.0...v0.0.1) (2026-08-24)
 
@@ -14,6 +33,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * Fixed dropdown and tooltip animations
 * Fixed text selection on the display calculator
+* Redesigned OG image
 
 ## [0.0.0](https://github.com/rahmanhp/calcsss/tree/v0.0.0) (2026-08-24)
 

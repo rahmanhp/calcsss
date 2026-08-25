@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Calcsss",
+    short_name: "Calcsss",
+    description: "Calcsss is a simple, fast web calculator with Standard and Scientific modes.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#FFFFFF",
+    theme_color: "#FF5722",
+    icons: [
+      {
+        src: "/logo/logo-icon-neutral-192px.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/logo/logo-icon-neutral-512px.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+  };
+}

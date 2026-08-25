@@ -2,10 +2,11 @@
   width: 100%;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 328px;
+  grid-auto-columns: 320px;
   justify-content: center;
   align-items: start;
   gap: 40px;
+  transition: gap 150ms ease, padding 150ms ease, width 150ms ease, max-width 150ms ease, margin-left 150ms ease;
 }
 
 @media (max-width: 1024px) {

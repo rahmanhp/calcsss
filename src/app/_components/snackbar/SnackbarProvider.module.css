@@ -8,6 +8,7 @@
   align-items: flex-end;
   gap: 8px;
   pointer-events: none;
+  transition: right 150ms ease, bottom 150ms ease;
 }
 
 .snackbarStack > * {

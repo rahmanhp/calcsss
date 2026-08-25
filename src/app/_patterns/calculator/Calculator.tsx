@@ -13,6 +13,13 @@ import styles from "./Calculator.module.css";
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
 const HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
+const INVERSE_FUNCTION_MAP: Record<string, string> = {
+  sin: "asin",
+  cos: "acos",
+  tan: "atan",
+  ln: "exp",
+  log: "pow10",
+};
 
 interface CalculatorProps {
   onReady?: () => void;
@@ -32,15 +39,17 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const [tokens, setTokens] = useState<CalcToken[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
+  const [invMode, setInvMode] = useState(false);
+  const [lastAnswer, setLastAnswer] = useState<number | null>(null);
   const [memory, setMemory] = useState<number>(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [calculatorHeight, setCalculatorHeight] = useState<number | null>(null);
   const [reuseSignal, setReuseSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
-  const [clearType, setClearType] = useState<"C" | "CE" | null>(null);
+  const [clearType, setClearType] = useState<"C" | "CE" | "Backspace" | null>(null);
   const [resultExitSignal, setResultExitSignal] = useState(0);
 
-  const triggerClear = (type: "C" | "CE") => {
+  const triggerClear = (type: "C" | "CE" | "Backspace") => {
     setClearType(type);
     setClearSignal((tick) => tick + 1);
   };
@@ -148,14 +157,23 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
       return;
     }
 
-    if (value === "MC" || value === "MR" || value === "M+" || value === "M−") {
+    if (value === "INV") {
+      setInvMode((prev) => !prev);
+      return;
+    }
+
+    if (value === "MC" || value === "MR" || value === "MS" || value === "M+" || value === "M−") {
       if (value === "MC") {
         setMemory(clearMemory());
         return;
       }
-      if (value === "M+" || value === "M−") {
+      if (value === "MS" || value === "M+" || value === "M−") {
         const currentValue = getCurrentValue();
         if (currentValue === null) return;
+        if (value === "MS") {
+          setMemory(saveMemory(currentValue));
+          return;
+        }
         setMemory(saveMemory(value === "M+" ? memory + currentValue : memory - currentValue));
         return;
       }
@@ -167,6 +185,17 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
       return;
     }
 
+    if (value === "Ans") {
+      if (lastAnswer === null) return;
+      const ansValue = lastAnswer < 0 ? `(-${Math.abs(lastAnswer)})` : String(lastAnswer);
+      const ansToken: CalcToken = { type: "number", value: ansValue };
+      setResult(null);
+      setTokens(result !== null ? [ansToken] : [...tokens, ansToken]);
+      return;
+    }
+
+    const resolvedValue = invMode && INVERSE_FUNCTION_MAP[value] ? INVERSE_FUNCTION_MAP[value] : value;
+
     if (result !== null) {
       if (value === "C") {
         if (tokens.length > 0) triggerClear("C");
@@ -176,18 +205,25 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
       }
       if (value === "CE") {
         setResultExitSignal((tick) => tick + 1);
+        setResult(null);
         return;
       }
-      const continuesFromResult = CONTINUATION_INPUTS.includes(value);
+      if (value === "Backspace") {
+        setResultExitSignal((tick) => tick + 1);
+        setResult(null);
+        return;
+      }
+      const continuesFromResult = CONTINUATION_INPUTS.includes(resolvedValue);
       const startingTokens = continuesFromResult ? stringToTokens(result) : [];
+      setResultExitSignal((tick) => tick + 1);
       setResult(null);
-      setTokens(applyCalculatorInput(startingTokens, value).tokens);
+      setTokens(applyCalculatorInput(startingTokens, resolvedValue).tokens);
       return;
     }
 
-    const { tokens: nextTokens, action } = applyCalculatorInput(tokens, value);
+    const { tokens: nextTokens, action } = applyCalculatorInput(tokens, resolvedValue);
 
-    if ((value === "C" || value === "CE") && tokens.length > 0) {
+    if ((value === "C" || value === "CE" || value === "Backspace") && tokens.length > 0) {
       triggerClear(value);
     }
 
@@ -198,6 +234,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
         const evaluated = String(evaluateExpression(nextTokens, angleMode));
         setTokens(nextTokens);
         setResult(evaluated);
+        setLastAnswer(Number(evaluated));
         setHistory(saveHistoryEntry({ expression: expressionString, result: evaluated }));
       } catch {
         setResult("Error");
@@ -233,6 +270,8 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
           resultExitSignal={resultExitSignal}
           onResultExitComplete={handleResultExitComplete}
           angleMode={angleMode}
+          invMode={invMode}
+          lastAnswer={lastAnswer}
           memory={memory}
           onModeChange={handleModeChange}
           onToggleHistory={handleToggleHistory}

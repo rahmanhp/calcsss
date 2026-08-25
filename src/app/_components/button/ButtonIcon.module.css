@@ -10,7 +10,7 @@
   background: var(--color-fg-neutral-primary);
   color: var(--color-icon-neutral-primary);
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out, width 150ms ease, height 150ms ease;
 }
 
 .buttonIcon:hover {
@@ -59,6 +59,7 @@
 .buttonIcon > svg {
   width: 24px;
   height: 24px;
+  transition: width 150ms ease, height 150ms ease;
 }
 
 .buttonIcon[data-size="large"] > svg {

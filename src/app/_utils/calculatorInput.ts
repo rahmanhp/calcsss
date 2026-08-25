@@ -5,7 +5,7 @@ export interface CalculatorInputResult {
   action?: "evaluate";
 }
 
-const FUNCTION_VALUES = ["sin", "cos", "tan", "log", "ln"];
+const FUNCTION_VALUES = ["sin", "cos", "tan", "log", "ln", "asin", "acos", "atan", "exp", "pow10"];
 const BINARY_OPERATOR_VALUES = ["+", "−", "×", "÷"];
 const NEGATIVE_PLACEHOLDER_PATTERN = /^\(-\d*\.?\d*\)$/;
 const OPEN_PLAIN_NUMBER_PATTERN = /^\d*\.?\d*$/;
@@ -70,7 +70,8 @@ function insertDecimalPoint(tokens: CalcToken[]): CalcToken[] {
     return replaceTokenAt(tokens, targetIndex, { ...target, value: `(-${nextInner})` });
   }
 
-  if (isOpenPlainNumber(target) && !target!.value.includes(".")) {
+  if (isOpenPlainNumber(target)) {
+    if (target!.value.includes(".")) return tokens;
     return replaceTokenAt(tokens, targetIndex, { ...target!, value: `${target!.value}.` });
   }
 
@@ -112,12 +113,34 @@ function wrapLastNumberInReciprocal(tokens: CalcToken[]): CalcToken[] {
   return replaceTokenAt(tokens, targetIndex, { ...target, value: `(1/${target.value})` });
 }
 
+function removeLastCharacter(tokens: CalcToken[]): CalcToken[] {
+  const lastIndex = tokens.length - 1;
+  const last = tokens[lastIndex];
+  if (!last) return tokens;
+
+  if (last.type === "number") {
+    if (NEGATIVE_PLACEHOLDER_PATTERN.test(last.value) || last.value === "(-)") {
+      const inner = last.value.slice(2, -1);
+      if (inner.length === 0) return removeTokenAt(tokens, lastIndex);
+      return replaceTokenAt(tokens, lastIndex, { ...last, value: `(-${inner.slice(0, -1)})` });
+    }
+    if (OPEN_PLAIN_NUMBER_PATTERN.test(last.value)) {
+      if (last.value.length <= 1) return removeTokenAt(tokens, lastIndex);
+      return replaceTokenAt(tokens, lastIndex, { ...last, value: last.value.slice(0, -1) });
+    }
+  }
+
+  return removeTokenAt(tokens, lastIndex);
+}
+
 export function applyCalculatorInput(tokens: CalcToken[], value: string): CalculatorInputResult {
   switch (value) {
     case "C":
       return { tokens: [] };
     case "CE":
       return { tokens: tokens.slice(0, -1) };
+    case "Backspace":
+      return { tokens: removeLastCharacter(tokens) };
     case "=":
       return { tokens: closeUnbalancedParens(tokens), action: "evaluate" };
     case "±":
@@ -127,6 +150,10 @@ export function applyCalculatorInput(tokens: CalcToken[], value: string): Calcul
     case "x²": {
       if (isInvalidPostfixPosition(tokens)) return { tokens };
       return { tokens: [...tokens, { type: "postfix", value: "²" }] };
+    }
+    case "x³": {
+      if (isInvalidPostfixPosition(tokens)) return { tokens };
+      return { tokens: [...tokens, { type: "postfix", value: "³" }] };
     }
     case "x^y": {
       if (isInvalidPostfixPosition(tokens)) return { tokens };

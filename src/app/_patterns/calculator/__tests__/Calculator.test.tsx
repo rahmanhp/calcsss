@@ -1,0 +1,192 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Calculator } from "@/app/_patterns/calculator";
+
+const MODE_KEY = "calcsss-calculator-mode";
+
+function renderScientificCalculator() {
+  localStorage.setItem(MODE_KEY, "scientific");
+  return render(<Calculator />);
+}
+
+function getDisplay() {
+  const display = document.querySelector('[class*="display"]') as HTMLElement;
+  return display;
+}
+
+function getExpressionText() {
+  return getDisplay().textContent ?? "";
+}
+
+function getResultText() {
+  const result = document.querySelector('[aria-live="polite"]');
+  return result?.textContent ?? null;
+}
+
+function press(name: string | RegExp) {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
+describe("Calculator - memory (MC / MR / MS / M+ / M−)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("MR and MC are disabled while memory is empty", () => {
+    renderScientificCalculator();
+    expect(screen.getByRole("button", { name: "Memory recall" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Memory clear" })).toBeDisabled();
+  });
+
+  it("MS stores the current value and enables MR / MC", () => {
+    renderScientificCalculator();
+    press("8");
+    press("Memory store");
+    expect(screen.getByRole("button", { name: "Memory recall" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Memory clear" })).not.toBeDisabled();
+  });
+
+  it("MR recalls the stored value into the expression", () => {
+    renderScientificCalculator();
+    press("8");
+    press("Memory store");
+    press("C");
+    press("Memory recall");
+    expect(getExpressionText()).toContain("8");
+  });
+
+  it("M+ adds the current value to memory, M− subtracts from it", () => {
+    renderScientificCalculator();
+    press("5");
+    press("Memory store");
+    press("C");
+    press("3");
+    press("Memory add");
+    press("C");
+    press("Memory recall");
+    expect(getExpressionText()).toContain("8");
+
+    press("C");
+    press("2");
+    press("Memory subtract");
+    press("C");
+    press("Memory recall");
+    expect(getExpressionText()).toContain("6");
+  });
+
+  it("MC clears the stored memory and disables MR / MC again", () => {
+    renderScientificCalculator();
+    press("8");
+    press("Memory store");
+    press("Memory clear");
+    expect(screen.getByRole("button", { name: "Memory recall" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Memory clear" })).toBeDisabled();
+  });
+});
+
+describe("Calculator - Ans", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("is disabled before any evaluation has happened", () => {
+    renderScientificCalculator();
+    expect(screen.getByRole("button", { name: "Last answer" })).toBeDisabled();
+  });
+
+  it("recalls the last evaluated result after =", () => {
+    renderScientificCalculator();
+    press("2");
+    press("+");
+    press("3");
+    press("=");
+    expect(getResultText()).toBe("5");
+
+    press("Last answer");
+    expect(getExpressionText()).toContain("5");
+    expect(screen.getByRole("button", { name: "Last answer" })).not.toBeDisabled();
+  });
+});
+
+describe("Calculator - Deg / Rad", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("evaluates sin(90) as 1 in the default Deg mode", () => {
+    renderScientificCalculator();
+    press("Sine");
+    press("9");
+    press("0");
+    press(")");
+    press("=");
+    expect(getResultText()).toBe("1");
+  });
+
+  it("evaluates sin(90) differently after switching to Rad", () => {
+    renderScientificCalculator();
+    press(/^Deg$/);
+    press("Sine");
+    press("9");
+    press("0");
+    press(")");
+    press("=");
+    expect(getResultText()).not.toBe("1");
+  });
+});
+
+describe("Calculator - INV mode", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("toggles the trig button labels and aria-pressed state", () => {
+    renderScientificCalculator();
+    const invButton = screen.getByRole("button", { name: "Inverse function" });
+    expect(invButton).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Sine" })).toBeTruthy();
+
+    fireEvent.click(invButton);
+
+    expect(invButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Arcsine" })).toBeTruthy();
+  });
+
+  it("inserts the inverse function token (asin) once INV is active", () => {
+    renderScientificCalculator();
+    fireEvent.click(screen.getByRole("button", { name: "Inverse function" }));
+    press("Arcsine");
+    expect(getExpressionText()).toContain("asin(");
+  });
+
+  it("evaluates asin(1) as 90 in Deg mode with INV active", () => {
+    renderScientificCalculator();
+    fireEvent.click(screen.getByRole("button", { name: "Inverse function" }));
+    press("Arcsine");
+    press("1");
+    press(")");
+    press("=");
+    expect(getResultText()).toBe("90");
+  });
+});

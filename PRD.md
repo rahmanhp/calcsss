@@ -71,7 +71,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 
 ## 7. Open Questions / To Be Defined
 
-- UI transition behavior detail when switching modes (Standard ↔ Scientific) — pending animation phase
+- PWA manifest (installability, icons, theme-color) — added as new scope for upcoming iteration
 
 ---
 *This document will continue to be updated as the project progresses.*
