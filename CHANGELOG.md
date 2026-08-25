@@ -2,7 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [0.1.0](https://github.com/rahmanhp/calcsss/compare/v0.0.2...v0.1.0) (2026-08-25)
+## [0.1.0](https://github.com/rahmanhp/calcsss/compare/v0.0.4...v0.1.0) (2026-08-25)
+
+### Chores
+
+* Version bump to mark the 0.1.0 milestone release
+
+## [0.0.4](https://github.com/rahmanhp/calcsss/compare/v0.0.3...v0.0.4) (2026-08-25)
+
+### Bug Fixes
+
+* Fixed result-stacking issue on the display when a new result is generated
+* Fixed resize transition behavior across 11 affected component files
+
+## [0.0.3](https://github.com/rahmanhp/calcsss/compare/v0.0.2...v0.0.3) (2026-08-25)
 
 ### Features
 
@@ -17,9 +30,7 @@ All notable changes to this project will be documented in this file. See [standa
 * Fixed dropdown and dialog animation behavior
 * Fixed `::selection` styling not applying consistently across display and global scope
 * Fixed devIndicators showing unintentionally in development mode
-* Fixed result-stacking issue on the display when a new result is generated
 * Fixed digit flash animation using GSAP Flip on rapid input
-* Fixed resize transition behavior across 11 affected component files
 
 ## [0.0.2](https://github.com/rahmanhp/calcsss/compare/v0.0.1...v0.0.2) (2026-08-24)
 

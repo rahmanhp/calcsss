@@ -83,6 +83,8 @@ This project uses [`standard-version`](https://github.com/conventional-changelog
 - `feat:` → minor bump
 - Breaking change footer → major bump
 
+**Note:** automatic bump detection from commit type is not always reliable. Always run `node deploy.js preview` first to confirm the resulting version and CHANGELOG before running `release`. If the preview shows the wrong bump level, force it explicitly with `npx standard-version --release-as <major|minor|patch|x.x.x>`.
+
 Releases are handled through the `deploy` and `release` scripts in `package.json`.
 
 ## Full Project Requirements

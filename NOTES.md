@@ -63,8 +63,18 @@ Web-based calculator built as a personal playground project to sharpen coding an
 node deploy.js build
 node deploy.js push "fix:/feat:/feat!: commit message"
 node deploy.js checkpoint "fix:/feat:/feat!: commit message"
+node deploy.js preview [target-version]
 node deploy.js deploy "fix:/feat:/feat!: commit message"
-node deploy.js release "fix:/feat:/feat!: commit message"
+node deploy.js release "fix:/feat:/feat!: commit message" [target-version]
+```
+
+**Always run `preview` before `release`.** `standard-version` does NOT skip the bump when there are no new relevant commits — it silently falls back to a patch bump by default. Don't trust commit-type auto-detection (`fix:`/`feat:`/`feat!:`) blindly; confirm the resulting version in `preview` first.
+
+If the previewed version doesn't match what you expect, pass the target version explicitly:
+
+```
+node deploy.js preview 0.1.0
+node deploy.js release "feat: release version 0.1.0" 0.1.0
 ```
 
 Branch flow: `dev` (daily work) → `checkpoint` buffers into `staging` → `deploy`/`release` merges `staging` into `main`. The `staging` branch must exist on the remote before first use:

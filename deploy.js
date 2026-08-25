@@ -60,14 +60,29 @@ if (action === "build") {
   } else {
     proceed(messageArg);
   }
+} else if (action === "preview") {
+  const releaseAs = process.argv[3];
+  const flag = releaseAs ? ` --release-as ${releaseAs}` : "";
+  run(`npx standard-version --dry-run${flag}`);
 } else if (action === "deploy" || action === "release") {
+  const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
   const proceed = (message) => {
     commitAndRun(message, () => {
       if (action === "deploy") {
         run("npm run deploy");
       } else {
-        run("npm run release");
+        run(`npx standard-version${releaseAsFlag}`);
+        run("git push --follow-tags origin dev");
+        run("npx vercel --yes");
+        run("git checkout staging");
+        run("git pull origin staging");
+        run("git merge dev --no-edit");
+        run("git push origin staging");
+        run("git checkout main");
+        run("git pull origin main");
+        run("git merge staging --no-edit");
         run("git push --follow-tags origin main");
+        run("git checkout dev");
       }
     });
   };
@@ -78,6 +93,6 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else {
-  console.log('Unknown command. Use: build | push "message" | checkpoint "message" | deploy "message" | release "message"');
+  console.log('Unknown command. Use: build | push "message" | checkpoint "message" | preview | deploy "message" | release "message"');
   process.exit(1);
 }
