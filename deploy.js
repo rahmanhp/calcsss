@@ -72,7 +72,17 @@ if (action === "build") {
         run("npm run deploy");
       } else {
         run(`npx standard-version${releaseAsFlag}`);
+        run("git push --follow-tags origin dev");
+        run("npx vercel --yes");
+        run("git checkout staging");
+        run("git pull origin staging");
+        run("git merge dev --no-edit");
+        run("git push origin staging");
+        run("git checkout main");
+        run("git pull origin main");
+        run("git merge staging --no-edit");
         run("git push --follow-tags origin main");
+        run("git checkout dev");
       }
     });
   };
