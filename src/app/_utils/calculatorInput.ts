@@ -200,7 +200,8 @@ export function applyCalculatorInput(tokens: CalcToken[], value: string): Calcul
         const { targetIndex, hasPercent } = splitTrailingPercent(tokens);
         const target = tokens[targetIndex];
         if (isOpenPlainNumber(target)) {
-          return { tokens: replaceTokenAt(tokens, targetIndex, { ...target!, value: target!.value + value }) };
+          const nextValue = target!.value === "0" ? value : target!.value + value;
+          return { tokens: replaceTokenAt(tokens, targetIndex, { ...target!, value: nextValue }) };
         }
         return { tokens: insertBeforeTrailingPercent(tokens, hasPercent, { type: "number", value }) };
       }
