@@ -11,6 +11,7 @@
   border: 1px solid var(--color-border-neutral-tertiary);
   border-radius: 8px;
   background: var(--color-fg-neutral-secondary);
+  transition: bottom 150ms ease, left 150ms ease;
 }
 
 .header {

@@ -8,6 +8,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 24px;
+  transition: padding 150ms ease, gap 150ms ease;
 }
 
 .linkGroup {
@@ -16,6 +17,7 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
+  transition: gap 150ms ease;
 }
 
 .meta {

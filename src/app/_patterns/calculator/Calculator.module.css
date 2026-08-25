@@ -6,6 +6,7 @@
   justify-content: center;
   align-items: start;
   gap: 40px;
+  transition: gap 150ms ease, padding 150ms ease, width 150ms ease, max-width 150ms ease, margin-left 150ms ease;
 }
 
 @media (max-width: 1024px) {

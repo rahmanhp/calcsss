@@ -201,7 +201,7 @@ export function PanelCalculator({
           <ButtonCalculatorScientific variant="neutral-secondary" value="√" aria-label="Square root" onClick={() => onInput("√")}>√</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="x²" aria-label="x squared" onClick={() => onInput("x²")}>x²</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="x³" aria-label="x cubed" onClick={() => onInput("x³")}>x³</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>
+          <ButtonCalculatorScientific variant="neutral-secondary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-secondary" value="Ans" aria-label="Last answer" disabled={lastAnswer === null} onClick={() => onInput("Ans")}>Ans</ButtonCalculatorScientific>
           <ButtonCalculatorScientific variant="neutral-primary" value="7" keyBinding="7" onClick={() => onInput("7")}>7</ButtonCalculatorScientific>

@@ -40,6 +40,9 @@ export const metadata: Metadata = {
     "web calculator",
     "Calcsss"
   ],
+  alternates: {
+    canonical: SITE_URL,
+  },
   formatDetection: {
     telephone: false,
   },
@@ -81,6 +84,10 @@ export const metadata: Metadata = {
       { url: "/logo/logo-favicon-neutral.svg", media: "(prefers-color-scheme: light)" },
       { url: "/logo/logo-favicon-neutral-inverse.svg", media: "(prefers-color-scheme: dark)" },
     ],
+    apple: [
+      { url: "/logo/logo-icon-neutral-192px.png", media: "(prefers-color-scheme: light)" },
+      { url: "/logo/logo-icon-neutral-inverse-192px.png", media: "(prefers-color-scheme: dark)" },
+    ],
   },
   verification: {
     google: "K4QA6NDRDIiSri7kiKksMrQKzE1_cDSbLrztdWvjF3I",
@@ -90,6 +97,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E0E" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
