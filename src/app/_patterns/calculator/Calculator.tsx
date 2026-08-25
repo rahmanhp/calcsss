@@ -152,6 +152,10 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   };
 
   const handleInput = (value: string) => {
+    if (isNarrowViewport && isHistoryOpen) {
+      scrollToCalculator();
+    }
+
     if (value === "Rad" || value === "Deg") {
       setAngleMode((prev) => (prev === "deg" ? "rad" : "deg"));
       return;
