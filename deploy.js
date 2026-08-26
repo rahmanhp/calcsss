@@ -73,7 +73,11 @@ if (action === "build") {
       } else {
         run(`npx standard-version${releaseAsFlag}`);
         run("git push --follow-tags origin dev");
-        run("npx vercel --yes");
+        try {
+          run("npx vercel --yes");
+        } catch {
+          console.log("Warning: `vercel --yes` failed (e.g. expired CLI session). Continuing with branch sync — re-run `npx vercel --yes` manually once re-authenticated.");
+        }
         run("git checkout staging");
         run("git pull origin staging");
         run("git merge dev --no-edit");
