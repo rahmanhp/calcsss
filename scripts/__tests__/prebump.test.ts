@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { determineBump } from "../prebump.js";
+import { bumpVersion, determineBump } from "../prebump.js";
 
 describe("determineBump", () => {
   it("returns patch for fix commits", () => {
@@ -38,5 +38,19 @@ describe("determineBump", () => {
 
   it("returns patch when no commit matches a known type", () => {
     expect(determineBump(["chore: update dependencies"])).toBe("patch");
+  });
+});
+
+describe("bumpVersion", () => {
+  it("increments major and resets minor/patch", () => {
+    expect(bumpVersion("0.2.1", "major")).toBe("1.0.0");
+  });
+
+  it("increments minor and resets patch", () => {
+    expect(bumpVersion("0.2.1", "minor")).toBe("0.3.0");
+  });
+
+  it("increments patch only", () => {
+    expect(bumpVersion("0.2.1", "patch")).toBe("0.2.2");
   });
 });

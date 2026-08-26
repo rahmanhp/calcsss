@@ -2,6 +2,8 @@
 "use strict";
 
 const { execSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
 
 function getLastTag() {
   try {
@@ -49,10 +51,23 @@ function determineBump(messages) {
   return "patch";
 }
 
+function getCurrentVersion() {
+  const pkgPath = path.join(__dirname, "..", "package.json");
+  return JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
+}
+
+function bumpVersion(currentVersion, level) {
+  const [major, minor, patch] = currentVersion.split(".").map(Number);
+  if (level === "major") return `${major + 1}.0.0`;
+  if (level === "minor") return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
+}
+
 if (require.main === module) {
   const lastTag = getLastTag();
   const messages = getCommitMessages(lastTag);
-  process.stdout.write(determineBump(messages));
+  const level = determineBump(messages);
+  process.stdout.write(bumpVersion(getCurrentVersion(), level));
 }
 
-module.exports = { determineBump };
+module.exports = { determineBump, bumpVersion };
