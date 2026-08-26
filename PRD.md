@@ -71,7 +71,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 
 ## 7. Open Questions / To Be Defined
 
-- PWA manifest (installability, icons, theme-color) — added as new scope for upcoming iteration
+- PWA manifest (installability, icons, theme-color) — shipped in v0.0.3 (`manifest.ts`), no longer open
 
 ---
 *This document will continue to be updated as the project progresses.*

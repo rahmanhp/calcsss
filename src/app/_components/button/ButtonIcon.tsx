@@ -1,6 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import styles from "./ButtonIcon.module.css";
 
 type ButtonIconTheme = "light" | "dark";
@@ -22,8 +23,19 @@ export function ButtonIcon({
   inverse = false,
   size = "large",
   disabled = false,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
   ...props
 }: ButtonIconProps) {
+  const { pressableProps } = usePressableProps<HTMLButtonElement>({
+    onPointerDown,
+    onPointerUp,
+    onPointerLeave,
+    onPointerCancel,
+  });
+
   return (
     <button
       type="button"
@@ -33,6 +45,7 @@ export function ButtonIcon({
       data-inverse={inverse}
       data-size={size}
       disabled={disabled}
+      {...pressableProps}
       {...props}
     >
       {icon}

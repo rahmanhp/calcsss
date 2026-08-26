@@ -2,6 +2,7 @@
 
 import NextLink from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import styles from "./Button.module.css";
 
 type ButtonTheme = "light" | "dark";
@@ -28,9 +29,19 @@ export function Button({
   target,
   rel,
   onClick,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
   ...props
 }: ButtonProps) {
   const isNewTab = target === "_blank";
+  const { pressableProps } = usePressableProps<HTMLAnchorElement>({
+    onPointerDown,
+    onPointerUp,
+    onPointerLeave,
+    onPointerCancel,
+  });
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (disabled) {
@@ -53,6 +64,7 @@ export function Button({
       target={target}
       rel={isNewTab ? rel ?? "noopener noreferrer" : rel}
       onClick={handleClick}
+      {...pressableProps}
       {...props}
     >
       {children}

@@ -29,7 +29,12 @@ html {
   transition: transform 150ms ease-in-out;
 }
 
-.pressable:active:not(:disabled):not([aria-disabled="true"]),
+@media (hover: hover) and (pointer: fine) {
+  .pressable:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.9);
+  }
+}
+
 .pressable[data-pressed="true"] {
   transform: scale(0.9);
 }

@@ -174,7 +174,7 @@
   background: var(--color-fg-brand-tertiary);
 }
 
-.entryExpression:active {
+.entryExpression[data-pressed="true"] {
   background: var(--color-fg-brand-quaternary);
 }
 
@@ -225,7 +225,7 @@
   background: var(--color-fg-brand-tertiary);
 }
 
-.result:active {
+.result[data-pressed="true"] {
   background: var(--color-fg-brand-quaternary);
 }
 

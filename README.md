@@ -46,7 +46,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Testing
 
-Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`).
+Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), and history entry reuse behavior (`PanelHistory`). See `TESTING.md` for the full automated + manual testing checklist.
 
 \`\`\`bash
 npx vitest run
