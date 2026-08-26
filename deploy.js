@@ -68,11 +68,11 @@ if (action === "build") {
   const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
   const proceed = (message) => {
     commitAndRun(message, () => {
-      run(`npx standard-version${releaseAsFlag}`);
-      run("git push --follow-tags origin dev");
       if (action === "deploy") {
         run("npm run deploy");
       } else {
+        run(`npx standard-version${releaseAsFlag}`);
+        run("git push --follow-tags origin dev");
         run("npx vercel --yes");
         run("git checkout staging");
         run("git pull origin staging");
