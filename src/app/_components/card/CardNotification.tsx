@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "@phosphor-icons/react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { Button } from "@/app/_components/button";
 import styles from "./CardNotification.module.css";
 
@@ -25,6 +26,8 @@ export function CardNotification({
   onClose,
   onLabelClick,
 }: CardNotificationProps) {
+  const { pressableProps: closeButtonProps } = usePressableProps<HTMLButtonElement>();
+
   return (
     <div className={styles.cardNotification} data-theme={theme} role="status">
       <div className={styles.header}>
@@ -36,6 +39,7 @@ export function CardNotification({
               className={`${styles.closeButton} pressable`}
               aria-label="Dismiss"
               onClick={onClose}
+              {...closeButtonProps}
             >
               <X size={16} weight="regular" />
             </button>

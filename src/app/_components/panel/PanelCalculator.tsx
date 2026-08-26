@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { Backspace, Calculator, Check, ClockCounterClockwise, Copy, Flask } from "@phosphor-icons/react";
+import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";

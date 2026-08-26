@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import styles from "./DropdownItem.module.css";
 
 interface DropdownItemProps {
@@ -12,6 +13,8 @@ interface DropdownItemProps {
 }
 
 export function DropdownItem({ icon, selected = false, inverse = false, onClick, children }: DropdownItemProps) {
+  const { pressableProps } = usePressableProps<HTMLButtonElement>();
+
   return (
     <button
       type="button"
@@ -22,6 +25,7 @@ export function DropdownItem({ icon, selected = false, inverse = false, onClick,
       role="menuitemradio"
       aria-checked={selected}
       onClick={onClick}
+      {...pressableProps}
     >
       <span className={styles.icon}>{icon}</span>
       <span className={styles.label}>{children}</span>

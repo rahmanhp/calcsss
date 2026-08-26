@@ -21,6 +21,7 @@ interface TooltipCoords {
 export function TooltipTrigger({ label, position = "top", children }: TooltipTriggerProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const [coords, setCoords] = useState<TooltipCoords | null>(null);
+  const isPointerInteractionRef = useRef(false);
 
   const showTooltip = () => {
     const rect = triggerRef.current?.getBoundingClientRect();
@@ -37,6 +38,11 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
     showTooltip();
   };
 
+  const showTooltipOnFocus = () => {
+    if (isPointerInteractionRef.current) return;
+    showTooltip();
+  };
+
   const hideTooltip = () => setCoords(null);
 
   return (
@@ -45,8 +51,14 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
       className={styles.tooltipTrigger}
       onMouseEnter={showTooltipOnHover}
       onMouseLeave={hideTooltip}
-      onFocus={showTooltip}
-      onBlur={hideTooltip}
+      onPointerDown={() => {
+        isPointerInteractionRef.current = true;
+      }}
+      onFocus={showTooltipOnFocus}
+      onBlur={() => {
+        hideTooltip();
+        isPointerInteractionRef.current = false;
+      }}
     >
       {children}
       {coords &&

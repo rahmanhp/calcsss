@@ -4,16 +4,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
 import { ArrowLeft, Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
+import { MOTION_DURATION } from "@/app/_utils/motion";
 import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
 
 gsap.registerPlugin(Flip);
-
-const MOTION_DURATION = 0.05;
 
 interface PanelHistoryProps {
   entries: HistoryEntry[];
@@ -28,6 +28,80 @@ interface PanelHistoryProps {
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
+
+interface HistoryEntryRowProps {
+  entry: HistoryEntry;
+  isCopied: boolean;
+  onUseValue: (value: string) => void;
+  onCopy: (entry: HistoryEntry) => void;
+}
+
+function HistoryEntryRow({ entry, isCopied, onUseValue, onCopy }: HistoryEntryRowProps) {
+  const { pressableProps: expressionPressableProps } = usePressableProps<HTMLDivElement>();
+  const { pressableProps: resultPressableProps } = usePressableProps<HTMLDivElement>();
+
+  return (
+    <li className={styles.entry}>
+      <div className={styles.entryRow}>
+        <TooltipTrigger label="Reuse this expression">
+          <div
+            className={`${styles.entryExpression} pressable`}
+            role="button"
+            tabIndex={0}
+            aria-label="Reuse this expression"
+            onClick={() => onUseValue(entry.expression)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onUseValue(entry.expression);
+              }
+            }}
+            {...expressionPressableProps}
+          >
+            {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
+              <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
+                {token.text}
+              </span>
+            ))}
+          </div>
+        </TooltipTrigger>
+        <div className={styles.equals}>=</div>
+        <TooltipTrigger label="Reuse this result">
+          <div
+            className={`${styles.result} pressable`}
+            role="button"
+            tabIndex={0}
+            aria-label="Reuse this result"
+            onClick={() => onUseValue(entry.result)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onUseValue(entry.result);
+              }
+            }}
+            {...resultPressableProps}
+          >
+            {formatResultString(entry.result)}
+          </div>
+        </TooltipTrigger>
+      </div>
+      <div className={styles.entryFooter}>
+        <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
+          <ButtonIconHelper
+            icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
+            label={isCopied ? "Copied" : "Copy"}
+            inverse
+            disabled={isCopied}
+            onClick={() => onCopy(entry)}
+          />
+        </TooltipTrigger>
+        <TooltipTrigger label={formatFullTimestamp(entry.timestamp)}>
+          <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp)}</span>
+        </TooltipTrigger>
+      </div>
+    </li>
+  );
+}
 
 export function PanelHistory({
   entries,
@@ -190,63 +264,13 @@ export function PanelHistory({
             <div className={styles.contentScroll}>
             <ul ref={listRef} className={styles.list}>
               {renderEntries.map((entry) => (
-                <li key={entry.id} className={styles.entry}>
-                  <div className={styles.entryRow}>
-                    <TooltipTrigger label="Reuse this expression">
-                      <div
-                        className={`${styles.entryExpression} pressable`}
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Reuse this expression"
-                        onClick={() => onUseValue(entry.expression)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            onUseValue(entry.expression);
-                          }
-                        }}
-                      >
-                        {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
-                          <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
-                            {token.text}
-                          </span>
-                        ))}
-                      </div>
-                    </TooltipTrigger>
-                    <div className={styles.equals}>=</div>
-                    <TooltipTrigger label="Reuse this result">
-                      <div
-                        className={`${styles.result} pressable`}
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Reuse this result"
-                        onClick={() => onUseValue(entry.result)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            onUseValue(entry.result);
-                          }
-                        }}
-                      >
-                        {formatResultString(entry.result)}
-                      </div>
-                    </TooltipTrigger>
-                  </div>
-                  <div className={styles.entryFooter}>
-                    <TooltipTrigger label={copiedId === entry.id ? "Copied!" : "Copy"}>
-                      <ButtonIconHelper
-                        icon={copiedId === entry.id ? <Check weight="bold" /> : <Copy weight="regular" />}
-                        label={copiedId === entry.id ? "Copied" : "Copy"}
-                        inverse
-                        disabled={copiedId === entry.id}
-                        onClick={() => handleCopy(entry)}
-                      />
-                    </TooltipTrigger>
-                    <TooltipTrigger label={formatFullTimestamp(entry.timestamp)}>
-                      <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp)}</span>
-                    </TooltipTrigger>
-                  </div>
-                </li>
+                <HistoryEntryRow
+                  key={entry.id}
+                  entry={entry}
+                  isCopied={copiedId === entry.id}
+                  onUseValue={onUseValue}
+                  onCopy={handleCopy}
+                />
               ))}
             </ul>
           </div>

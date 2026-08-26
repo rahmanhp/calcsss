@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { CaretDown, CaretUp } from "@phosphor-icons/react";
+import { usePressableProps } from "@/app/_hooks/usePressableState";
 import styles from "./Dropdown.module.css";
 
 interface DropdownProps {
@@ -17,6 +18,7 @@ export function Dropdown({ label, inverse = false, children }: DropdownProps) {
   const [isClosing, setIsClosing] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const { pressableProps: triggerPressableProps } = usePressableProps<HTMLButtonElement>();
 
   const closeDropdown = () => {
     setIsOpen(false);
@@ -74,6 +76,7 @@ export function Dropdown({ label, inverse = false, children }: DropdownProps) {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={handleTriggerClick}
+        {...triggerPressableProps}
       >
         <span className={styles.label}>{label}</span>
         {isOpen ? <CaretUp size={16} weight="regular" /> : <CaretDown size={16} weight="regular" />}

@@ -4,14 +4,13 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, us
 import { flushSync } from "react-dom";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
+import { useIsMobileOrTabletDevice } from "@/app/_hooks/useIsMobileOrTabletDevice";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
-import { useIsMobileOrTabletDevice } from "@/app/_hooks/useIsMobileOrTabletDevice";
+import { MOTION_DURATION } from "@/app/_utils/motion";
 import styles from "./DisplayCalculator.module.css";
 
 gsap.registerPlugin(Flip);
-
-const MOTION_DURATION = 0.05;
 
 function pickEditableCharTarget(tokenNode: Element | null | undefined, text: string): Element | null | undefined {
   if (!tokenNode) return tokenNode;

@@ -10,6 +10,8 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 | Expression evaluation | `src/app/_utils/__tests__/calculatorEngine.test.ts` |
 | Responsive breakpoint state | `src/app/_hooks/__tests__/useIsNarrowViewport.test.ts` |
 | Memory (MC/MR/MS/M+/M−), Ans, Deg/Rad, INV mode | `src/app/_patterns/calculator/__tests__/Calculator.test.tsx` |
+| Pointer Events pressed-state (shared hook) | `src/app/_hooks/__tests__/usePressableState.test.ts` |
+| History entry reuse + per-entry pressed state (`HistoryEntryRow`) | `src/app/_components/panel/__tests__/PanelHistory.test.tsx` |
 
 Run:
 
@@ -55,6 +57,6 @@ Physical device or DevTools device emulation:
 
 ### 5. Responsive visual
 Manually resize the browser window / use a real device:
-- [ ] Layout doesn't break at any breakpoint (including in-between 1024/768/425)
-- [ ] Scientific/Standard button grid stays clean at narrow widths
-- [ ] History panel doesn't overflow/get clipped
+- [ ] `Link` (incl. inside `LinkDialog`), `CardNotification`/`Snackbar` close button, `Dropdown` trigger, `DropdownItem`, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
+- [ ] Tooltip on `entryExpression`/`result` and other `TooltipTrigger` usages doesn't pop up on tap (only on hover or keyboard Tab focus)
+- [ ] History `entryExpression`/`result` background feedback (`[data-pressed="true"]`) releases correctly, no stuck highlight after tap
