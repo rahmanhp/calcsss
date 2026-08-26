@@ -62,30 +62,29 @@ if (action === "build") {
   }
 } else if (action === "preview") {
   const releaseAs = process.argv[3] || execSync("node scripts/prebump.js").toString().trim();
-  run(`npx standard-version --dry-run --release-as ${releaseAs}`);
-} else if (action === "deploy" || action === "release") {
+  run(`npx commit-and-tag-version --dry-run --release-as ${releaseAs}`);
+} else if (action === "release") {
   const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
   const proceed = (message) => {
     commitAndRun(message, () => {
-      if (action === "deploy") {
-        run("npm run deploy");
-      } else {
-        run(`npx standard-version${releaseAsFlag}`);
-        run("git push --follow-tags origin dev");
-        try {
-          run("npx vercel --yes");
-        } catch {
-          console.log("Warning: `vercel --yes` failed (e.g. expired CLI session). Continuing with branch sync — re-run `npx vercel --yes` manually once re-authenticated.");
-        }
-        run("git checkout staging");
-        run("git pull origin staging");
-        run("git merge dev --no-edit");
-        run("git push origin staging");
-        run("git checkout main");
-        run("git pull origin main");
-        run("git merge staging --no-edit");
-        run("git push --follow-tags origin main");
-        run("git checkout dev");
+      run(`npx commit-and-tag-version${releaseAsFlag}`);
+      run("git push --follow-tags origin dev");
+    });
+  };
+
+  if (!messageArg) {
+    askMessage(proceed);
+  } else {
+    proceed(messageArg);
+  }
+} else if (action === "deploy") {
+  const proceed = (message) => {
+    commitAndRun(message, () => {
+      run("npm run deploy");
+      try {
+        run("npx vercel --yes");
+      } catch {
+        console.log("Warning: `vercel --yes` failed (e.g. expired CLI session). The push to `main` should already trigger Vercel's auto-deploy — re-run `npx vercel --yes` manually only if you need to force it.");
       }
     });
   };

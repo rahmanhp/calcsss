@@ -77,15 +77,15 @@ Each component follows the same shape: functional component, its own CSS Module,
 
 ## Versioning & Release
 
-This project uses [`standard-version`](https://github.com/conventional-changelog/standard-version) with Conventional Commits. Bump behavior is customized via `.versionrc.js`:
+This project uses [`commit-and-tag-version`](https://github.com/absolute-version/commit-and-tag-version) (a maintained fork of `standard-version`) with Conventional Commits. Bump behavior is customized via `.versionrc.js`:
 
 - `fix:` → patch bump
 - `feat:` → minor bump
-- Breaking change footer → major bump
+- Breaking change footer or `!` → major bump
 
-**Note:** automatic bump detection from commit type is not always reliable. Always run `node deploy.js preview` first to confirm the resulting version and CHANGELOG before running `release`. If the preview shows the wrong bump level, force it explicitly with `npx standard-version --release-as <major|minor|patch|x.x.x>`.
+**Note:** automatic bump detection from commit type is not always reliable. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong bump level, force it explicitly with `node deploy.js release "message" <major|minor|patch|x.x.x>`.
 
-Releases are handled through the `deploy` and `release` scripts in `package.json`.
+`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`.
 
 ## Full Project Requirements
 

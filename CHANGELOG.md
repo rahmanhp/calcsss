@@ -2,25 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-<!--
-  DRAFT — pending unreleased entries since v0.2.0. Not yet a released version
-  section; keep appending here as work lands, then convert into a proper
-  `## [x.x.x]` heading (with date + compare link) when cutting the next release.
-  Target semver: patch (fix-only so far) — confirm actual bump via
-  `node scripts/prebump.js` before running `release`, since `node deploy.js
-  preview` (dry-run) always under-reports the bump: standard-version skips
-  all lifecycle scripts (including `prebump`) in `--dry-run` mode.
+## [0.3.0](https://github.com/rahmanhp/calcsss/compare/v0.2.0...v0.3.0) (2026-08-26)
 
-  ### Bug Fixes
-  - Fixed `node deploy.js release` aborting the entire pipeline (leaving
-    `staging`/`main` unsynced and Vercel un-deployed) whenever `npx vercel
-    --yes` failed, e.g. an expired CLI session ("Error: Not authorized").
-    `run()` uses `execSync`, which throws on any non-zero exit — an
-    uncaught throw mid-script skipped every step after it. Wrapped the
-    `vercel --yes` call in try/catch so branch sync (`staging` → `main`)
-    always completes even if the Vercel CLI step fails; the warning tells
-    you to re-run `npx vercel --yes` manually once re-authenticated.
--->
+### Under the Hood
+
+* Made version-bump detection more reliable, so a release always lands on the correct version number even when a commit message isn't perfectly formatted
+* Simplified the release process into two clearer, safer steps — versioning and deployment no longer happen in one long chain, so a hiccup in one doesn't affect the other
+* Switched to a better-maintained tool for handling releases and version history
 
 ## [0.2.0](https://github.com/rahmanhp/calcsss/compare/v0.1.1...v0.2.0) (2026-08-26)
 
