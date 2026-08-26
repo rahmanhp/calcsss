@@ -61,19 +61,22 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else if (action === "preview") {
-  const releaseAs = process.argv[3];
-  const flag = releaseAs ? ` --release-as ${releaseAs}` : "";
-  run(`npx standard-version --dry-run${flag}`);
+  const releaseAs = process.argv[3] || execSync("node scripts/prebump.js").toString().trim();
+  run(`npx standard-version --dry-run --release-as ${releaseAs}`);
 } else if (action === "deploy" || action === "release") {
   const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
   const proceed = (message) => {
     commitAndRun(message, () => {
-      run(`npx standard-version${releaseAsFlag}`);
-      run("git push --follow-tags origin dev");
       if (action === "deploy") {
         run("npm run deploy");
       } else {
-        run("npx vercel --yes");
+        run(`npx standard-version${releaseAsFlag}`);
+        run("git push --follow-tags origin dev");
+        try {
+          run("npx vercel --yes");
+        } catch {
+          console.log("Warning: `vercel --yes` failed (e.g. expired CLI session). Continuing with branch sync — re-run `npx vercel --yes` manually once re-authenticated.");
+        }
         run("git checkout staging");
         run("git pull origin staging");
         run("git merge dev --no-edit");
