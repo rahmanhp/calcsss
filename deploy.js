@@ -61,9 +61,8 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else if (action === "preview") {
-  const releaseAs = process.argv[3];
-  const flag = releaseAs ? ` --release-as ${releaseAs}` : "";
-  run(`npx standard-version --dry-run${flag}`);
+  const releaseAs = process.argv[3] || execSync("node scripts/prebump.js").toString().trim();
+  run(`npx standard-version --dry-run --release-as ${releaseAs}`);
 } else if (action === "deploy" || action === "release") {
   const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
   const proceed = (message) => {
