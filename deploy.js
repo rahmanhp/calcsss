@@ -82,9 +82,15 @@ if (action === "build") {
     commitAndRun(message, () => {
       run("npm run deploy");
       try {
+        execSync("npx vercel whoami", { stdio: "ignore" });
+      } catch {
+        console.log("Not logged in to Vercel CLI — opening login...");
+        run("npx vercel login");
+      }
+      try {
         run("npx vercel --yes");
       } catch {
-        console.log("Warning: `vercel --yes` failed (e.g. expired CLI session). The push to `main` should already trigger Vercel's auto-deploy — re-run `npx vercel --yes` manually only if you need to force it.");
+        console.log("Warning: `vercel --yes` failed. The push to `main` should already trigger Vercel's auto-deploy — re-run `npx vercel --yes` manually only if you need to force it.");
       }
     });
   };
