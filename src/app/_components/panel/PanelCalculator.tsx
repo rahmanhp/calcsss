@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Backspace, Calculator, Check, ClockCounterClockwise, Copy, Flask } from "@phosphor-icons/react";
-import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
@@ -52,7 +51,6 @@ function CopyResultButton({ result }: { result: string | null }) {
         icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
         label={isCopied ? "Copied" : "Copy result"}
         size="small"
-        inverse
         disabled={result === null}
         onClick={handleCopy}
       />
@@ -62,7 +60,7 @@ function CopyResultButton({ result }: { result: string | null }) {
 
 interface PanelCalculatorProps {
   mode: CalculatorMode;
-  isHistoryOpen: boolean;
+  hasHistoryButton: boolean;
   tokens: CalcToken[];
   result: string | null;
   reuseSignal: number;
@@ -75,13 +73,13 @@ interface PanelCalculatorProps {
   lastAnswer: number | null;
   memory: number;
   onModeChange: (mode: CalculatorMode) => void;
-  onToggleHistory: () => void;
+  onOpenHistory: () => void;
   onInput: (value: string) => void;
 }
 
 export function PanelCalculator({
   mode,
-  isHistoryOpen,
+  hasHistoryButton,
   tokens,
   result,
   reuseSignal,
@@ -94,23 +92,19 @@ export function PanelCalculator({
   lastAnswer,
   memory,
   onModeChange,
-  onToggleHistory,
+  onOpenHistory,
   onInput,
 }: PanelCalculatorProps) {
-  const isNarrowViewport = useIsNarrowViewport();
-  const historyTooltipLabel = !isHistoryOpen ? "Open history" : isNarrowViewport ? "Go to history" : "Close history";
-
   return (
     <div className={styles.panelCalculator}>
       <div className={styles.header}>
-        <Dropdown label={MODE_LABEL[mode]} inverse>
+        <Dropdown label={MODE_LABEL[mode]}>
           <DropdownGroup>
-            <DropdownCategory inverse>Calculator</DropdownCategory>
+            <DropdownCategory>Calculator</DropdownCategory>
             <DropdownItemGroup>
               <DropdownItem
                 icon={<Calculator size={16} weight="regular" />}
                 selected={mode === "standard"}
-                inverse
                 onClick={() => onModeChange("standard")}
               >
                 Standard
@@ -118,7 +112,6 @@ export function PanelCalculator({
               <DropdownItem
                 icon={<Flask size={16} weight="regular" />}
                 selected={mode === "scientific"}
-                inverse
                 onClick={() => onModeChange("scientific")}
               >
                 Scientific
@@ -128,16 +121,17 @@ export function PanelCalculator({
         </Dropdown>
         <div className={styles.headerActions}>
           <CopyResultButton result={result} />
-          <TooltipTrigger label={historyTooltipLabel}>
-            <ButtonIcon
-              icon={<ClockCounterClockwise weight="regular" />}
-              label={isHistoryOpen ? "Hide history" : "Show history"}
-              size="small"
-              inverse
-              aria-pressed={isHistoryOpen}
-              onClick={onToggleHistory}
-            />
-          </TooltipTrigger>
+          {hasHistoryButton && (
+            <TooltipTrigger label="Open history">
+              <ButtonIcon
+                icon={<ClockCounterClockwise weight="regular" />}
+                label="Open history"
+                size="small"
+                aria-haspopup="dialog"
+                onClick={onOpenHistory}
+              />
+            </TooltipTrigger>
+          )}
         </div>
       </div>
       <DisplayCalculator

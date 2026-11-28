@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, HISTORY_LIMIT, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
@@ -8,10 +8,10 @@ import { applyCalculatorInput } from "@/app/_utils/calculatorInput";
 import { clearMemory, loadMemory, saveMemory } from "@/app/_utils/calculatorMemory";
 import { stringToTokens, tokensToExpressionString, type CalcToken } from "@/app/_utils/calculatorToken";
 import { PanelCalculator, PanelHistory, type CalculatorMode } from "@/app/_components/panel";
+import { BottomSheet } from "@/app/_components/sheet";
 import styles from "./Calculator.module.css";
 
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
-const HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 const INVERSE_FUNCTION_MAP: Record<string, string> = {
   sin: "asin",
@@ -32,10 +32,7 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     const storedMode = localStorage.getItem(CALCULATOR_MODE_KEY);
     return storedMode === "standard" || storedMode === "scientific" ? storedMode : "standard";
   });
-  const [isHistoryOpen, setIsHistoryOpen] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem(HISTORY_OPEN_KEY) === "true";
-  });
+  const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
   const [tokens, setTokens] = useState<CalcToken[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
@@ -43,7 +40,6 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const [lastAnswer, setLastAnswer] = useState<number | null>(null);
   const [memory, setMemory] = useState<number>(0);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [calculatorHeight, setCalculatorHeight] = useState<number | null>(null);
   const [reuseSignal, setReuseSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const [clearType, setClearType] = useState<"C" | "CE" | "Backspace" | null>(null);
@@ -54,9 +50,6 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     setClearSignal((tick) => tick + 1);
   };
   const handleResultExitComplete = () => setResult(null);
-  const calculatorPanelRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const pendingScrollToHistoryRef = useRef(false);
   const isNarrowViewport = useIsNarrowViewport();
 
   useEffect(() => {
@@ -65,60 +58,20 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   }, []);
 
   useLayoutEffect(() => {
-    scrollContainerRef.current?.scrollTo({ left: 0 });
-  }, []);
-
-  useLayoutEffect(() => {
     onReady?.();
   }, [onReady]);
-
-  useLayoutEffect(() => {
-    const node = calculatorPanelRef.current;
-    if (!node) return;
-    setCalculatorHeight(node.offsetHeight);
-    const observer = new ResizeObserver(([entry]) => {
-      setCalculatorHeight(entry.contentRect.height);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const handleModeChange = (nextMode: CalculatorMode) => {
     setMode(nextMode);
     localStorage.setItem(CALCULATOR_MODE_KEY, nextMode);
   };
 
-  const scrollToCalculator = () => {
-    scrollContainerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  };
-  const scrollToHistoryPanel = () => {
-    const node = scrollContainerRef.current;
-    if (!node) return;
-    node.scrollTo({ left: node.scrollWidth, behavior: "smooth" });
-  };
+  useEffect(() => {
+    if (!isNarrowViewport) setIsHistorySheetOpen(false);
+  }, [isNarrowViewport]);
 
-  const handleToggleHistory = () => {
-    if (isNarrowViewport) {
-      if (!isHistoryOpen) {
-        pendingScrollToHistoryRef.current = true;
-        setIsHistoryOpen(true);
-        localStorage.setItem(HISTORY_OPEN_KEY, "true");
-        return;
-      }
-      scrollToHistoryPanel();
-      return;
-    }
-    setIsHistoryOpen((prev) => {
-      const next = !prev;
-      localStorage.setItem(HISTORY_OPEN_KEY, String(next));
-      return next;
-    });
-  };
-  const handleCloseHistory = () => {
-    setIsHistoryOpen(false);
-    localStorage.setItem(HISTORY_OPEN_KEY, "false");
-    scrollContainerRef.current?.scrollTo({ left: 0 });
-  };
+  const handleOpenHistory = () => setIsHistorySheetOpen(true);
+  const handleCloseHistorySheet = () => setIsHistorySheetOpen(false);
   const handleClearHistory = () => {
     setHistory(clearHistory());
     if (result !== null) {
@@ -152,10 +105,6 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   };
 
   const handleInput = (value: string) => {
-    if (isNarrowViewport && isHistoryOpen) {
-      scrollToCalculator();
-    }
-
     if (value === "Rad" || value === "Deg") {
       setAngleMode((prev) => (prev === "deg" ? "rad" : "deg"));
       return;
@@ -249,23 +198,19 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
     setTokens(nextTokens);
   };
 
-  useEffect(() => {
-    if (!pendingScrollToHistoryRef.current || !isHistoryOpen) return;
-    pendingScrollToHistoryRef.current = false;
-    requestAnimationFrame(scrollToHistoryPanel);
-  }, [isHistoryOpen]);
+  const historyPanelProps = {
+    entries: history,
+    canAnimate: isPageRevealed,
+    onClearHistory: handleClearHistory,
+    onOverflowSettled: handleOverflowSettled,
+  };
 
   return (
-    <div
-      className={styles.calculator}
-      ref={scrollContainerRef}
-      aria-label="Calculator and history, scroll to switch panels"
-      tabIndex={isNarrowViewport ? 0 : undefined}
-    >
-      <div ref={calculatorPanelRef}>
+    <div className={styles.calculator}>
+      <div className={styles.calculatorColumn}>
         <PanelCalculator
           mode={mode}
-          isHistoryOpen={isHistoryOpen}
+          hasHistoryButton={isNarrowViewport}
           tokens={tokens}
           result={result}
           reuseSignal={reuseSignal}
@@ -278,21 +223,29 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
           lastAnswer={lastAnswer}
           memory={memory}
           onModeChange={handleModeChange}
-          onToggleHistory={handleToggleHistory}
+          onOpenHistory={handleOpenHistory}
           onInput={handleInput}
         />
       </div>
-      {isHistoryOpen && (
-        <PanelHistory
-          entries={history}
-          maxHeight={calculatorHeight}
-          canAnimate={isPageRevealed}
-          onClose={handleCloseHistory}
-          onClearHistory={handleClearHistory}
-          onUseValue={handleUseHistoryValue}
-          onOverflowSettled={handleOverflowSettled}
-          onScrollToCalculator={scrollToCalculator}
-        />
+      {!isNarrowViewport && (
+        <div className={styles.historyColumn}>
+          <PanelHistory {...historyPanelProps} hasCloseButton={false} onUseValue={handleUseHistoryValue} />
+        </div>
+      )}
+      {isNarrowViewport && isHistorySheetOpen && (
+        <BottomSheet title="History" onClose={handleCloseHistorySheet}>
+          {(requestClose) => (
+            <PanelHistory
+              {...historyPanelProps}
+              hasCloseButton
+              onClose={requestClose}
+              onUseValue={(value) => {
+                handleUseHistoryValue(value);
+                requestClose();
+              }}
+            />
+          )}
+        </BottomSheet>
       )}
     </div>
   );

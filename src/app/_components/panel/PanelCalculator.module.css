@@ -1,14 +1,13 @@
 .panelCalculator {
-  min-width: 320px;
-  max-width: 320px;
-  width: 320px;
+  width: 100%;
+  max-width: 456px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   gap: 24px;
   border-radius: 16px;
-  background: var(--color-fg-neutral-inverse-secondary);
+  background: var(--color-fg-neutral-secondary);
 }
 
 .header {
@@ -27,14 +26,13 @@
 .gridStandard,
 .gridScientific {
   display: grid;
-  justify-content: center;
   gap: 8px;
 }
 
 .gridStandard {
-  grid-template-columns: repeat(4, 62px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .gridScientific {
-  grid-template-columns: repeat(5, 48px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }

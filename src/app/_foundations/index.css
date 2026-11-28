@@ -32,8 +32,8 @@
   /* Foreground */
   --color-fg-brand-primary: var(--color-vermilion-500);
   --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-50);
-  --color-fg-brand-quaternary: var(--color-vermilion-100);
+  --color-fg-brand-tertiary: var(--color-vermilion-900);
+  --color-fg-brand-quaternary: var(--color-vermilion-950);
   --color-fg-neutral-primary: var(--color-midnight-black-950);
   --color-fg-neutral-secondary: var(--color-midnight-black-900);
   --color-fg-neutral-tertiary: var(--color-midnight-black-800);
@@ -51,6 +51,7 @@
   --color-bg-neutral-inverse: var(--color-white-0);
   /* Overlay */
   --color-overlay-neutral-primary: rgba(14, 14, 14, 0.4);
+  --color-overlay-neutral-secondary: rgba(0, 0, 0, 0.6);
 
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;
@@ -87,8 +88,8 @@
   /* Foreground */
   --color-fg-brand-primary: var(--color-vermilion-500);
   --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-900);
-  --color-fg-brand-quaternary: var(--color-vermilion-950);
+  --color-fg-brand-tertiary: var(--color-vermilion-50);
+  --color-fg-brand-quaternary: var(--color-vermilion-100);
   --color-fg-neutral-primary: var(--color-white-0);
   --color-fg-neutral-secondary: var(--color-midnight-black-50);
   --color-fg-neutral-tertiary: var(--color-midnight-black-100);
@@ -106,6 +107,7 @@
   --color-bg-neutral-inverse: var(--color-midnight-black-950);
   /* Overlay */
   --color-overlay-neutral-primary: rgba(255, 255, 255, 0.4);
+  --color-overlay-neutral-secondary: rgba(14, 14, 14, 0.4);
 
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;

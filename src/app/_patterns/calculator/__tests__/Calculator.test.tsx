@@ -236,7 +236,6 @@ describe("Calculator - previous result is cleared when a new expression starts",
   });
 
   it("removes the previous result after reusing a history value", async () => {
-    localStorage.setItem("calcsss-history-open", "true");
     render(<Calculator />);
     press("5");
     press("=");
@@ -244,5 +243,29 @@ describe("Calculator - previous result is cleared when a new expression starts",
 
     fireEvent.click(screen.getAllByRole("button", { name: "Reuse this result" })[0]);
     await waitFor(() => expect(getResultText()).toBeNull());
+  });
+});
+
+describe("Calculator - keyboard shortcuts while a modal is open", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    document.querySelectorAll("dialog").forEach((dialog) => dialog.remove());
+  });
+
+  it("types digits from the keyboard when no modal is open", () => {
+    render(<Calculator />);
+    fireEvent.keyDown(window, { key: "7" });
+    expect(getExpressionText()).toContain("7");
+  });
+
+  it("ignores calculator shortcuts while a dialog is open", () => {
+    render(<Calculator />);
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    document.body.appendChild(dialog);
+
+    fireEvent.keyDown(window, { key: "7" });
+    expect(getExpressionText()).not.toContain("7");
   });
 });

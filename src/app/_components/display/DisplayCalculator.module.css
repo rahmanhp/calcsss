@@ -1,8 +1,8 @@
 .display {
   position: relative;
   width: 100%;
-  max-height: 76px;
-  min-height: 76px;
+  max-height: 78px;
+  min-height: 78px;
   padding: 16px 0;
   display: flex;
   flex-direction: column;
@@ -10,13 +10,8 @@
   justify-content: flex-end;
   gap: 8px;
   border-radius: 8px;
-  background: var(--color-fg-neutral-inverse-primary);
+  background: var(--color-fg-neutral-primary);
   overflow: hidden;
-}
-
-.display ::selection {
-  background-color: var(--color-bg-neutral);
-  color: var(--color-text-neutral-primary);
 }
 
 .display::before {
@@ -27,8 +22,8 @@
   left: 0;
   z-index: 1;
   width: 16px;
-  height: 76px;
-  background: linear-gradient(to right, var(--color-fg-neutral-inverse-primary), transparent);
+  height: 100%;
+  background: linear-gradient(to right, var(--color-fg-neutral-primary), transparent);
   opacity: 1;
   pointer-events: none;
 }
@@ -55,7 +50,7 @@
 }
 
 .rowActive {
-  color: var(--color-text-neutral-inverse-primary);
+  color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 24px;
@@ -63,16 +58,16 @@
 }
 
 .rowHistory {
-  color: var(--color-text-neutral-inverse-secondary);
+  color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 100%;
 }
 
 .result {
   padding: 0 8px;
-  color: var(--color-text-neutral-inverse-primary);
+  color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 24px;

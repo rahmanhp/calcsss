@@ -1,7 +1,7 @@
 .snackbarStack {
   position: fixed;
-  right: 40px;
-  bottom: 40px;
+  right: 24px;
+  bottom: 24px;
   z-index: 100;
   display: flex;
   flex-direction: column-reverse;
@@ -15,16 +15,11 @@
   pointer-events: auto;
 }
 
-@media (max-width: 768px) {
-  .snackbarStack {
-    right: 32px;
-    bottom: 32px;
-  }
-}
-
 @media (max-width: 425px) {
   .snackbarStack {
-    right: 24px;
-    bottom: 24px;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    align-items: center;
   }
 }

@@ -23,7 +23,6 @@ function renderPanel(entries: HistoryEntry[], overrides: Partial<React.Component
       onClearHistory={() => {}}
       onUseValue={onUseValue}
       onOverflowSettled={() => {}}
-      onScrollToCalculator={() => {}}
       {...overrides}
     />
   );
@@ -92,5 +91,25 @@ describe("PanelHistory - HistoryEntryRow", () => {
     fireEvent.pointerDown(resultRow);
     fireEvent.pointerCancel(resultRow);
     expect(resultRow).toHaveAttribute("data-pressed", "false");
+  });
+});
+
+describe("PanelHistory - header", () => {
+  it("shows the close button by default (bottom sheet)", () => {
+    const onClose = vi.fn();
+    renderPanel(buildEntries(1), { onClose });
+
+    fireEvent.click(screen.getByRole("button", { name: "Close history" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the close button when hasCloseButton is false (desktop column)", () => {
+    renderPanel(buildEntries(1), { hasCloseButton: false });
+    expect(screen.queryByRole("button", { name: "Close history" })).toBeNull();
+  });
+
+  it("no longer renders the back-to-calculator button", () => {
+    renderPanel(buildEntries(1));
+    expect(screen.queryByRole("button", { name: "Back to calculator" })).toBeNull();
   });
 });

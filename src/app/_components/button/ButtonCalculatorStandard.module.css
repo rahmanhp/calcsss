@@ -2,11 +2,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
+  width: 100%;
+  height: 64px;
   border: none;
   border-radius: 400px;
-  color: var(--color-text-neutral-inverse-primary);
+  color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: 24px;
@@ -25,23 +25,23 @@
 }
 
 .buttonCalculatorStandard[data-variant="neutral-primary"] {
-  background: var(--color-fg-neutral-inverse-primary);
+  background: var(--color-fg-neutral-primary);
 }
 
 .buttonCalculatorStandard[data-variant="neutral-primary"]:hover {
-  background: var(--color-fg-neutral-inverse-quaternary);
+  background: var(--color-fg-neutral-quaternary);
 }
 
 .buttonCalculatorStandard[data-variant="neutral-secondary"] {
-  background: var(--color-fg-neutral-inverse-tertiary);
+  background: var(--color-fg-neutral-tertiary);
 }
 
 .buttonCalculatorStandard[data-variant="neutral-secondary"]:hover {
-  background: var(--color-fg-neutral-inverse-quaternary);
+  background: var(--color-fg-neutral-quaternary);
 }
 
 .buttonCalculatorStandard[data-pressed="true"] {
-  background: var(--color-fg-neutral-inverse-quaternary);
+  background: var(--color-fg-neutral-quaternary);
 }
 
 .buttonCalculatorStandard[data-type="icon"] svg {

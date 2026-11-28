@@ -1,7 +1,7 @@
 .cardNotification {
   position: fixed;
-  bottom: 40px;
-  left: 40px;
+  bottom: 24px;
+  left: 24px;
   z-index: 150;
   width: 240px;
   padding: 12px;
@@ -64,16 +64,10 @@
   line-height: 125%;
 }
 
-@media (max-width: 768px) {
-  .cardNotification {
-    bottom: 32px;
-    left: 32px;
-  }
-}
-
 @media (max-width: 425px) {
   .cardNotification {
-    bottom: 24px;
-    left: 24px;
+    bottom: 16px;
+    left: 16px;
+    width: calc(100% - 32px);
   }
 }
