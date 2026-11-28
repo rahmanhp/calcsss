@@ -11,6 +11,9 @@ export function useCalculatorButtonPress(keyBinding?: string | string[]) {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+      // A modal (history sheet, changelog) owns the keyboard: Escape must close it,
+      // and digits must not leak into the calculator behind it.
+      if (document.querySelector("dialog[open]")) return;
       if (!keys.includes(event.key.toLowerCase())) return;
       event.preventDefault();
       setPressed(true);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tooltip } from "./Tooltip";
 import styles from "./TooltipTrigger.module.css";
@@ -13,6 +13,8 @@ interface TooltipTriggerProps {
   children: ReactNode;
 }
 
+const VIEWPORT_MARGIN = 8;
+
 interface TooltipCoords {
   top: number;
   left: number;
@@ -20,8 +22,20 @@ interface TooltipCoords {
 
 export function TooltipTrigger({ label, position = "top", children }: TooltipTriggerProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const [coords, setCoords] = useState<TooltipCoords | null>(null);
   const isPointerInteractionRef = useRef(false);
+
+  // Keep the tooltip inside the viewport, e.g. for icon buttons at the right edge on mobile.
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    if (!coords || !anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const overflowRight = rect.right - (window.innerWidth - VIEWPORT_MARGIN);
+    const overflowLeft = VIEWPORT_MARGIN - rect.left;
+    const shift = overflowRight > 0 ? -overflowRight : overflowLeft > 0 ? overflowLeft : 0;
+    if (shift !== 0) setCoords({ ...coords, left: coords.left + shift });
+  }, [coords]);
 
   const showTooltip = () => {
     const rect = triggerRef.current?.getBoundingClientRect();
@@ -38,8 +52,16 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
     showTooltip();
   };
 
-  const showTooltipOnFocus = () => {
+  // Only keyboard focus shows the tooltip: focus restored by a closing sheet or dialog
+  // after a tap is not :focus-visible and should stay quiet.
+  const showTooltipOnFocus = (event: FocusEvent<HTMLSpanElement>) => {
     if (isPointerInteractionRef.current) return;
+    const target = event.target as HTMLElement;
+    try {
+      if (!target.matches(":focus-visible")) return;
+    } catch {
+      // Older engines without :focus-visible fall back to always showing it.
+    }
     showTooltip();
   };
 
@@ -64,6 +86,7 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
       {coords &&
         createPortal(
           <span
+            ref={anchorRef}
             className={position === "bottom" ? styles.tooltipAnchorBottom : styles.tooltipAnchorTop}
             style={{ top: coords.top, left: coords.left }}
           >
