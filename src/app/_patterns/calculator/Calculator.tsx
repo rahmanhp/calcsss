@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import { clearHistory, HISTORY_LIMIT, loadHistory, saveHistoryEntry, type HistoryEntry } from "@/app/_utils/calculatorHistory";
@@ -12,6 +12,9 @@ import { BottomSheet } from "@/app/_components/sheet";
 import styles from "./Calculator.module.css";
 
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
+// v0 stored whether the history panel was open; v1 (1.0.0) always shows history on
+// wide screens and uses a bottom sheet on narrow ones, so the key is no longer read.
+const LEGACY_HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 const INVERSE_FUNCTION_MAP: Record<string, string> = {
   sin: "asin",
@@ -66,6 +69,10 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   useLayoutEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  useEffect(() => {
+    localStorage.removeItem(LEGACY_HISTORY_OPEN_KEY);
+  }, []);
 
   const handleModeChange = (nextMode: CalculatorMode) => {
     setMode(nextMode);

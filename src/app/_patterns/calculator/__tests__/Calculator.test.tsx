@@ -293,3 +293,19 @@ describe("Calculator - copy result", () => {
     expect(screen.getByRole("button", { name: "Copy result" })).toBeInTheDocument();
   });
 });
+
+describe("Calculator - legacy storage cleanup", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("removes the v0 calcsss-history-open key and keeps the other settings", () => {
+    localStorage.setItem("calcsss-history-open", "true");
+    localStorage.setItem(MODE_KEY, "scientific");
+    render(<Calculator />);
+
+    expect(localStorage.getItem("calcsss-history-open")).toBeNull();
+    expect(localStorage.getItem(MODE_KEY)).toBe("scientific");
+  });
+});
