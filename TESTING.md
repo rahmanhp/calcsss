@@ -11,7 +11,8 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 | Responsive breakpoint state | `src/app/_hooks/__tests__/useIsNarrowViewport.test.ts` |
 | Memory (MC/MR/MS/M+/M−), Ans, Deg/Rad, INV mode | `src/app/_patterns/calculator/__tests__/Calculator.test.tsx` |
 | Pointer Events pressed-state (shared hook) | `src/app/_hooks/__tests__/usePressableState.test.ts` |
-| History entry reuse + per-entry pressed state (`HistoryEntryRow`) | `src/app/_components/panel/__tests__/PanelHistory.test.tsx` |
+| History entry reuse + per-entry pressed state (`HistoryEntryRow`), close button visibility | `src/app/_components/panel/__tests__/PanelHistory.test.tsx` |
+| History bottom sheet open/close (render prop, Escape, backdrop, scroll lock) | `src/app/_components/sheet/__tests__/BottomSheet.test.tsx` |
 
 Run:
 
@@ -36,7 +37,8 @@ Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `Pa
 - [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
 - [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
 - [ ] Switching mode Standard ↔ Scientific → button grid transition is smooth
-- [ ] Opening/closing the History panel → slides/fades in the correct direction, no lag
+- [ ] Opening/closing the History bottom sheet (≤768px) → slides up/down, backdrop fades, no lag
+- [ ] Starting a new expression after a result (digit, Ans, MR, reusing history) → the previous result leaves the display, nothing stays overlapped
 - [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)
 - [ ] Reusing an expression/result from History → highlight animation fires once, not doubled
 - [ ] Resizing the viewport while an animation is running → doesn't break/freeze
@@ -53,7 +55,7 @@ Compare the browser render against the Figma design file **Calcsss**, per breakp
 Physical device or DevTools device emulation:
 - [ ] Tapping calculator buttons is responsive, no delay/ghost click
 - [ ] Press-and-hold doesn't get stuck in the `pressed` state (Pointer Events)
-- [ ] Scrolling between panels (Calculator ↔ History) on a narrow viewport works smoothly
+- [ ] Dragging the History bottom sheet down past ~96px closes it; a shorter drag snaps back
 
 ### 5. Responsive visual
 Manually resize the browser window / use a real device:
