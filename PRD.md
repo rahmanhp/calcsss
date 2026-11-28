@@ -62,7 +62,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Layout**: one-page app shell — navbar, main area, footer — filling at least the viewport height (`100dvh`). The history column scrolls internally; the page itself only grows when the calculator panel is taller than the available space. Send Feedback / Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version is only shown in the changelog.
+- **Layout**: one-page app shell — navbar, main area, footer. The main area is exactly as tall as the calculator panel (Standard and Scientific are both 630px), and the history column matches that height and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Send Feedback / Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version is only shown in the changelog.
 
 ## 6. Out of Scope (MVP)
 

@@ -1,7 +1,7 @@
+/* The calculator panel sets the height of the whole row; the history column is
+   absolutely positioned so it matches that height and scrolls inside it. */
 .calculator {
   width: 100%;
-  min-height: 0;
-  flex: 1;
   display: grid;
   grid-template-columns: 457px minmax(0, 1fr);
 }
