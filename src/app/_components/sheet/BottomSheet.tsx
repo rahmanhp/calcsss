@@ -24,7 +24,9 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
     if (!sheet) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    sheet.showModal();
+    // React StrictMode re-runs this effect in development while the dialog is still open;
+    // older Safari throws when showModal() is called on an already-open dialog.
+    if (!sheet.open) sheet.showModal();
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -68,6 +70,10 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
     dragStartYRef.current = null;
     sheetRef.current.removeAttribute("data-dragging");
     if (dragOffsetRef.current > DRAG_CLOSE_THRESHOLD_PX) {
+      // The drag offset is an inline style, which would override the closing class and
+      // freeze the sheet in place; hand the exit position to the inline style instead so
+      // it slides down from where the finger let go.
+      sheetRef.current.style.transform = "translateY(100%)";
       requestClose();
       return;
     }

@@ -27,14 +27,19 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
   const isPointerInteractionRef = useRef(false);
 
   // Keep the tooltip inside the viewport, e.g. for icon buttons at the right edge on mobile.
+  // The anchor is centered on `coords.left` (translateX(-50%)), so the allowed range for
+  // that center depends only on the tooltip width. Clamping into a fixed range is
+  // idempotent: once inside it, the next render computes the same value and stops.
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     if (!coords || !anchor) return;
-    const rect = anchor.getBoundingClientRect();
-    const overflowRight = rect.right - (window.innerWidth - VIEWPORT_MARGIN);
-    const overflowLeft = VIEWPORT_MARGIN - rect.left;
-    const shift = overflowRight > 0 ? -overflowRight : overflowLeft > 0 ? overflowLeft : 0;
-    if (shift !== 0) setCoords({ ...coords, left: coords.left + shift });
+    const halfWidth = anchor.getBoundingClientRect().width / 2;
+    const minLeft = VIEWPORT_MARGIN + halfWidth;
+    const maxLeft = window.innerWidth - VIEWPORT_MARGIN - halfWidth;
+    // Wider than the viewport: no position fits, so leave it centered on the trigger.
+    if (minLeft > maxLeft) return;
+    const clampedLeft = Math.min(Math.max(coords.left, minLeft), maxLeft);
+    if (clampedLeft !== coords.left) setCoords({ ...coords, left: clampedLeft });
   }, [coords]);
 
   const showTooltip = () => {
