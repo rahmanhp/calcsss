@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { ArrowLeft, Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
+import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
@@ -17,13 +17,12 @@ gsap.registerPlugin(Flip);
 
 interface PanelHistoryProps {
   entries: HistoryEntry[];
-  maxHeight?: number | null;
+  hasCloseButton?: boolean;
   canAnimate: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   onClearHistory: () => void;
   onUseValue: (value: string) => void;
   onOverflowSettled: () => void;
-  onScrollToCalculator: () => void;
 }
 
 const COPIED_RESET_MS = 3000;
@@ -90,7 +89,6 @@ function HistoryEntryRow({ entry, isCopied, onUseValue, onCopy }: HistoryEntryRo
           <ButtonIconHelper
             icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
             label={isCopied ? "Copied" : "Copy"}
-            inverse
             disabled={isCopied}
             onClick={() => onCopy(entry)}
           />
@@ -105,13 +103,12 @@ function HistoryEntryRow({ entry, isCopied, onUseValue, onCopy }: HistoryEntryRo
 
 export function PanelHistory({
   entries,
-  maxHeight,
+  hasCloseButton = true,
   canAnimate,
   onClose,
   onClearHistory,
   onUseValue,
   onOverflowSettled,
-  onScrollToCalculator,
 }: PanelHistoryProps) {
   const [, forceRerender] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -212,42 +209,29 @@ export function PanelHistory({
   };
 
   return (
-    <div className={styles.panelHistory} style={maxHeight ? { height: maxHeight } : undefined}>
+    <div className={styles.panelHistory}>
       <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <div className={styles.backButtonWrapper}>
-            <TooltipTrigger label="Go to calculator">
-              <ButtonIcon
-                icon={<ArrowLeft weight="regular" />}
-                label="Back to calculator"
-                size="small"
-                inverse
-                onClick={onScrollToCalculator}
-              />
-            </TooltipTrigger>
-          </div>
-          <span className={styles.title}>History</span>
-        </div>
+        <h2 className={styles.title}>History</h2>
         <div className={styles.headerActions}>
           <TooltipTrigger label={entries.length === 0 ? "Nothing yet to delete" : "Delete all calculations"}>
             <ButtonIcon
               icon={<Trash weight="regular" />}
               label="Clear history"
               size="small"
-              inverse
               disabled={entries.length === 0}
               onClick={onClearHistory}
             />
           </TooltipTrigger>
-          <TooltipTrigger label="Close history">
-            <ButtonIcon
-              icon={<X weight="regular" />}
-              label="Close history"
-              size="small"
-              inverse
-              onClick={onClose}
-            />
-          </TooltipTrigger>
+          {hasCloseButton && (
+            <TooltipTrigger label="Close history">
+              <ButtonIcon
+                icon={<X weight="regular" />}
+                label="Close history"
+                size="small"
+                onClick={onClose}
+              />
+            </TooltipTrigger>
+          )}
         </div>
       </div>
       <div className={styles.contentWrapper}>

@@ -77,7 +77,7 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
   return (
     <div ref={pageRef} className={styles.pageReveal}>
       <SnackbarProvider>
-        <Navbar />
+        <Navbar onOpenChangelog={handleOpenChangelog} />
         <SectionHero onCalculatorReady={handleCalculatorReady} isPageRevealed={isPageRevealed} />
         <Footer onOpenChangelog={handleOpenChangelog} />
         {isNotificationVisible && (

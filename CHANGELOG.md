@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.0.0](https://github.com/rahmanhp/calcsss/compare/v0.3.0...v1.0.0) (2026-11-29)
+
+### Features
+
+* A fresh, simpler look: on larger screens the calculator and your history now sit side by side, with history always in view
+* On tablets and phones, history opens in a sheet that slides up from the bottom — drag it down, tap outside, or press Escape to close it
+* The calculator now follows your light or dark theme
+* Send Feedback, Changelog, and Support This moved to the top bar (they stay at the bottom on phones)
+
+### Bug Fixes
+
+* Fixed an old result staying on screen and overlapping the new expression after reusing a history value, Ans, or memory
+* Escape now closes the changelog and the history sheet instead of clearing the calculator, and typing no longer leaks into the calculator while they are open
+* Fixed tooltips popping up after closing a sheet on touch devices or getting cut off at the edge of the screen
+
 ## [0.3.0](https://github.com/rahmanhp/calcsss/compare/v0.2.1...v0.3.0) (2026-08-26)
 
 ### Under the Hood

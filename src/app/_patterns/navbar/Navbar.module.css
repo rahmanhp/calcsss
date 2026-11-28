@@ -1,34 +1,38 @@
 .navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 50;
   width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 16px 160px;
+  height: 65px;
+  padding: 0 24px;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  transition: padding 150ms ease;
+  border-bottom: 1px solid var(--color-border-neutral-tertiary);
+  background: var(--color-bg-neutral);
 }
 
-@media (max-width: 1024px) {
-  .navbar {
-    padding: 16px 40px;
-  }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 @media (max-width: 768px) {
   .navbar {
-    padding: 12px 32px;
+    height: 57px;
   }
 }
 
 @media (max-width: 425px) {
-  .navbar {
-    padding: 8px 24px;
+  .links {
+    display: none;
   }
 }
 
@@ -41,8 +45,8 @@
 
 .themeIcon {
   display: none;
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
 }
 
 :global(html[data-theme-mode="system"]) .themeIcon[data-icon="system"] {

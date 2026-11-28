@@ -1,0 +1,90 @@
+.bottomSheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: min(680px, 85dvh);
+  max-height: 85dvh;
+  margin: 0;
+  padding: 0;
+  display: none;
+  flex-direction: column;
+  border: none;
+  border-radius: 24px 24px 0 0;
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-text-neutral-primary);
+  overflow: hidden;
+  transform: translateY(100%);
+  transition:
+    transform 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.bottomSheet[open] {
+  display: flex;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .bottomSheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+.bottomSheet[data-dragging="true"] {
+  transition: none;
+}
+
+.bottomSheet[data-closing="true"] {
+  transform: translateY(100%);
+}
+
+.bottomSheet::backdrop {
+  background: var(--color-overlay-neutral-secondary);
+  opacity: 1;
+  transition:
+    opacity 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+@starting-style {
+  .bottomSheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.bottomSheet[data-closing="true"]::backdrop {
+  opacity: 0;
+}
+
+.handle {
+  padding: 16px 0 0;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grabber {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-fg-neutral-quaternary);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottomSheet,
+  .bottomSheet::backdrop {
+    transition: none;
+  }
+}

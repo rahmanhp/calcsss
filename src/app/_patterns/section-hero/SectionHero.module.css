@@ -1,90 +1,18 @@
 .section {
   position: relative;
   width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 168px 160px 96px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 80px;
-  transition: padding 150ms ease, gap 150ms ease;
 }
 
-.headingGroup {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 16px;
-  transition: gap 150ms ease;
-}
-
-.title {
-  width: 100%;
-  color: var(--color-text-brand-primary);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 60px;
-  line-height: 125%;
-  text-align: center;
-  transition: font-size 150ms ease;
-}
-
-.caption {
-  width: 100%;
-  color: var(--color-text-neutral-primary);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 125%;
-  text-align: center;
-  transition: font-size 150ms ease;
-}
-
-@media (max-width: 1024px) {
-  .section {
-    padding: 144px 40px 72px;
-    gap: 64px;
-  }
-}
-
-@media (max-width: 768px) {
-  .section {
-    padding: 112px 32px 56px;
-    gap: 48px;
-  }
-
-  .headingGroup {
-    gap: 12px;
-  }
-
-  .title {
-    font-size: 44px;
-  }
-
-  .caption {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 425px) {
-  .section {
-    padding: 88px 24px 40px;
-    gap: 32px;
-  }
-
-  .headingGroup {
-    gap: 8px;
-  }
-
-  .title {
-    font-size: 32px;
-  }
-
-  .caption {
-    font-size: 14px;
-  }
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

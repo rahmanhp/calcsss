@@ -47,10 +47,10 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 
 ### 4.4 History
 - Calculation results are saved to the user's LocalStorage (no backend/database).
-- **Layout**: two-box layout — calculator box on the left, calculation history box on the right.
+- **Layout (v1, 1.0.0)**: two-column layout — calculator column on the left (456px panel), history column on the right filling the remaining width. History is always visible above 768px, so there is no show/hide toggle.
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, and `timestamp`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
-- **Responsive behavior (tablet & mobile, ≤768px)**: the two-box layout becomes a horizontally-scrollable, edge-to-edge view instead of a fixed side-by-side grid. On load, the Calculator panel is always the default visible view. The history-icon button on the Calculator panel navigates to the History panel (mounting it on first use) instead of toggling visibility. A back-arrow button in the History header returns the view to the Calculator panel. Above 768px, behavior is unchanged (toggle show/hide).
+- **Responsive behavior (tablet & mobile, ≤768px)**: a single calculator column. The history-icon button on the Calculator panel opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
 
 ### 4.5 Theming
 - Supports Light/Dark mode.
@@ -62,7 +62,7 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Layout**: one-page view, height fit-content (not 100dvh/100vh) — needs to account for button grid size differences between Standard mode (more compact) and Scientific mode (larger), as well as the calculator + history two-box layout.
+- **Layout**: one-page app shell — navbar, main area, footer. The main area is exactly as tall as the calculator panel (Standard and Scientific are both 630px), and the history column matches that height and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Send Feedback / Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version is only shown in the changelog.
 
 ## 6. Out of Scope (MVP)
 

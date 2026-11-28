@@ -1,39 +1,35 @@
+/* The calculator panel sets the height of the whole row; the history column is
+   absolutely positioned so it matches that height and scrolls inside it. */
 .calculator {
   width: 100%;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 320px;
-  justify-content: center;
-  align-items: start;
-  gap: 40px;
-  transition: gap 150ms ease, padding 150ms ease, width 150ms ease, max-width 150ms ease, margin-left 150ms ease;
+  grid-template-columns: 457px minmax(0, 1fr);
 }
 
-@media (max-width: 1024px) {
-  .calculator {
-    gap: 32px;
-  }
+.calculatorColumn {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  border-right: 1px solid var(--color-border-neutral-tertiary);
+  background: var(--color-fg-neutral-secondary);
+}
+
+.historyColumn {
+  position: relative;
+  min-height: 0;
+}
+
+.historyColumn > * {
+  position: absolute;
+  inset: 0;
 }
 
 @media (max-width: 768px) {
   .calculator {
-    display: inline-flex;
-    justify-content: safe center;
-    width: calc(100% + 64px);
-    max-width: calc(100% + 64px);
-    margin-left: -32px;
-    padding: 0 32px;
-    gap: 24px;
-    overflow-x: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
-}
 
-@media (max-width: 425px) {
-  .calculator {
-    width: calc(100% + 48px);
-    max-width: calc(100% + 48px);
-    margin-left: -24px;
-    padding: 0 24px;
-    gap: 16px;
+  .calculatorColumn {
+    border-right: none;
   }
 }

@@ -5,12 +5,14 @@ import { Moon, Sun, Monitor } from "@phosphor-icons/react";
 import { ButtonIcon } from "@/app/_components/button";
 import { LogoWordmark } from "@/app/_components/logo";
 import { TooltipTrigger } from "@/app/_components/tooltip";
+import { SiteLinks } from "@/app/_patterns/site-links";
 import styles from "./Navbar.module.css";
 
 type NavbarTheme = "light" | "dark" | "system";
 type ResolvedTheme = "light" | "dark";
 
 interface NavbarProps {
+  onOpenChangelog: () => void;
   onThemeChange?: (theme: NavbarTheme) => void;
 }
 
@@ -24,7 +26,7 @@ const THEME_LABEL: Record<NavbarTheme, string> = {
   dark: "Switch to system theme",
 };
 
-export default function Navbar({ onThemeChange }: NavbarProps) {
+export default function Navbar({ onOpenChangelog, onThemeChange }: NavbarProps) {
   const [theme, setTheme] = useState<NavbarTheme>("system");
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>("dark");
 
@@ -71,22 +73,26 @@ export default function Navbar({ onThemeChange }: NavbarProps) {
   };
 
   return (
-    <nav className={styles.navbar} data-theme={resolvedTheme}>
+    <header className={styles.navbar} data-theme={resolvedTheme}>
       <LogoWordmark theme={resolvedTheme} />
-      <TooltipTrigger label="Change theme" position="bottom">
-        <ButtonIcon
-          icon={
-            <span className={styles.themeIconStack}>
-              <Monitor weight="regular" className={styles.themeIcon} data-icon="system" />
-              <Sun weight="regular" className={styles.themeIcon} data-icon="light" />
-              <Moon weight="regular" className={styles.themeIcon} data-icon="dark" />
-            </span>
-          }
-          label={THEME_LABEL[theme]}
-          theme={resolvedTheme}
-          onClick={handleThemeToggle}
-        />
-      </TooltipTrigger>
-    </nav>
+      <div className={styles.actions}>
+        <SiteLinks className={styles.links} label="Main" onOpenChangelog={onOpenChangelog} />
+        <TooltipTrigger label="Change theme" position="bottom">
+          <ButtonIcon
+            icon={
+              <span className={styles.themeIconStack}>
+                <Monitor weight="regular" className={styles.themeIcon} data-icon="system" />
+                <Sun weight="regular" className={styles.themeIcon} data-icon="light" />
+                <Moon weight="regular" className={styles.themeIcon} data-icon="dark" />
+              </span>
+            }
+            label={THEME_LABEL[theme]}
+            theme={resolvedTheme}
+            size="small"
+            onClick={handleThemeToggle}
+          />
+        </TooltipTrigger>
+      </div>
+    </header>
   );
 }
