@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Calculator } from "@/app/_patterns/calculator";
 
@@ -188,5 +188,61 @@ describe("Calculator - INV mode", () => {
     press(")");
     press("=");
     expect(getResultText()).toBe("90");
+  });
+});
+
+describe("Calculator - previous result is cleared when a new expression starts", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("removes the previous result after typing a new digit", async () => {
+    renderScientificCalculator();
+    press("5");
+    press("=");
+    expect(getResultText()).toBe("5");
+
+    press("1");
+    await waitFor(() => expect(getResultText()).toBeNull());
+  });
+
+  it("removes the previous result after recalling Ans", async () => {
+    renderScientificCalculator();
+    press("2");
+    press("+");
+    press("3");
+    press("=");
+    expect(getResultText()).toBe("5");
+
+    press("Last answer");
+    await waitFor(() => expect(getResultText()).toBeNull());
+  });
+
+  it("removes the previous result after recalling memory", async () => {
+    renderScientificCalculator();
+    press("4");
+    press("Memory store");
+    press("5");
+    press("=");
+    expect(getResultText()).toBe("45");
+
+    press("Memory recall");
+    await waitFor(() => expect(getResultText()).toBeNull());
+  });
+
+  it("removes the previous result after reusing a history value", async () => {
+    localStorage.setItem("calcsss-history-open", "true");
+    render(<Calculator />);
+    press("5");
+    press("=");
+    expect(getResultText()).toBe("5");
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Reuse this result" })[0]);
+    await waitFor(() => expect(getResultText()).toBeNull());
   });
 });

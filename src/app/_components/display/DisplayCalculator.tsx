@@ -260,11 +260,30 @@ export function DisplayCalculator({
   const prevRowTopRef = useRef<number | null>(null);
   const prevResultRef = useRef<string | null>(null);
   const prevResultExitSignalRef = useRef(resultExitSignal);
+  const prevResultPropRef = useRef(result);
+  const exitTweenRef = useRef<gsap.core.Tween | null>(null);
+  const onResultExitCompleteRef = useRef(onResultExitComplete);
   const [displayResult, setDisplayResult] = useState(result);
 
   useLayoutEffect(() => {
-    if (result !== null) setDisplayResult(result);
+    onResultExitCompleteRef.current = onResultExitComplete;
+  }, [onResultExitComplete]);
+
+  useLayoutEffect(() => {
+    if (result === null) return;
+    if (exitTweenRef.current) {
+      exitTweenRef.current.kill();
+      exitTweenRef.current = null;
+      if (resultRef.current) gsap.set(resultRef.current, { clearProps: "x,opacity" });
+    }
+    setDisplayResult(result);
   }, [result]);
+
+  useEffect(() => {
+    return () => {
+      exitTweenRef.current?.kill();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const node = rowWrapperRef.current;
@@ -292,28 +311,37 @@ export function DisplayCalculator({
     return () => window.removeEventListener("resize", resyncRowTop);
   }, []);
 
+  // The previous result leaves the display either when the parent explicitly signals it
+  // (C / clear history keep `result` set until the exit finishes) or whenever `result`
+  // is cleared directly (new digit, Ans, MR, reusing a history value). Reacting to the
+  // cleared prop as well means no caller can leave a stale result mounted on screen.
   useLayoutEffect(() => {
-    const isResultExitTriggered = resultExitSignal !== prevResultExitSignalRef.current;
+    const isSignalTriggered = resultExitSignal !== prevResultExitSignalRef.current;
+    const isResultCleared = prevResultPropRef.current !== null && result === null;
     prevResultExitSignalRef.current = resultExitSignal;
-    if (!isResultExitTriggered) return;
+    prevResultPropRef.current = result;
+    if (!isSignalTriggered && !isResultCleared) return;
+    if (exitTweenRef.current) return;
+
+    const finishExit = () => {
+      exitTweenRef.current = null;
+      setDisplayResult(null);
+      onResultExitCompleteRef.current();
+    };
 
     const node = resultRef.current;
     if (!node || isMobileOrTablet) {
-      setDisplayResult(null);
-      onResultExitComplete();
+      finishExit();
       return;
     }
-    gsap.to(node, {
+    exitTweenRef.current = gsap.to(node, {
       x: 12,
       opacity: 0,
       duration: MOTION_DURATION,
       ease: "none",
-       onComplete: () => {
-        setDisplayResult(null);
-        onResultExitComplete();
-      },
+      onComplete: finishExit,
     });
-  }, [resultExitSignal, onResultExitComplete, isMobileOrTablet]);
+  }, [resultExitSignal, result, isMobileOrTablet]);
 
   useLayoutEffect(() => {
     const isNewResult = displayResult !== null && displayResult !== prevResultRef.current;
