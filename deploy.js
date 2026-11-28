@@ -61,10 +61,14 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else if (action === "preview") {
-  const releaseAs = process.argv[3] || execSync("node scripts/prebump.js").toString().trim();
+  // Resolve through prebump.js so the preview shows exactly what release will produce.
+  const env = { ...process.env, ...(process.argv[3] ? { RELEASE_AS: process.argv[3] } : {}) };
+  const releaseAs = execSync("node scripts/prebump.js", { env }).toString().trim();
   run(`npx commit-and-tag-version --dry-run --release-as ${releaseAs}`);
 } else if (action === "release") {
-  const releaseAsFlag = process.argv[4] ? ` --release-as ${process.argv[4]}` : "";
+  // prebump.js output always wins over --release-as, so the target is passed to it.
+  if (process.argv[4]) process.env.RELEASE_AS = process.argv[4];
+  const releaseAsFlag = "";
   const proceed = (message) => {
     commitAndRun(message, () => {
       run(`npx commit-and-tag-version${releaseAsFlag}`);

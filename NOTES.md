@@ -72,16 +72,18 @@ node deploy.js preview [target-version]
 
 **`deploy` now checks Vercel login automatically** — if the CLI session is expired or missing, it triggers `vercel login` before continuing. No manual `whoami` check needed anymore.
 
-**Always run `preview` before `release`** if not passing a target version explicitly. `scripts/prebump.js` computes the next full version (e.g. `0.3.0`) from commits since the last tag and feeds it to `commit-and-tag-version` as an explicit override — this is required because the `prebump` lifecycle hook expects a full version number, not a bump keyword (`major`/`minor`/`patch`); a bump keyword is silently ignored, and `commit-and-tag-version` falls back to its default pre-1.0 demotion (`feat` → patch instead of minor). Don't trust commit-type auto-detection (`fix:`/`feat:`/`feat!:`) blindly; confirm the resulting version in `preview` first.
+**Always run `preview` before `release`.** `scripts/prebump.js` decides the next full version and `commit-and-tag-version` always uses what it prints — its output **replaces** any `--release-as` flag (`lib/lifecycles/bump.js`). By default the version comes from the commits since the last tag: `fix:` → patch, `feat:` → minor, `!` or a `BREAKING CHANGE:` footer → major (anything else → patch). `preview` runs the same script, so it shows exactly what `release` will produce.
 
-If the previewed version doesn't match what you expect, pass the target version explicitly:
+If the previewed version isn't what you want, pass a target — a full version or a bump level. `deploy.js` hands it to `prebump.js` through the `RELEASE_AS` environment variable, which is the only override that a real release honors:
 
 ```
-node deploy.js preview X.X.X
-node deploy.js release "feat: release version X.X.X" X.X.X
+node deploy.js preview X.X.X        # or: major | minor | patch
+node deploy.js release "chore: release X.X.X" X.X.X
 ```
 
-Branch flow: `dev` (daily work) → `checkpoint` buffers into `staging` → `deploy` merges `staging` into `main` + triggers Vercel. `release` never touches `staging`/`main`. The `staging` branch must exist on the remote before first use:
+Branch flow: `dev` (daily work) → `checkpoint` buffers into `staging` → `deploy` merges `staging` into `main` + triggers Vercel. `release` never touches `staging`/`main`.
+
+**Working rule:** develop, fix and test only on `dev` (a push to `dev` only creates a Vercel preview — check it there). Only when `dev` is confirmed bug-free: `release` once, then `deploy` (which updates `staging` and `main` together). Fixes to a feature that hasn't reached production go into the pending release instead of a separate patch version. The `staging` branch must exist on the remote before first use:
 
 ```
 git checkout -b staging
@@ -101,7 +103,7 @@ The push to `main` already triggers Vercel's auto-deploy regardless — `vercel 
 
 If `deploy` fails at the `git checkout main` step onward, `dev`/`staging` are already pushed safely and nothing else needs cleanup — just re-run `deploy`.
 
-**Version came out wrong despite a `feat:`/`feat!:` commit** — check `scripts/prebump.js` actually outputs a full version number (not just a bump keyword). If it regresses to outputting a keyword, the override silently fails and versions get demoted to patch under `commit-and-tag-version`'s default pre-1.0 behavior.
+**Version came out wrong** — `prebump.js` output always wins, so `--release-as` passed directly to `commit-and-tag-version` has no effect. Check `node deploy.js preview`, then either fix the commit types (`feat!:` / `BREAKING CHANGE:` for a major) or pass the target through `node deploy.js release "..." X.X.X` (sets `RELEASE_AS`). Also make sure `prebump.js` prints a full version number, never just a bump keyword.
 
 ## Reset Version:
 

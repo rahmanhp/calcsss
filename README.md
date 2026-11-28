@@ -83,9 +83,9 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 - `feat:` → minor bump
 - Breaking change footer or `!` → major bump
 
-**Note:** automatic bump detection from commit type is not always reliable. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong bump level, force it explicitly with `node deploy.js release "message" <major|minor|patch|x.x.x>`.
+**Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release "message" <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
 
-`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`.
+`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`. Develop and test on `dev` (Vercel preview) first; run `release` + `deploy` only once `dev` is confirmed bug-free.
 
 ## Full Project Requirements
 

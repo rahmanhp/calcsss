@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bumpVersion, determineBump } from "../prebump.js";
+import { bumpVersion, determineBump, resolveNextVersion } from "../prebump.js";
 
 describe("determineBump", () => {
   it("returns patch for fix commits", () => {
@@ -52,5 +52,25 @@ describe("bumpVersion", () => {
 
   it("increments patch only", () => {
     expect(bumpVersion("0.2.1", "patch")).toBe("0.2.2");
+  });
+});
+
+describe("resolveNextVersion", () => {
+  it("uses the commit-based bump when no override is given", () => {
+    expect(resolveNextVersion("1.0.0", undefined, ["fix: correct tooltip"])).toBe("1.0.1");
+    expect(resolveNextVersion("1.0.0", "", ["feat: add history search"])).toBe("1.1.0");
+  });
+
+  it("uses an explicit target version as-is", () => {
+    expect(resolveNextVersion("1.0.0", "2.0.0", ["fix: small fix"])).toBe("2.0.0");
+  });
+
+  it("applies a bump level override regardless of commit types", () => {
+    expect(resolveNextVersion("0.3.0", "major", ["fix: small fix"])).toBe("1.0.0");
+    expect(resolveNextVersion("1.0.0", "Minor", ["feat!: breaking change"])).toBe("1.1.0");
+  });
+
+  it("rejects an invalid override", () => {
+    expect(() => resolveNextVersion("1.0.0", "v2", [])).toThrow(/Invalid RELEASE_AS/);
   });
 });
