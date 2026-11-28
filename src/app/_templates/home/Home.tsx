@@ -37,6 +37,7 @@ export default function Home({ currentVersion, changelogEntries }: HomeProps) {
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- The last-seen version is read after mount because the page is server-rendered (localStorage is client-only).
     setIsNotificationVisible(hasMinorOrMajorUpdate(currentVersion, lastSeenVersion));
   }, [currentVersion]);
 

@@ -18,7 +18,7 @@ const MODE_LABEL: Record<CalculatorMode, string> = {
 };
 
 function CopyResultButton({ result }: { result: string | null }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const [copiedResult, setCopiedResult] = useState<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -27,29 +27,28 @@ function CopyResultButton({ result }: { result: string | null }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (result === null) setIsCopied(false);
-  }, [result]);
-
   const handleCopy = async () => {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(result);
-      setIsCopied(true);
+      setCopiedResult(result);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => setIsCopied(false), 1500);
+      timeoutRef.current = setTimeout(() => setCopiedResult(null), 1500);
     } catch {
 
     }
   };
 
-  const tooltipLabel = result === null ? "Nothing yet to copy" : isCopied ? "Copied!" : "Copy result";
+  // "Copied" only applies to the exact result that was copied, so a cleared or newer
+  // result never inherits it.
+  const showCopied = copiedResult !== null && copiedResult === result;
+  const tooltipLabel = result === null ? "Nothing yet to copy" : showCopied ? "Copied!" : "Copy result";
 
   return (
     <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
-        icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
-        label={isCopied ? "Copied" : "Copy result"}
+        icon={showCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
+        label={showCopied ? "Copied" : "Copy result"}
         size="small"
         disabled={result === null}
         onClick={handleCopy}

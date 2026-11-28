@@ -134,6 +134,7 @@ export function PanelHistory({
     }
 
     if (!canAnimate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- renderEntries trails entries so the Flip enter/overflow animation can measure the old list first.
       setRenderEntries(entries.slice(0, HISTORY_LIMIT));
       if (entries.length > HISTORY_LIMIT) onOverflowSettled();
       return;

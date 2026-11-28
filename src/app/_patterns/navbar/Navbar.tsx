@@ -33,6 +33,7 @@ export default function Navbar({ onOpenChangelog, onThemeChange }: NavbarProps) 
   useLayoutEffect(() => {
     const storedTheme = localStorage.getItem(THEME_STORAGE_KEY) as NavbarTheme | null;
     if (storedTheme && THEME_SEQUENCE.includes(storedTheme)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- The stored theme is read after mount because the navbar is server-rendered (localStorage is client-only).
       setTheme(storedTheme);
     }
 

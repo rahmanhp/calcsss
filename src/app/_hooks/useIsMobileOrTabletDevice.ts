@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const MOBILE_UA_PATTERN = /Android|iPhone|iPod|iPad|Mobile|Tablet/i;
 const TABLET_MAX_WIDTH_QUERY = "(max-width: 1024px)";
@@ -16,17 +16,14 @@ function detectMobileOrTablet(): boolean {
   return hasTouchSupport && matchesTabletWidth;
 }
 
+function subscribe(onChange: () => void): () => void {
+  const mediaQuery = window.matchMedia(TABLET_MAX_WIDTH_QUERY);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+// The device class is external, browser-owned state, so it is read through
+// useSyncExternalStore instead of being copied into React state in an effect.
 export function useIsMobileOrTabletDevice(): boolean {
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState(detectMobileOrTablet);
-
-  useEffect(() => {
-    setIsMobileOrTablet(detectMobileOrTablet());
-
-    const mediaQuery = window.matchMedia(TABLET_MAX_WIDTH_QUERY);
-    const handleChange = () => setIsMobileOrTablet(detectMobileOrTablet());
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  return isMobileOrTablet;
+  return useSyncExternalStore(subscribe, detectMobileOrTablet, () => false);
 }
