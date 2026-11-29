@@ -269,3 +269,43 @@ describe("Calculator - keyboard shortcuts while a modal is open", () => {
     expect(getExpressionText()).not.toContain("7");
   });
 });
+
+describe("Calculator - copy result", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("marks only the copied result as copied, not a newer one", async () => {
+    render(<Calculator />);
+    press("2");
+    press("+");
+    press("3");
+    press("=");
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy result" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument());
+
+    press("+");
+    press("1");
+    press("=");
+    await waitFor(() => expect(getResultText()).toBe("6"));
+    expect(screen.getByRole("button", { name: "Copy result" })).toBeInTheDocument();
+  });
+});
+
+describe("Calculator - legacy storage cleanup", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("removes the v0 calcsss-history-open key and keeps the other settings", () => {
+    localStorage.setItem("calcsss-history-open", "true");
+    localStorage.setItem(MODE_KEY, "scientific");
+    render(<Calculator />);
+
+    expect(localStorage.getItem("calcsss-history-open")).toBeNull();
+    expect(localStorage.getItem(MODE_KEY)).toBe("scientific");
+  });
+});

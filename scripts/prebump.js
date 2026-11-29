@@ -63,11 +63,26 @@ function bumpVersion(currentVersion, level) {
   return `${major}.${minor}.${patch + 1}`;
 }
 
+const BUMP_LEVELS = ["major", "minor", "patch"];
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+
+// commit-and-tag-version always replaces --release-as with whatever this script prints,
+// so an explicit target has to be applied here. RELEASE_AS accepts a full version
+// ("1.2.0") or a bump level ("major" | "minor" | "patch").
+function resolveNextVersion(currentVersion, releaseAs, messages) {
+  if (releaseAs) {
+    const target = releaseAs.trim().toLowerCase();
+    if (VERSION_PATTERN.test(target)) return target;
+    if (BUMP_LEVELS.includes(target)) return bumpVersion(currentVersion, target);
+    throw new Error(`Invalid RELEASE_AS "${releaseAs}": use x.y.z or major | minor | patch`);
+  }
+  return bumpVersion(currentVersion, determineBump(messages));
+}
+
 if (require.main === module) {
   const lastTag = getLastTag();
   const messages = getCommitMessages(lastTag);
-  const level = determineBump(messages);
-  process.stdout.write(bumpVersion(getCurrentVersion(), level));
+  process.stdout.write(resolveNextVersion(getCurrentVersion(), process.env.RELEASE_AS, messages));
 }
 
-module.exports = { determineBump, bumpVersion };
+module.exports = { determineBump, bumpVersion, resolveNextVersion };

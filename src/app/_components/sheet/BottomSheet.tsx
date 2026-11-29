@@ -16,8 +16,12 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDialogElement>(null);
   const dragStartYRef = useRef<number | null>(null);
   const dragOffsetRef = useRef(0);
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCloseRef = useRef(onClose);
   const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const sheet = sheetRef.current;
@@ -30,17 +34,21 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       previouslyFocused?.focus?.();
     };
   }, []);
 
-  const requestClose = useCallback(() => {
-    if (isClosing) return;
-    setIsClosing(true);
+  // Closing is a state change; the DOM work (closing the <dialog> and unmounting after
+  // the exit transition) happens in an effect, so requestClose is safe to hand to
+  // render-prop children.
+  const requestClose = useCallback(() => setIsClosing(true), []);
+
+  useEffect(() => {
+    if (!isClosing) return;
     sheetRef.current?.close();
-    closeTimerRef.current = setTimeout(onClose, CLOSE_ANIMATION_MS);
-  }, [isClosing, onClose]);
+    const timer = setTimeout(() => onCloseRef.current(), CLOSE_ANIMATION_MS);
+    return () => clearTimeout(timer);
+  }, [isClosing]);
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();

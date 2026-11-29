@@ -26,6 +26,7 @@ export function Tooltip({ message, theme = "dark" }: TooltipProps) {
 
   useEffect(() => {
     if (message === displayMessage) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Label changes cross-fade: the old label fades out before displayMessage switches.
     setIsFading(true);
     timeoutRef.current = setTimeout(() => {
       setDisplayMessage(message);

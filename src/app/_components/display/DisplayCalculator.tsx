@@ -92,6 +92,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
 
     if (isClearTriggered && node && displayTokens.length > 0) {
       if (isMobileOrTablet) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- displayTokens intentionally lags the tokens prop so exit animations can run before the DOM changes.
         setDisplayTokens(tokens);
         pendingAnimationRef.current = null;
         prevTokensRef.current = tokens;
@@ -185,6 +186,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     }
 
     setDisplayTokens(tokens);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- displayTokens is read as the previous animation snapshot; re-running on it would replay the transition.
   }, [tokens, variant, reuseSignal, clearSignal, clearType, isMobileOrTablet]);
 
   useLayoutEffect(() => {
@@ -276,6 +278,7 @@ export function DisplayCalculator({
       exitTweenRef.current = null;
       if (resultRef.current) gsap.set(resultRef.current, { clearProps: "x,opacity" });
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- displayResult outlives the result prop so the exit animation can finish before it unmounts.
     setDisplayResult(result);
   }, [result]);
 

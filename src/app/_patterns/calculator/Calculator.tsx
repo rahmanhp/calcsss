@@ -12,6 +12,9 @@ import { BottomSheet } from "@/app/_components/sheet";
 import styles from "./Calculator.module.css";
 
 const CALCULATOR_MODE_KEY = "calcsss-calculator-mode";
+// v0 stored whether the history panel was open; v1 (1.0.0) always shows history on
+// wide screens and uses a bottom sheet on narrow ones, so the key is no longer read.
+const LEGACY_HISTORY_OPEN_KEY = "calcsss-history-open";
 const CONTINUATION_INPUTS = ["+", "−", "×", "÷", "x^y"];
 const INVERSE_FUNCTION_MAP: Record<string, string> = {
   sin: "asin",
@@ -38,8 +41,11 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const [angleMode, setAngleMode] = useState<AngleMode>("deg");
   const [invMode, setInvMode] = useState(false);
   const [lastAnswer, setLastAnswer] = useState<number | null>(null);
-  const [memory, setMemory] = useState<number>(0);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // This component only renders on the client (dynamic import with ssr: false), so the
+  // stored values can be read once at initialization instead of in a mount effect.
+  const [memory, setMemory] = useState<number>(() => (typeof window === "undefined" ? 0 : loadMemory()));
+  const [history, setHistory] = useState<HistoryEntry[]>(() => (typeof window === "undefined" ? [] : loadHistory()));
+  const [wasNarrowViewport, setWasNarrowViewport] = useState<boolean | null>(null);
   const [reuseSignal, setReuseSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const [clearType, setClearType] = useState<"C" | "CE" | "Backspace" | null>(null);
@@ -52,23 +58,26 @@ export default function Calculator({ onReady, isPageRevealed = false }: Calculat
   const handleResultExitComplete = () => setResult(null);
   const isNarrowViewport = useIsNarrowViewport();
 
-  useEffect(() => {
-    setHistory(loadHistory());
-    setMemory(loadMemory());
-  }, []);
+  // Close the history sheet when the viewport grows past the sheet breakpoint, so it
+  // doesn't pop open again on the next resize back. Adjusting state while rendering
+  // (instead of in an effect) avoids an extra commit with a stale sheet.
+  if (wasNarrowViewport !== isNarrowViewport) {
+    setWasNarrowViewport(isNarrowViewport);
+    if (!isNarrowViewport) setIsHistorySheetOpen(false);
+  }
 
   useLayoutEffect(() => {
     onReady?.();
   }, [onReady]);
 
+  useEffect(() => {
+    localStorage.removeItem(LEGACY_HISTORY_OPEN_KEY);
+  }, []);
+
   const handleModeChange = (nextMode: CalculatorMode) => {
     setMode(nextMode);
     localStorage.setItem(CALCULATOR_MODE_KEY, nextMode);
   };
-
-  useEffect(() => {
-    if (!isNarrowViewport) setIsHistorySheetOpen(false);
-  }, [isNarrowViewport]);
 
   const handleOpenHistory = () => setIsHistorySheetOpen(true);
   const handleCloseHistorySheet = () => setIsHistorySheetOpen(false);
