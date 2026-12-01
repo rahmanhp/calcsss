@@ -26,6 +26,14 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   then check the change in the browser at desktop (1440), laptop (1024), tablet (768) and
   mobile (375), light and dark, Standard and Scientific.
 
+## Commit authorship
+
+- Every commit is authored by Rahman (`rahmanhp`). A SessionStart hook in
+  `.claude/settings.json` sets the repo's `user.name` / `user.email` at the start of each
+  session; never commit as Claude.
+- Do not add `Co-Authored-By`, `Claude-Session` or any other Claude attribution trailer to
+  commit messages or PR descriptions.
+
 ## Release tooling gotchas
 
 - `scripts/prebump.js` decides the version and its output always replaces `--release-as`
