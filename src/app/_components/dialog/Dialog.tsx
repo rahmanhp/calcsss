@@ -72,7 +72,10 @@ export function Dialog({ title, subtitle, onClose, children }: DialogProps) {
         </div>
         <ButtonIcon icon={<CancelSolidIcon />} label={`Close ${title}`} size="small" onClick={requestClose} />
       </div>
-      <div className={styles.content}>{children}</div>
+      {/* Long content scrolls, so keyboard users must be able to focus it to scroll (WCAG 2.1.1). */}
+      <div className={styles.content} role="region" aria-labelledby="dialog-title" tabIndex={0}>
+        {children}
+      </div>
     </dialog>
   );
 }

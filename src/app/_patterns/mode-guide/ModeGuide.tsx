@@ -49,7 +49,8 @@ export default function ModeGuide({ mode }: { mode: CalculatorMode }) {
 
       {content.tables.map((table) => (
         <section key={table.caption} className={styles.section}>
-          <div className={styles.tableWrap}>
+          {/* Scrolls sideways on narrow screens, so it must be reachable by keyboard. */}
+          <div className={styles.tableWrap} role="region" aria-label={table.caption} tabIndex={0}>
             <table className={styles.table}>
               <caption>{table.caption}</caption>
               <thead>

@@ -23,7 +23,8 @@ export function ReleaseBadge({ version, isoDate, onOpenChangelog }: ReleaseBadge
       <button
         type="button"
         className={`${styles.releaseBadge} pressable`}
-        aria-label={`Version ${version}${isoDate ? `, released ${formatShortDate(isoDate)}` : ""}. Open the changelog`}
+        // The name starts with the visible text (WCAG 2.5.3 Label in Name).
+        aria-label={`v${version}${isoDate ? ` ${formatShortDate(isoDate)}` : ""}, open the changelog`}
         aria-haspopup="dialog"
         onMouseEnter={refreshTooltip}
         onFocus={refreshTooltip}

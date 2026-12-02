@@ -8,7 +8,9 @@ priorities, release commands). In **Claude Code**, edit files in the repo direct
 sessions on claude.ai only. Everything else applies here too — reply in Bahasa Indonesia,
 and confirm the approach with Rahman before changing code.
 
-Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md](TESTING.md).
+Product requirements: [PRD.md](PRD.md). Developer guide (setup, scripts, release, deploy,
+troubleshooting): [DEVELOPMENT.md](DEVELOPMENT.md). Tests and manual QA: [TESTING.md](TESTING.md). Release
+checklist, SEO notes and archived notes: [docs/](docs).
 
 ## Working rules
 
@@ -22,9 +24,13 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   separate patch version.
 - `CHANGELOG.md` is written by hand (user-facing language, same style as earlier entries)
   before running `release`; `.versionrc.js` skips the generated changelog.
-- Before calling work done: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`,
-  then check the change in the browser at desktop (1440), laptop (1024), the tablet range (900),
-  tablet (768) and mobile (375), in every mode (dark only since 2.0.0).
+- Before calling work done: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
+  `npm run test:e2e`, then check the change in the browser at desktop (1440), laptop (1024), the tablet
+  range (900), tablet (768) and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox,
+  run e2e with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in
+  `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` only with Rahman's OK, and come out once fixed.
+- Calcsss is the reference setup for Rahman's other projects: keep tooling, CI and docs consistent and copyable.
 
 ## Commit authorship
 
@@ -70,7 +76,7 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
-  `sitemap.ts` when adding a route.
+  `sitemap.ts` when adding a route (details in `docs/SEO.md`).
 - Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in

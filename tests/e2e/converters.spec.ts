@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+import { openApp, pressKeys } from "./helpers";
+
+test("converts units as you type and swaps them", async ({ page }) => {
+  await openApp(page, "/unit-converter");
+  const panel = page.getByRole("tabpanel", { name: "Convert" });
+
+  await panel.getByRole("button", { name: "C", exact: true }).click();
+  await pressKeys(page, ["5"]);
+  await expect(panel.getByRole("button", { name: /^To value: 3\.1068/ })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Swap units" }).click();
+  await expect(panel.getByRole("combobox", { name: "From unit" })).toHaveValue("mi");
+});
+
+test("temperature converts negative values", async ({ page }) => {
+  await openApp(page, "/unit-converter");
+  const panel = page.getByRole("tabpanel", { name: "Convert" });
+  await panel.getByRole("radio", { name: "Temperature" }).click();
+  await panel.getByRole("combobox", { name: "From unit" }).selectOption("c");
+  await panel.getByRole("combobox", { name: "To unit" }).selectOption("f");
+  await panel.getByRole("button", { name: "C", exact: true }).click();
+  await pressKeys(page, ["4", "0", "±"]);
+  await expect(panel.getByRole("button", { name: /^To value: −40\b/ })).toBeVisible();
+});
+
+test("converts currency with the cached daily rates and shows their date", async ({ page }) => {
+  await openApp(page, "/currency-converter");
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+  await panel.getByRole("combobox", { name: "From currency" }).selectOption("USD");
+  await panel.getByRole("combobox", { name: "To currency" }).selectOption("IDR");
+  await panel.getByRole("button", { name: "C", exact: true }).click();
+  await pressKeys(page, ["2"]);
+
+  // 2 USD → EUR 1.6 → IDR 32,000 with the mocked rates.
+  await expect(panel.getByRole("button", { name: /^To value: 32,?000/ })).toBeVisible();
+  await expect(panel.getByText(/Rates as of/)).toContainText("1 Dec 2026");
+});

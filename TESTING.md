@@ -1,8 +1,17 @@
 # Testing — Calcsss
 
-Testing approach is split into two: **automated** (unit tests via Vitest) and **manual** (checklist below).
+| Layer | Tool | Command | What it covers |
+|---|---|---|---|
+| Lint | ESLint | `npm run lint` | Next.js and React rules |
+| Types | TypeScript | `npm run typecheck` | Whole project |
+| Unit | Vitest | `npm test` | Calculation logic, storage, conversions, dates, components in jsdom |
+| End-to-end | Playwright | `npm run test:e2e` | Routes, user flows, layout at 5 widths, accessibility (axe), desktop + mobile |
+| Manual | Browser | — | Motion, visual fidelity, touch feel (checklist below) |
 
-## Automated (Vitest)
+CI runs lint, typecheck, unit tests, build and end-to-end tests on every push and pull request to `dev`,
+`staging` and `main` (`.github/workflows/ci.yml`).
+
+## Unit tests (Vitest)
 
 | Category | File |
 |---|---|
@@ -26,8 +35,35 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 Run:
 
 ```bash
-npm run test
+npm test
 npm run test:watch
+```
+
+## End-to-end tests (Playwright) — `tests/e2e`
+
+Run against the production build in two projects: **desktop** (Chrome, 1440×900) and **mobile** (Pixel 7).
+The clock is fixed to 2 Dec 2026 and Frankfurter is mocked (`tests/e2e/helpers.ts`), so results never depend
+on the day or the network.
+
+| File | What it covers |
+|---|---|
+| `pages.spec.ts` | Every route opens its mode with a title, one H1, canonical link and JSON-LD, no page errors; mode rail and `Alt+N` change the route; robots, sitemap, manifest; real 404 |
+| `calculator.spec.ts` | Keypad and keyboard input; history saved, kept after reload, searched, pinned, filtered and cleared; mobile history sheet (reuse closes it, Escape) |
+| `converters.spec.ts` | Unit conversion as you type, swap, negative temperatures; currency with cached rates and "Rates as of" date |
+| `date-picker.spec.ts` | Picking a date (popover on desktop, sheet on mobile), focus return, keyboard navigation, month list, Today |
+| `layout.spec.ts` | At 1440, 1024, 900, 768 and 375px on every route: no horizontal scroll, history panel vs. sheet, rail orientation |
+| `a11y.spec.ts` | axe WCAG 2.1 A/AA on every route, and with the date picker and history sheet open |
+
+`a11y.spec.ts` keeps a short `KNOWN_ISSUES` list of violations waiting for a design decision. Anything else
+fails the test; remove an entry once it is fixed.
+
+Run (build first):
+
+```bash
+npm run build
+npm run test:e2e
+npx playwright test --project=mobile      # one project
+npx playwright test date-picker --headed  # one file, with a visible browser
 ```
 
 ## Manual
@@ -94,6 +130,7 @@ Physical device or DevTools device emulation:
 - [ ] Dragging the History bottom sheet down past ~96px closes it; a shorter drag snaps back
 
 ### 5. Responsive visual
+No-overflow and the history layout per width are covered by `layout.spec.ts`; this list is for what the e2e suite cannot feel.
 Manually resize the browser window / use a real device:
 - [ ] `Link`, navbar menu items, mode rail buttons, converter keypad, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
 - [ ] Tooltip on `entryExpression`/`result` and other `TooltipTrigger` usages doesn't pop up on tap (only on hover or keyboard Tab focus)

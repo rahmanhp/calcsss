@@ -13,8 +13,8 @@
   --color-text-neutral-primary: var(--color-white-0);
   --color-text-neutral-secondary: var(--color-midnight-black-300);
   --color-text-neutral-tertiary: var(--color-midnight-black-400);
-  --color-text-neutral-quaternary: var(--color-midnight-black-500);
-  --color-text-neutral-quinary: var(--color-midnight-black-700);
+  /* Same step as tertiary: #6D6D6D was below 4.5:1 on the dark surfaces (WCAG 1.4.3). */
+  --color-text-neutral-quaternary: var(--color-midnight-black-400);
   --color-text-neutral-inverse-primary: var(--color-midnight-black-950);
   --color-text-danger: var(--color-cinnabar-400);
   --color-text-success: var(--color-green-500);
