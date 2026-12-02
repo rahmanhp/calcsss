@@ -1,113 +1,58 @@
 @import './color-system.css';
 @import './typography.css';
 
-:root,
-.dark {
+/* Calcsss is dark-only since 2.0.0. */
+:root {
+  color-scheme: dark;
+
   /* Token Color System */
   /* Text */
   --color-text-brand-primary: var(--color-vermilion-500);
-  --color-text-brand-secondary: var(--color-vermilion-300);
+  --color-text-brand-secondary: var(--color-vermilion-400);
+  --color-text-brand-tertiary: var(--color-vermilion-300);
   --color-text-neutral-primary: var(--color-white-0);
-  --color-text-neutral-secondary: var(--color-midnight-black-400);
-  --color-text-neutral-tertiary: var(--color-midnight-black-600);
+  --color-text-neutral-secondary: var(--color-midnight-black-300);
+  --color-text-neutral-tertiary: var(--color-midnight-black-400);
+  --color-text-neutral-quaternary: var(--color-midnight-black-500);
+  --color-text-neutral-quinary: var(--color-midnight-black-700);
   --color-text-neutral-inverse-primary: var(--color-midnight-black-950);
-  --color-text-neutral-inverse-secondary: var(--color-midnight-black-500);
-  --color-text-neutral-inverse-tertiary: var(--color-midnight-black-300);
+  --color-text-danger: var(--color-cinnabar-400);
+  --color-text-success: var(--color-green-500);
   /* Icon */
   --color-icon-brand-primary: var(--color-vermilion-500);
-  --color-icon-brand-secondary: var(--color-vermilion-300);
   --color-icon-neutral-primary: var(--color-white-0);
-  --color-icon-neutral-secondary: var(--color-midnight-black-400);
-  --color-icon-neutral-tertiary: var(--color-midnight-black-600);
+  --color-icon-neutral-secondary: var(--color-midnight-black-300);
+  --color-icon-neutral-tertiary: var(--color-midnight-black-500);
   --color-icon-neutral-inverse-primary: var(--color-midnight-black-950);
-  --color-icon-neutral-inverse-secondary: var(--color-midnight-black-500);
-  --color-icon-neutral-inverse-tertiary: var(--color-midnight-black-300);
   /* Border */
+  --color-border-brand: var(--color-vermilion-500);
   --color-border-neutral-primary: var(--color-white-0);
-  --color-border-neutral-secondary: var(--color-midnight-black-400);
-  --color-border-neutral-tertiary: var(--color-midnight-black-800);
-  --color-border-neutral-inverse-primary: var(--color-midnight-black-950);
-  --color-border-neutral-inverse-secondary: var(--color-midnight-black-500);
-  --color-border-neutral-inverse-tertiary: var(--color-midnight-black-100);
+  --color-border-neutral-secondary: var(--color-midnight-black-700);
+  --color-border-neutral-tertiary: var(--color-midnight-black-900);
   /* Foreground */
   --color-fg-brand-primary: var(--color-vermilion-500);
-  --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-900);
-  --color-fg-brand-quaternary: var(--color-vermilion-950);
+  --color-fg-brand-secondary: var(--color-vermilion-400);
+  --color-fg-brand-tertiary: var(--color-vermilion-950);
+  --color-fg-brand-quaternary: var(--color-vermilion-900);
   --color-fg-neutral-primary: var(--color-midnight-black-950);
   --color-fg-neutral-secondary: var(--color-midnight-black-900);
   --color-fg-neutral-tertiary: var(--color-midnight-black-800);
   --color-fg-neutral-quaternary: var(--color-midnight-black-700);
   --color-fg-neutral-inverse-primary: var(--color-white-0);
-  --color-fg-neutral-inverse-secondary: var(--color-midnight-black-50);
-  --color-fg-neutral-inverse-tertiary: var(--color-midnight-black-100);
-  --color-fg-neutral-inverse-quaternary: var(--color-midnight-black-200);
-  /* Surface */
-  --color-sf-brand: var(--color-vermilion-500);
-  --color-sf-neutral: var(--color-midnight-black-50);
-  --color-sf-neutral-inverse: var(--color-midnight-black-900);
+  --color-fg-neutral-inverse-secondary: var(--color-midnight-black-100);
+  --color-fg-success: var(--color-green-500);
   /* Background */
-  --color-bg-neutral: var(--color-midnight-black-950);
-  --color-bg-neutral-inverse: var(--color-white-0);
+  --color-bg-neutral: var(--color-black-1000);
+  --color-bg-inset: var(--color-black-1000);
   /* Overlay */
-  --color-overlay-neutral-primary: rgba(14, 14, 14, 0.4);
-  --color-overlay-neutral-secondary: rgba(0, 0, 0, 0.6);
+  --color-overlay-neutral: rgba(0, 0, 0, 0.64);
 
-  /* Token Typography */
-  --font-sans: 'Geist', sans-serif;
-  --font-mono: 'Geist Mono', monospace;
-}
-
-.light {
-  /* Token Color System */
-  /* Text */
-  --color-text-brand-primary: var(--color-vermilion-500);
-  --color-text-brand-secondary: var(--color-vermilion-300);
-  --color-text-neutral-primary: var(--color-midnight-black-950);
-  --color-text-neutral-secondary: var(--color-midnight-black-500);
-  --color-text-neutral-tertiary: var(--color-midnight-black-300);
-  --color-text-neutral-inverse-primary: var(--color-white-0);
-  --color-text-neutral-inverse-secondary: var(--color-midnight-black-400);
-  --color-text-neutral-inverse-tertiary: var(--color-midnight-black-600);
-  /* Icon */
-  --color-icon-brand-primary: var(--color-vermilion-500);
-  --color-icon-brand-secondary: var(--color-vermilion-300);
-  --color-icon-neutral-primary: var(--color-midnight-black-950);
-  --color-icon-neutral-secondary: var(--color-midnight-black-500);
-  --color-icon-neutral-tertiary: var(--color-midnight-black-300);
-  --color-icon-neutral-inverse-primary: var(--color-white-0);
-  --color-icon-neutral-inverse-secondary: var(--color-midnight-black-400);
-  --color-icon-neutral-inverse-tertiary: var(--color-midnight-black-600);
-  /* Border */
-  --color-border-neutral-primary: var(--color-midnight-black-950);
-  --color-border-neutral-secondary: var(--color-midnight-black-500);
-  --color-border-neutral-tertiary: var(--color-midnight-black-100);
-  --color-border-neutral-inverse-primary: var(--color-white-0);
-  --color-border-neutral-inverse-secondary: var(--color-midnight-black-400);
-  --color-border-neutral-inverse-tertiary: var(--color-midnight-black-800);
-  /* Foreground */
-  --color-fg-brand-primary: var(--color-vermilion-500);
-  --color-fg-brand-secondary: var(--color-vermilion-600);
-  --color-fg-brand-tertiary: var(--color-vermilion-50);
-  --color-fg-brand-quaternary: var(--color-vermilion-100);
-  --color-fg-neutral-primary: var(--color-white-0);
-  --color-fg-neutral-secondary: var(--color-midnight-black-50);
-  --color-fg-neutral-tertiary: var(--color-midnight-black-100);
-  --color-fg-neutral-quaternary: var(--color-midnight-black-200);
-  --color-fg-neutral-inverse-primary: var(--color-midnight-black-950);
-  --color-fg-neutral-inverse-secondary: var(--color-midnight-black-900);
-  --color-fg-neutral-inverse-tertiary: var(--color-midnight-black-800);
-  --color-fg-neutral-inverse-quaternary: var(--color-midnight-black-700);
-  /* Surface */
-  --color-sf-brand: var(--color-vermilion-500);
-  --color-sf-neutral: var(--color-midnight-black-900);
-  --color-sf-neutral-inverse: var(--color-midnight-black-50);
-  /* Background */
-  --color-bg-neutral: var(--color-white-0);
-  --color-bg-neutral-inverse: var(--color-midnight-black-950);
-  /* Overlay */
-  --color-overlay-neutral-primary: rgba(255, 255, 255, 0.4);
-  --color-overlay-neutral-secondary: rgba(14, 14, 14, 0.4);
+  /* Radius */
+  --radius-panel: 24px;
+  --radius-card: 16px;
+  --radius-key: 12px;
+  --radius-control: 8px;
+  --radius-pill: 400px;
 
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;

@@ -6,7 +6,8 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Framework: Next.js (App Router) + TypeScript
 - Styling: CSS Modules with a global token system
 - Animation: GSAP
-- Theming: Light/Dark mode
+- Theming: Dark mode only (since 2.0.0)
+- Icons: Lite Icons (lite-icons-react)
 - Storage: Browser LocalStorage (calculation history, no backend)
 - Hosting: Vercel
 - Design: Figma
@@ -16,7 +17,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 # Project Instructions – Calcsss
 
 ## Project Context:
-- Calcsss, a personal playground project — a web-based calculator (Standard & Scientific modes) built to sharpen coding and design skills. Default repo/URL: calcsss (calcsss.vercel.app). Design file name: Calcsss.
+- Calcsss, a personal playground project — a web-based calculator (Standard, Scientific, Convert, Currency and Date modes) built to sharpen coding and design skills. Default repo/URL: calcsss (calcsss.vercel.app). Design file name: Calcsss.
 
 ## Language & Communication Style:
 - Always respond in Bahasa Indonesia.

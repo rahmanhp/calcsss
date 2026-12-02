@@ -2,33 +2,155 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  background: var(--color-fg-neutral-secondary);
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-panel);
+  background: var(--color-fg-neutral-primary);
+  overflow: hidden;
+}
+
+:global(dialog) .panelHistory {
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .header {
+  padding: 20px 20px 12px;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  padding: 24px;
+  gap: 8px;
 }
 
-.headerActions {
+.titleGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .title {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 100%;
-  margin: 0;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.count {
+  min-width: 28px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tools {
+  padding: 0 16px 12px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  gap: 8px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-inset);
+  transition: border-color 150ms ease-in-out;
+}
+
+.search:focus-within {
+  border-color: var(--color-border-neutral-secondary);
+}
+
+.searchIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--color-icon-neutral-tertiary);
+}
+
+.searchInput {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-neutral-quaternary);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  filter: grayscale(1) invert(1);
+}
+
+.searchKbd {
+  min-width: 20px;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-neutral-secondary);
+  border-radius: 4px;
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-text-neutral-primary);
+  }
+}
+
+.chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--color-fg-neutral-inverse-primary);
+  color: var(--color-text-neutral-inverse-primary);
 }
 
 .contentWrapper {
@@ -36,50 +158,50 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  border-radius: 16px 16px 0 0;
-  background: var(--color-fg-neutral-primary);
-  overflow: hidden;
 }
 
-.emptyState {
-  min-height: 280px;
-  padding: 16px 24px;
+.emptyState,
+.noMatches {
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 24px;
+  gap: 16px;
   text-align: center;
 }
 
+.emptyState {
+  min-height: 240px;
+}
+
 .emptyIcon {
-  width: 80px;
-  height: 80px;
-  color: var(--color-fg-brand-primary);
+  width: 48px;
+  height: 48px;
+  color: var(--color-icon-brand-primary);
 }
 
 .emptyInfo {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .emptyTitle {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 100%;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
 }
 
 .emptyCaption {
-  color: var(--color-text-neutral-secondary);
+  max-width: 260px;
+  color: var(--color-text-neutral-tertiary);
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 100%;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .content {
@@ -91,36 +213,30 @@
 
 .contentScroll {
   min-height: 0;
-  padding: 16px 24px;
+  padding: 4px 16px 16px;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.content::before,
 .content::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 1;
-  height: 16px;
-  pointer-events: none;
-}
-
-.content::before {
-  top: 0;
-  background: linear-gradient(to bottom, var(--color-fg-neutral-primary), transparent);
-}
-
-.content::after {
   bottom: 0;
+  z-index: 1;
+  height: 24px;
   background: linear-gradient(to top, var(--color-fg-neutral-primary), transparent);
+  pointer-events: none;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
   list-style: none;
 }
 
@@ -130,102 +246,167 @@
   gap: 8px;
 }
 
-.entryRow {
+.dayLabel {
+  padding: 12px 4px 4px;
+  color: var(--color-text-neutral-quaternary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.entryBody {
+  padding: 6px 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entryValues {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.entryExpression,
+.result {
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 4px;
+  border-radius: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-}
-
-.entryExpression {
-  min-width: 0;
-  max-width: 100%;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  background: var(--color-fg-neutral-secondary);
-  color: var(--color-text-neutral-primary);
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 100%;
   cursor: pointer;
+  overflow-wrap: anywhere;
   transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
 }
 
-.entryExpression:hover {
-  background: var(--color-fg-brand-tertiary);
+.entryExpression {
+  display: block;
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.entryExpression[data-pressed="true"] {
-  background: var(--color-fg-brand-quaternary);
+/* Inline-block tokens wrap between tokens first, never mid-number. */
+.entryExpression > span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.entryExpression > span:not(:last-child) {
+  margin-right: 4px;
+}
+
+.entryValues > * {
+  max-width: 100%;
+}
+
+/* Pull the expression's hover padding into the gutter so its text lines up with "=".
+   The offset sits on the tooltip wrapper: on the expression itself it would shrink the
+   wrapper's fit-content width and wrap the last token. */
+.entryValues > :first-child {
+  margin-left: -4px;
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.equals {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.result {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Long results step down so they wrap less (and never one digit per line). */
+.result[data-length="long"] {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.result[data-length="xlong"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entryExpression:hover,
+  .result:hover {
+    background: var(--color-fg-neutral-secondary);
+  }
+}
+
+.entryExpression[data-pressed="true"],
+.result[data-pressed="true"] {
+  background: var(--color-fg-neutral-tertiary);
 }
 
 .value {
-  min-width: 0;
-  overflow-wrap: break-word;
-  word-break: break-all;
   color: inherit;
 }
 
 .operator {
-  min-width: 0;
-  overflow-wrap: break-word;
-  word-break: break-all;
-  color: var(--color-text-brand-primary);
+  color: var(--color-text-neutral-tertiary);
 }
 
-.equals {
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-fg-neutral-secondary);
-  color: var(--color-text-brand-primary);
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 100%;
-  pointer-events: none;
-}
-
-.result {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: break-word;
-  word-break: break-all;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-fg-neutral-secondary);
-  color: var(--color-text-neutral-primary);
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 100%;
-  cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
-}
-
-.result:hover {
-  background: var(--color-fg-brand-tertiary);
-}
-
-.result[data-pressed="true"] {
-  background: var(--color-fg-brand-quaternary);
-}
-
-.entryFooter {
+.entryMeta {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.entryActions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 150ms ease-in-out;
+}
+
+.entry:hover .entryActions,
+.entry:focus-within .entryActions,
+.entryActions[data-pinned="true"] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .entryActions {
+    opacity: 1;
+  }
+}
+
+/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
+  .searchKbd {
+    display: none;
+  }
 }
 
 .timestamp {
-  color: var(--color-text-neutral-secondary);
+  color: var(--color-text-neutral-quaternary);
   font-family: var(--font-sans);
-  font-weight: 400;
   font-size: 12px;
-  line-height: 100%;
+  line-height: 16px;
+  white-space: nowrap;
   cursor: default;
 }

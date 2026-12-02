@@ -1,0 +1,81 @@
+"use client";
+
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { CalculatorSolidIcon, CalendarSolidIcon, FlaskSolidIcon, MoneySolidIcon, RulerSolidIcon } from "lite-icons-react";
+import { MODES, type CalculatorMode } from "@/app/_utils/modes";
+import { TooltipTrigger } from "@/app/_components/tooltip";
+import styles from "./ModeRail.module.css";
+
+const MODE_ICONS: Record<CalculatorMode, ReactNode> = {
+  standard: <CalculatorSolidIcon />,
+  scientific: <FlaskSolidIcon />,
+  convert: <RulerSolidIcon />,
+  currency: <MoneySolidIcon />,
+  date: <CalendarSolidIcon />,
+};
+
+interface ModeRailProps {
+  mode: CalculatorMode;
+  orientation: "vertical" | "horizontal";
+  panelId: string;
+  onModeChange: (mode: CalculatorMode) => void;
+}
+
+export function ModeRail({ mode, orientation, panelId, onModeChange }: ModeRailProps) {
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const previousKeys = orientation === "vertical" ? ["ArrowUp", "ArrowLeft"] : ["ArrowLeft", "ArrowUp"];
+    const nextKeys = orientation === "vertical" ? ["ArrowDown", "ArrowRight"] : ["ArrowRight", "ArrowDown"];
+    const currentIndex = MODES.findIndex((definition) => definition.id === mode);
+    let nextIndex: number | null = null;
+    if (previousKeys.includes(event.key)) nextIndex = (currentIndex - 1 + MODES.length) % MODES.length;
+    if (nextKeys.includes(event.key)) nextIndex = (currentIndex + 1) % MODES.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = MODES.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    tabRefs.current[nextIndex]?.focus();
+    onModeChange(MODES[nextIndex].id);
+  };
+
+  return (
+    <div
+      className={styles.modeRail}
+      role="tablist"
+      aria-label="Calculator modes"
+      aria-orientation={orientation}
+      data-orientation={orientation}
+      onKeyDown={handleKeyDown}
+    >
+      {MODES.map((definition, index) => {
+        const isSelected = definition.id === mode;
+        return (
+          <TooltipTrigger
+            key={definition.id}
+            label={`${definition.label} · Alt ${definition.shortcut}`}
+            position={orientation === "vertical" ? "right" : "bottom"}
+          >
+            <button
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`mode-tab-${definition.id}`}
+              className={`${styles.item} pressable`}
+              aria-selected={isSelected}
+              aria-controls={panelId}
+              aria-label={definition.label}
+              aria-keyshortcuts={`Alt+${definition.shortcut}`}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => onModeChange(definition.id)}
+            >
+              {MODE_ICONS[definition.id]}
+            </button>
+          </TooltipTrigger>
+        );
+      })}
+    </div>
+  );
+}

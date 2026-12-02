@@ -23,8 +23,8 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
 - `CHANGELOG.md` is written by hand (user-facing language, same style as earlier entries)
   before running `release`; `.versionrc.js` skips the generated changelog.
 - Before calling work done: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`,
-  then check the change in the browser at desktop (1440), laptop (1024), tablet (768) and
-  mobile (375), light and dark, Standard and Scientific.
+  then check the change in the browser at desktop (1440), laptop (1024), the tablet range (900),
+  tablet (768) and mobile (375), in every mode (dark only since 2.0.0).
 
 ## Commit authorship
 
@@ -45,18 +45,36 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
 - TypeScript is pinned to `~6.0` because typescript-eslint (via eslint-config-next) does
   not support TypeScript 7 yet; upgrading TypeScript breaks `npm run lint`.
 
-## v1 UI (released as 1.0.0, Nov 2026)
+## v2 UI (2.0.0)
 
-- Desktop/laptop: calculator column (456px panel) and history column side by side; history
-  is always visible and scrolls inside a column that matches the calculator's height.
-- Tablet/mobile (≤768px): single column; history opens in `BottomSheet` (native modal
-  `<dialog>`; closes via X, drag down, backdrop tap, Escape, or reusing an entry).
-  Calculator keyboard shortcuts pause while any `<dialog>` is open.
-- Panels follow the active theme (non-inverse tokens). Navbar holds Send Feedback /
-  Changelog / Support This (footer on ≤425px); the footer never shows the version — the
-  version appears only in the changelog dialog.
-- Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v1 screens are in the
-  "Calcsss — Website v1 — *" sections; v0 screens are frozen (detached) on the "Archive"
-  page. Component property names match the code props (`hasHistoryButton`,
-  `hasCloseButton`, `Theme`, `Device`). Code Connect is not available on the current
-  Figma plan (Pro), which would need Organization/Enterprise.
+- Dark mode only: no light theme, no theme toggle, no pre-hydration theme script.
+- Five modes on a mode rail (Standard, Scientific, Convert, Currency, Date): vertical rail left of
+  the calculator on desktop/laptop, horizontal bar above it on tablet/mobile. The panel header
+  shows the selected mode name and its `Alt N` shortcut, replacing v1's labelled mode tabs. Each mode has its own route
+  (`/`, `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) under
+  `src/app/(app)/`; the mode comes from the URL, not LocalStorage.
+- Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
+  is always visible and matches the calculator's height. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail with the indicator under the active icon,
+  `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
+  closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
+  shortcuts pause while any `<dialog>` is open.
+- Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
+  N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
+  removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
+  (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+- Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
+  touch-only devices (`(hover: none) and (pointer: coarse)`).
+- Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
+  non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks.
+- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Solid (`XSolidIcon`) inside clickable
+  controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
+- SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
+  guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
+  `sitemap.ts` when adding a route.
+- Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
+  at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
+- Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
+  the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
+  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". v1 screens are frozen (detached)
+  on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
+  match the planned code props. Code Connect is not available on the current Figma plan (Pro).

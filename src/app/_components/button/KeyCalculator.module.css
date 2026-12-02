@@ -1,0 +1,102 @@
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-key);
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease-in-out, border-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.key[data-size="compact"] {
+  height: 44px;
+  font-size: 18px;
+}
+
+.key svg {
+  width: 24px;
+  height: 24px;
+}
+
+.key[data-size="compact"] svg {
+  width: 20px;
+  height: 20px;
+}
+
+.key[data-variant="number"] {
+  background: var(--color-fg-neutral-secondary);
+}
+
+.key[data-variant="function"] {
+  border-color: var(--color-border-neutral-tertiary);
+  background: transparent;
+  color: var(--color-text-neutral-secondary);
+}
+
+.key[data-variant="operator"] {
+  background: var(--color-fg-brand-tertiary);
+  color: var(--color-text-brand-primary);
+}
+
+.key[data-variant="equals"],
+.key[data-active="true"] {
+  border-color: transparent;
+  background: var(--color-fg-brand-primary);
+  color: var(--color-text-neutral-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key[data-variant="number"]:hover {
+    background: var(--color-fg-neutral-tertiary);
+  }
+
+  .key[data-variant="function"]:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-text-neutral-primary);
+  }
+
+  .key[data-variant="operator"]:hover {
+    background: var(--color-fg-brand-quaternary);
+  }
+
+  .key[data-variant="equals"]:hover,
+  .key[data-active="true"]:hover {
+    background: var(--color-fg-brand-secondary);
+  }
+}
+
+.key[data-pressed="true"][data-variant="number"],
+.key[data-pressed="true"][data-variant="function"] {
+  background: var(--color-fg-neutral-quaternary);
+}
+
+.key[data-pressed="true"][data-variant="operator"] {
+  background: var(--color-fg-brand-quaternary);
+}
+
+.key:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 425px) {
+  .key {
+    height: 52px;
+    font-size: 20px;
+  }
+
+  .key[data-size="compact"] {
+    height: 40px;
+    font-size: 16px;
+  }
+}

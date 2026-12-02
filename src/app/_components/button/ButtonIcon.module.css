@@ -1,54 +1,22 @@
 .buttonIcon {
   width: 40px;
   height: 40px;
-  padding: 8px;
+  padding: 0;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: 400px;
-  background: var(--color-fg-neutral-primary);
-  color: var(--color-icon-neutral-primary);
-  cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out, width 150ms ease, height 150ms ease;
-}
-
-.buttonIcon:hover {
-  background: var(--color-fg-neutral-tertiary);
-}
-
-.buttonIcon:disabled {
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-icon-neutral-secondary);
-  cursor: not-allowed;
-  pointer-events: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
 }
 
-.buttonIcon[data-inverse="true"] {
-  border: 1px solid var(--color-border-neutral-inverse-tertiary);
-  background: var(--color-fg-neutral-inverse-primary);
-  color: var(--color-icon-neutral-inverse-primary);
-}
-
-.buttonIcon[data-inverse="true"]:hover {
-  background: var(--color-fg-neutral-inverse-tertiary);
-}
-
-.buttonIcon[data-inverse="true"]:disabled {
-  border: none;
-  background: transparent;
-  color: var(--color-icon-neutral-inverse-secondary);
-}
-
-.buttonIcon[data-size="large"] {
-  width: 40px;
-  height: 40px;
-}
-
-.buttonIcon[data-size="medium"] {
-  width: 32px;
-  height: 32px;
+.buttonIcon[data-variant="outline"] {
+  border-color: var(--color-border-neutral-tertiary);
 }
 
 .buttonIcon[data-size="small"] {
@@ -56,35 +24,38 @@
   height: 32px;
 }
 
+.buttonIcon[data-active="true"] {
+  color: var(--color-icon-brand-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buttonIcon:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-icon-neutral-primary);
+  }
+
+  .buttonIcon[data-active="true"]:hover {
+    color: var(--color-icon-brand-primary);
+  }
+}
+
+.buttonIcon[data-pressed="true"] {
+  background: var(--color-fg-neutral-tertiary);
+}
+
+.buttonIcon:disabled {
+  color: var(--color-icon-neutral-tertiary);
+  background: transparent;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .buttonIcon > svg {
-  width: 24px;
-  height: 24px;
-  transition: width 150ms ease, height 150ms ease;
-}
-
-.buttonIcon[data-size="large"] > svg {
-  width: 24px;
-  height: 24px;
-}
-
-.buttonIcon[data-size="medium"] > svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .buttonIcon[data-size="small"] > svg {
   width: 16px;
   height: 16px;
-}
-
-@media (max-width: 768px) {
-  .buttonIcon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .buttonIcon > svg {
-    width: 16px;
-    height: 16px;
-  }
 }

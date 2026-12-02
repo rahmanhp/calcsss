@@ -11,7 +11,8 @@ A web-based calculator built as a personal playground project to sharpen coding 
 | Framework | Next.js (App Router) + TypeScript |
 | Styling | CSS Modules with a global design token system |
 | Animation | GSAP |
-| Theming | Light / Dark mode |
+| Theming | Dark mode |
+| Icons | [Lite Icons](https://www.npmjs.com/package/lite-icons-react) |
 | Storage | Browser LocalStorage (no backend) |
 | Testing | Vitest |
 | Hosting | Vercel |
@@ -19,14 +20,18 @@ A web-based calculator built as a personal playground project to sharpen coding 
 
 ## Features
 
-- **Standard & Scientific modes** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
-- **Lazy evaluation** — the display shows the raw expression while typing; the result only appears after `=`.
-- **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries, reusable back into the active expression.
+- **Five modes** — Standard, Scientific, Convert, Currency and Date, switched from the mode rail (`Alt+1`…`Alt+5`).
+- **Standard & Scientific** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
+- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates from [Frankfurter](https://frankfurter.dev) cached offline, and date difference / add & subtract with a Monday-first calendar picker (popover on desktop, bottom sheet on tablet/phone).
+- **Evaluation with live preview** — the display shows the raw expression while typing with a dimmed `≈` preview; the result is committed only after `=`.
+- **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries (pinned entries stay), searchable, filterable, and reusable back into the active expression.
+- **Release badge** — the current version and release date sit next to the logo, with a "Released today / yesterday / N days ago" tooltip and a changelog dialog.
 - **Memory functions** — `MC` / `MR` / `M+` / `M−`, persisted to LocalStorage.
 - **Copy to clipboard** — copy the current result or any history entry.
-- **Light / Dark / System theming** — resolved from `prefers-color-scheme` when in System mode, applied pre-hydration to avoid a flash of the wrong theme.
+- **Dark mode** — a single dark theme since 2.0.0.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
-- **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; on tablet & mobile (≤768px) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
+- **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ.
+- **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; below 1024px (tablet & mobile) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 
 ## Getting Started
 
@@ -46,7 +51,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Testing
 
-Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), and the history bottom sheet (`BottomSheet`). See `TESTING.md` for the full automated + manual testing checklist.
+Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), unit, currency and date math (`unitConversion.ts`, `currency.ts`, `dateCalculation.ts`), converter keypad input (`numberInput.ts`), history storage (`calculatorHistory.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), the history bottom sheet (`BottomSheet`), and the calendar date picker (`DatePicker`). See `TESTING.md` for the full automated + manual testing checklist.
 
 \`\`\`bash
 npx vitest run
@@ -66,14 +71,17 @@ Every push and pull request to `main` or `dev` runs type checking, unit tests, a
 
 \`\`\`
 src/app/
+  (app)/         # Mode pages (/, /scientific-calculator, …) sharing one layout that keeps the calculator mounted
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
-  _foundations/   # Design tokens: raw color palette, typography
-  _patterns/       # Page-level composed sections (e.g. Calculator)
-  _templates/    # Page templates
-  _utils/            # Core logic: expression engine, input handling, history, memory
+  _content/      # SEO copy per mode and metadata / JSON-LD builders
+  _foundations/  # Design tokens: raw color palette, typography
+  _hooks/        # Shared hooks (pressed state, keyboard shortcuts, breakpoints)
+  _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
+  _templates/    # App shell
+  _utils/        # Core logic: expression engine, input, history, memory, units, currency, dates
 \`\`\`
 
-Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-theme`) rather than conditional class names.
+Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-pressed`) rather than conditional class names.
 
 ## Versioning & Release
 

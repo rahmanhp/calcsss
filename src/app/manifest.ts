@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Calcsss",
+    name: "Calcsss — Online Calculator",
     short_name: "Calcsss",
-    description: "Calcsss is a simple, fast web calculator with Standard and Scientific modes.",
+    description: "Free online calculator, scientific calculator, unit converter, currency converter and date calculator.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FFFFFF",
-    theme_color: "#FF5722",
+    background_color: "#000000",
+    theme_color: "#000000",
+    categories: ["utilities", "productivity", "education"],
     icons: [
       {
         src: "/logo/logo-icon-neutral-192px.png",

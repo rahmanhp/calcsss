@@ -5,7 +5,10 @@ export interface ChangelogCategory {
 
 export interface ChangelogEntry {
   version: string;
+  /** "29 November 2026" */
   date: string;
+  /** "2026-11-29", for <time dateTime> and relative release time. */
+  isoDate: string;
   categories: ChangelogCategory[];
 }
 
@@ -49,6 +52,7 @@ export function parseChangelog(raw: string): ChangelogEntry[] {
       currentEntry = {
         version: versionMatch[1],
         date: formatChangelogDate(versionMatch[2]),
+        isoDate: versionMatch[2].trim(),
         categories: [],
       };
       currentCategory = null;
@@ -75,12 +79,36 @@ export function parseChangelog(raw: string): ChangelogEntry[] {
   return entries;
 }
 
-export function hasMinorOrMajorUpdate(currentVersion: string, lastSeenVersion: string | null): boolean {
-  if (!lastSeenVersion) return false;
+const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const [curMajor, curMinor] = currentVersion.split(".").map(Number);
-  const [seenMajor, seenMinor] = lastSeenVersion.split(".").map(Number);
+/** "2026-12-02" → "2 Dec 2026" */
+export function formatShortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return `${day} ${MONTH_NAMES_SHORT[month - 1]} ${year}`;
+}
 
-  if (curMajor !== seenMajor) return curMajor > seenMajor;
-  return curMinor > seenMinor;
+/** Whole calendar days from the release date to `now`, in the visitor's time zone. */
+export function daysSinceRelease(isoDate: string, now: Date = new Date()): number {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const release = Date.UTC(year, month - 1, day);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((today - release) / 86_400_000));
+}
+
+/** "Released today" / "Released yesterday" / "Released 3 days ago" */
+export function formatReleasedAgo(isoDate: string, now: Date = new Date()): string {
+  const days = daysSinceRelease(isoDate, now);
+  if (days === 0) return "Released today";
+  if (days === 1) return "Released yesterday";
+  return `Released ${days.toLocaleString("en-US")} days ago`;
+}
+
+/** Changelog section names ("Features", "Bug fixes", …) as short labels: New, Changed, Fixed. */
+export function getCategoryTone(name: string): { label: string; tone: "new" | "changed" | "fixed" } {
+  const normalized = name.toLowerCase();
+  if (normalized.includes("fix")) return { label: "Fixed", tone: "fixed" };
+  if (normalized.includes("feature") || normalized === "new") return { label: "New", tone: "new" };
+  if (normalized.includes("improvement") || normalized.includes("change")) return { label: "Changed", tone: "changed" };
+  return { label: name, tone: "changed" };
 }

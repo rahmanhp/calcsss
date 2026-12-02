@@ -1,22 +1,76 @@
-/* The calculator panel sets the height of the whole row; the history column is
-   absolutely positioned so it matches that height and scrolls inside it. */
+/* Desktop / laptop: rail · calculator (456px) · history (380px). The history column
+   stretches to the row height (never shorter than the Standard panel) and scrolls inside. */
 .calculator {
   width: 100%;
-  display: grid;
-  grid-template-columns: 457px minmax(0, 1fr);
+  padding: 32px 24px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 24px;
+}
+
+.railColumn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
 }
 
 .calculatorColumn {
+  width: 456px;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  border-right: 1px solid var(--color-border-neutral-tertiary);
-  background: var(--color-fg-neutral-secondary);
+  flex-direction: column;
+  flex-shrink: 0;
+  align-self: flex-start;
+  gap: 12px;
+}
+
+.panel {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-panel);
+  background: var(--color-fg-neutral-primary);
+}
+
+.panelHeader {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modeHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modeTitle {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.modeShortcut {
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-neutral-secondary);
+  border-radius: 4px;
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
 }
 
 .historyColumn {
   position: relative;
-  min-height: 0;
+  width: 380px;
+  min-height: 632px;
+  flex-shrink: 1;
 }
 
 .historyColumn > * {
@@ -24,12 +78,43 @@
   inset: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .calculator {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .historyColumn {
+    width: 360px;
+  }
+}
+
+/* Below laptop width (tablet / mobile): one column — rail on top, calculator, history peek.
+   Keep in sync with NARROW_VIEWPORT_QUERY in useIsNarrowViewport. */
+@media (max-width: 1023px) {
+  .calculator {
+    padding: 8px 12px 24px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
 
   .calculatorColumn {
-    border-right: none;
+    width: 100%;
+    max-width: 480px;
+    align-self: center;
+  }
+}
+
+/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
+  .modeShortcut {
+    display: none;
+  }
+}
+
+@media (max-width: 425px) {
+  .panel {
+    padding: 16px;
+    gap: 12px;
   }
 }

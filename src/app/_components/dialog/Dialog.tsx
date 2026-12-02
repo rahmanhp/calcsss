@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
-import { X } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
+import { CancelSolidIcon } from "lite-icons-react";
 import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
 
@@ -9,52 +9,70 @@ const CLOSE_ANIMATION_MS = 150;
 
 interface DialogProps {
   title: string;
+  subtitle?: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function Dialog({ title, onClose, children }: DialogProps) {
+/** Modal dialog: centered on desktop, a bottom sheet on phones. */
+export function Dialog({ title, subtitle, onClose, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const onCloseRef = useRef(onClose);
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    if (!dialog.open) dialog.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.({ preventScroll: true });
+    };
   }, []);
 
-  const handleCloseClick = () => {
-    setIsClosing(true);
+  useEffect(() => {
+    if (!isClosing) return;
     dialogRef.current?.close();
-    setTimeout(onClose, CLOSE_ANIMATION_MS);
-  };
+    const timer = setTimeout(() => onCloseRef.current(), CLOSE_ANIMATION_MS);
+    return () => clearTimeout(timer);
+  }, [isClosing]);
+
+  const requestClose = () => setIsClosing(true);
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();
-    handleCloseClick();
+    requestClose();
+  };
+
+  // A click whose target is the <dialog> itself landed on the backdrop.
+  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === dialogRef.current) requestClose();
   };
 
   return (
     <dialog
       ref={dialogRef}
       className={styles.dialog}
-      aria-label={title}
+      aria-labelledby="dialog-title"
+      data-closing={isClosing}
       onCancel={handleCancel}
+      onClick={handleBackdropClick}
     >
       <div className={styles.header}>
-        <h2 className={styles.title}>{title}</h2>
-        <span className={isClosing ? styles.iconClosing : undefined}>
-          <ButtonIcon
-            icon={<X size={16} weight="regular" />}
-            label={`Close ${title}`}
-            size="small"
-            onClick={handleCloseClick}
-          />
-        </span>
-      </div>
-      <div className={styles.content}>
-        <div className={styles.contentScroll}>
-          {children}
+        <div className={styles.heading}>
+          <h2 id="dialog-title" className={styles.title}>{title}</h2>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
+        <ButtonIcon icon={<CancelSolidIcon />} label={`Close ${title}`} size="small" onClick={requestClose} />
       </div>
+      <div className={styles.content}>{children}</div>
     </dialog>
   );
 }

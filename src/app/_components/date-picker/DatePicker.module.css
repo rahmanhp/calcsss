@@ -1,0 +1,210 @@
+.datePicker {
+  width: 304px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--color-text-neutral-primary);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.titleButton {
+  height: 32px;
+  padding: 6px 6px 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.titleIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-icon-neutral-secondary);
+  transition: transform 150ms ease-in-out;
+}
+
+.datePicker[data-view="months"] .titleIcon {
+  transform: rotate(180deg);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.navButton {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-icon-neutral-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.navButton > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.daysGrid,
+.monthsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  gap: 4px;
+}
+
+.weekday {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-neutral-quaternary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.day,
+.month {
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-key);
+  background: transparent;
+  color: var(--color-text-neutral-primary);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.day {
+  font-family: var(--font-mono);
+}
+
+.day[data-outside="true"] {
+  color: var(--color-text-neutral-quinary);
+}
+
+.day[data-today="true"],
+.month[data-current="true"] {
+  border-color: var(--color-border-brand);
+  color: var(--color-text-brand-primary);
+  font-weight: 500;
+}
+
+.day[aria-selected="true"],
+.month[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--color-fg-brand-primary);
+  color: var(--color-text-neutral-primary);
+  font-weight: 500;
+}
+
+.monthRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.month {
+  font-family: var(--font-sans);
+}
+
+.footer {
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--color-border-neutral-tertiary);
+}
+
+.todayButton {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.hint {
+  color: var(--color-text-neutral-quaternary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .titleButton:hover,
+  .navButton:hover,
+  .day:not([aria-selected="true"]):hover,
+  .month:not([aria-selected="true"]):hover,
+  .todayButton:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-text-neutral-primary);
+  }
+
+  .navButton:hover {
+    color: var(--color-icon-neutral-primary);
+  }
+}
+
+/* In the bottom sheet the columns share the sheet's width, so the gaps either side match. */
+.datePicker[data-layout="sheet"] {
+  width: 100%;
+}
+
+.datePicker[data-layout="sheet"] .week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+/* On wide sheets (tablet) the cells stop growing at 56px and stay centred in their column. */
+.datePicker[data-layout="sheet"] .day {
+  width: 100%;
+  max-width: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleIcon {
+    transition: none;
+  }
+}

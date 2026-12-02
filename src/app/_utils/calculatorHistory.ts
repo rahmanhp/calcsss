@@ -3,10 +3,22 @@ export interface HistoryEntry {
   expression: string;
   result: string;
   timestamp: number;
+  /** Pinned entries survive the HISTORY_LIMIT trim (since 2.0.0). */
+  pinned?: boolean;
 }
+
+export type HistoryFilter = "all" | "pinned" | "today";
 
 const HISTORY_STORAGE_KEY = "calcsss-history";
 export const HISTORY_LIMIT = 25;
+
+function persistHistory(entries: HistoryEntry[]) {
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    // Storage full or blocked: keep the in-memory list for this visit.
+  }
+}
 
 export function loadHistory(): HistoryEntry[] {
   if (typeof window === "undefined") return [];
@@ -20,22 +32,96 @@ export function loadHistory(): HistoryEntry[] {
   }
 }
 
+/**
+ * The entry the cap would remove: the oldest unpinned one, once the list is over the limit.
+ */
+export function findOverflowEntryId(entries: HistoryEntry[]): string | null {
+  if (entries.length <= HISTORY_LIMIT) return null;
+  for (let index = entries.length - 1; index >= 0; index--) {
+    if (!entries[index].pinned) return entries[index].id;
+  }
+  return null;
+}
+
+/** Trims to HISTORY_LIMIT, dropping the oldest unpinned entries first. */
+export function trimHistory(entries: HistoryEntry[]): HistoryEntry[] {
+  let trimmed = entries;
+  while (trimmed.length > HISTORY_LIMIT) {
+    const overflowId = findOverflowEntryId(trimmed);
+    if (!overflowId) break;
+    trimmed = trimmed.filter((entry) => entry.id !== overflowId);
+  }
+  return trimmed;
+}
+
+/**
+ * Saves a new entry and returns the list including the entry about to be trimmed (if any),
+ * so the panel can animate it out before calling trimHistory.
+ */
 export function saveHistoryEntry(entry: { expression: string; result: string }): HistoryEntry[] {
   const newEntry: HistoryEntry = {
     ...entry,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     timestamp: Date.now(),
   };
-  const withNewEntry = [newEntry, ...loadHistory()];
-  const persisted = withNewEntry.slice(0, HISTORY_LIMIT);
-  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(persisted));
-  return withNewEntry.slice(0, HISTORY_LIMIT + 1);
+  const withNewEntry = [newEntry, ...trimHistory(loadHistory())];
+  persistHistory(trimHistory(withNewEntry));
+  return withNewEntry;
 }
 
-export function clearHistory(): HistoryEntry[] {
+export function toggleHistoryPin(id: string): HistoryEntry[] {
+  const next = loadHistory().map((entry) => (entry.id === id ? { ...entry, pinned: !entry.pinned } : entry));
+  persistHistory(next);
+  return next;
+}
+
+/** Clears unpinned entries; pinned ones stay unless `includePinned` is set. */
+export function clearHistory(includePinned = true): HistoryEntry[] {
   if (typeof window === "undefined") return [];
-  localStorage.removeItem(HISTORY_STORAGE_KEY);
-  return [];
+  if (includePinned) {
+    localStorage.removeItem(HISTORY_STORAGE_KEY);
+    return [];
+  }
+  const pinned = loadHistory().filter((entry) => entry.pinned);
+  persistHistory(pinned);
+  return pinned;
+}
+
+function isSameLocalDay(a: number, b: number): boolean {
+  const first = new Date(a);
+  const second = new Date(b);
+  return (
+    first.getFullYear() === second.getFullYear() &&
+    first.getMonth() === second.getMonth() &&
+    first.getDate() === second.getDate()
+  );
+}
+
+/** Search matches the expression or the result, ignoring spaces, commas and case. */
+export function filterHistory(
+  entries: HistoryEntry[],
+  query: string,
+  filter: HistoryFilter,
+  now: number = Date.now()
+): HistoryEntry[] {
+  const normalize = (value: string) => value.toLowerCase().replace(/[\s,]/g, "");
+  const needle = normalize(query);
+  return entries.filter((entry) => {
+    if (filter === "pinned" && !entry.pinned) return false;
+    if (filter === "today" && !isSameLocalDay(entry.timestamp, now)) return false;
+    if (!needle) return true;
+    return normalize(entry.expression).includes(needle) || normalize(entry.result).includes(needle);
+  });
+}
+
+/** Section label for an entry: "Today", "Yesterday" or a date like "28 Nov 2026". */
+export function getHistoryDayLabel(timestamp: number, now: number = Date.now()): string {
+  if (isSameLocalDay(timestamp, now)) return "Today";
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (isSameLocalDay(timestamp, yesterday.getTime())) return "Yesterday";
+  const date = new Date(timestamp);
+  return `${date.getDate()} ${MONTH_NAMES_FULL[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
 }
 
 export function formatRelativeTime(timestamp: number, now: number = Date.now()): string {

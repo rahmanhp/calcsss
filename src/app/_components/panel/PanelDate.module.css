@@ -1,0 +1,285 @@
+.panelDate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.segmented {
+  padding: 4px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-key);
+  background: var(--color-bg-inset);
+}
+
+.segment {
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover {
+    color: var(--color-text-neutral-primary);
+  }
+}
+
+.segment[aria-checked="true"] {
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-text-neutral-primary);
+}
+
+.dateField {
+  padding: 12px 12px 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-inset);
+  transition: border-color 150ms ease-in-out;
+}
+
+.dateField:focus-within,
+.dateField[data-active="true"] {
+  border-color: var(--color-border-brand);
+}
+
+.dateFieldMain {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dateFieldMain:focus-visible {
+  outline: none;
+}
+
+.fieldLabel {
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.dateText {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+.dateActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.todayButton {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.todayButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .todayButton:hover:not(:disabled) {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-text-neutral-primary);
+  }
+}
+
+.pickerButton {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--color-icon-neutral-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.pickerButton > svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pickerButton:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-icon-neutral-primary);
+  }
+}
+
+.dateField[data-active="true"] .pickerButton {
+  color: var(--color-icon-brand-primary);
+}
+
+.sheetPicker {
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheetTitle {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.stepper {
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-inset);
+}
+
+.stepperLabel {
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.stepperControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepButton {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-icon-neutral-primary);
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+.stepButton > svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepButton:hover:not(:disabled) {
+    background: var(--color-fg-neutral-tertiary);
+  }
+}
+
+.stepButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepperInput {
+  width: 72px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.stepperInput::-webkit-outer-spin-button,
+.stepperInput::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.resultCard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: var(--radius-card);
+  background: var(--color-fg-brand-tertiary);
+}
+
+.resultLabel {
+  color: var(--color-text-brand-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.resultValue {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-mono);
+  font-size: 30px;
+  line-height: 38px;
+}
+
+.resultCaption {
+  color: var(--color-text-brand-tertiary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (max-width: 425px) {
+  .dateText {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .resultValue {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

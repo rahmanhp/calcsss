@@ -13,6 +13,15 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 | Pointer Events pressed-state (shared hook) | `src/app/_hooks/__tests__/usePressableState.test.ts` |
 | History entry reuse + per-entry pressed state (`HistoryEntryRow`), close button visibility | `src/app/_components/panel/__tests__/PanelHistory.test.tsx` |
 | History bottom sheet open/close (render prop, Escape, backdrop, scroll lock) | `src/app/_components/sheet/__tests__/BottomSheet.test.tsx` |
+| Tooltip trigger (hover/focus only, no tap) | `src/app/_components/tooltip/__tests__/TooltipTrigger.test.tsx` |
+| History storage: pin, trim (pinned kept), search, filters, day labels | `src/app/_utils/__tests__/calculatorHistory.test.ts` |
+| Mode list, routes, `Alt` shortcuts | `src/app/_utils/__tests__/modes.test.ts` |
+| Unit conversion (8 categories, temperature offsets) | `src/app/_utils/__tests__/unitConversion.test.ts` |
+| Converter keypad input (digits, `00`, `.`, `±`, backspace, digit cap) | `src/app/_utils/__tests__/numberInput.test.ts` |
+| Currency: rate cache freshness, Frankfurter fetch, cross rates | `src/app/_utils/__tests__/currency.test.ts` |
+| Date difference / add & subtract (month-end clamping), calendar weeks | `src/app/_utils/__tests__/dateCalculation.test.ts` |
+| Date picker: Monday-first grid, keyboard navigation, month list, popover close and focus return | `src/app/_components/date-picker/__tests__/DatePicker.test.tsx` |
+| Release badge date, "Released N days ago", changelog categories | `src/app/_utils/__tests__/changelog.test.ts` |
 
 Run:
 
@@ -25,19 +34,44 @@ npm run test:watch
 
 ### 1. Calculation (cross-check against unit tests)
 All button behavior is already covered by the unit tests above. This manual check is only a sanity check on the rendered output (not re-deriving the logic):
-- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE, Backspace, %, ±
-- [ ] Scientific mode: x², x³, x^y, n!, √, 1/x, EXP
+- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (display icon + key), %, ±
+- [ ] Smart `( )` key: opens a bracket, closes it once there is something to close; `(` / `)` keys still work
+- [ ] Scientific mode: x², x^y, n!, √, 1/x, EXP (x³ is gone)
 - [ ] Memory: MS stores a value → MR recalls it → MC clears it (MR/MC disabled while memory is empty)
 - [ ] Ans appears after `=`, can be reused in a new expression
 - [ ] Deg/Rad: `sin(90)` in Deg = `1`, gives a different result after switching to Rad
 - [ ] INV: button labels change (`sin`→`sin⁻¹`, etc.), inverse function is applied on evaluation
+- [ ] Live preview (2.0.0): `LIVE ≈ value` appears only for a valid expression, disappears after `=`, and is never saved to history
+- [ ] Convert: each category converts both ways, swap exchanges units and values, Temperature handles negatives
+- [ ] Currency: Frankfurter rates load at most once a day, the hint shows the API rate date ("Rates as of …"), offline falls back to saved rates labelled with their date
+- [ ] Date — Difference: `1 Jan 2026 → 2 Dec 2026` = 11 months, 1 day (335 days); "Today" fills the current date
+- [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
+- [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
+- [ ] Icons: clickable controls use the Solid style, the search field and empty state use Stroke; a pinned history entry shows a brand-colored pin
+
+### 1b. Navigation & chrome (2.0.0)
+- [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode
+- [ ] Release badge shows `vX.Y.Z • D Mon YYYY` from `package.json` / `CHANGELOG.md`; tooltip says "Released today / yesterday / N days ago" on hover and keyboard focus only
+- [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
+- [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
+- [ ] ≤768px: hamburger opens the menu (Changelog, Support), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
+- [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
+- [ ] Horizontal rail (<1024px) shows the brand indicator under the selected mode
+- [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
+- [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools
+
+### 1c. SEO (2.0.0)
+- [ ] View source of each mode page: own `<title>`, description, canonical, one `<h1>`, two `application/ld+json` scripts
+- [ ] The guide (steps, tables, FAQ, links to other tools) is in the server HTML, not only after JavaScript runs
+- [ ] `/sitemap.xml` lists all five pages; `/robots.txt` points to it
+- [ ] Google Rich Results Test passes for the FAQ and breadcrumbs
 
 ### 2. Animation (visual check, browser)
 Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `PanelHistory.tsx`).
 - [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
 - [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
-- [ ] Switching mode Standard ↔ Scientific → button grid transition is smooth
-- [ ] Opening/closing the History bottom sheet (≤768px) → slides up/down, backdrop fades, no lag
+- [ ] Switching between any of the 5 modes → panel content transition is smooth, the rail indicator moves without jumping
+- [ ] Opening/closing the History bottom sheet (<1024px) → slides up/down, backdrop fades, no lag
 - [ ] Starting a new expression after a result (digit, Ans, MR, reusing history) → the previous result leaves the display, nothing stays overlapped
 - [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)
 - [ ] Reusing an expression/result from History → highlight animation fires once, not doubled
@@ -45,11 +79,13 @@ Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `Pa
 
 ### 3. Visual / design fidelity
 Compare the browser render against the Figma design file **Calcsss**, per breakpoint:
+- [ ] 1440px
 - [ ] 1024px
+- [ ] 900px (tablet layout between 769 and 1023px: horizontal rail, history peek + sheet, navbar links inline)
 - [ ] 768px
-- [ ] 425px
-- [ ] Colors, spacing, border-radius, typography match design tokens
-- [ ] Both dark/light themes match
+- [ ] 375px
+- [ ] Colors, spacing, border-radius, typography match design tokens (dark only since 2.0.0)
+- [ ] Icons are Lite Icons and match the Figma "⤷ Lite Icons" page
 
 ### 4. Touch behavior
 Physical device or DevTools device emulation:
@@ -59,6 +95,6 @@ Physical device or DevTools device emulation:
 
 ### 5. Responsive visual
 Manually resize the browser window / use a real device:
-- [ ] `Link` (incl. inside `LinkDialog`), `CardNotification`/`Snackbar` close button, `Dropdown` trigger, `DropdownItem`, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
+- [ ] `Link`, navbar menu items, mode rail buttons, converter keypad, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
 - [ ] Tooltip on `entryExpression`/`result` and other `TooltipTrigger` usages doesn't pop up on tap (only on hover or keyboard Tab focus)
 - [ ] History `entryExpression`/`result` background feedback (`[data-pressed="true"]`) releases correctly, no stuck highlight after tap

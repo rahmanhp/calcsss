@@ -3,11 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Calculator } from "@/app/_patterns/calculator";
 
-const MODE_KEY = "calcsss-calculator-mode";
-
 function renderScientificCalculator() {
-  localStorage.setItem(MODE_KEY, "scientific");
-  return render(<Calculator />);
+  return render(<Calculator mode="scientific" />);
 }
 
 function getDisplay() {
@@ -134,7 +131,7 @@ describe("Calculator - Deg / Rad", () => {
     press("Sine");
     press("9");
     press("0");
-    press(")");
+    press("Parentheses");
     press("=");
     expect(getResultText()).toBe("1");
   });
@@ -145,7 +142,7 @@ describe("Calculator - Deg / Rad", () => {
     press("Sine");
     press("9");
     press("0");
-    press(")");
+    press("Parentheses");
     press("=");
     expect(getResultText()).not.toBe("1");
   });
@@ -185,7 +182,7 @@ describe("Calculator - INV mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Inverse function" }));
     press("Arcsine");
     press("1");
-    press(")");
+    press("Parentheses");
     press("=");
     expect(getResultText()).toBe("90");
   });
@@ -300,12 +297,18 @@ describe("Calculator - legacy storage cleanup", () => {
     localStorage.clear();
   });
 
-  it("removes the v0 calcsss-history-open key and keeps the other settings", () => {
+  it("removes keys that 2.0.0 no longer reads and keeps history and memory", () => {
     localStorage.setItem("calcsss-history-open", "true");
-    localStorage.setItem(MODE_KEY, "scientific");
+    localStorage.setItem("calcsss-calculator-mode", "scientific");
+    localStorage.setItem("calcsss-theme", "light");
+    localStorage.setItem("calcsss-last-seen-version", "1.0.1");
+    localStorage.setItem("calcsss-memory", "12");
     render(<Calculator />);
 
     expect(localStorage.getItem("calcsss-history-open")).toBeNull();
-    expect(localStorage.getItem(MODE_KEY)).toBe("scientific");
+    expect(localStorage.getItem("calcsss-calculator-mode")).toBeNull();
+    expect(localStorage.getItem("calcsss-theme")).toBeNull();
+    expect(localStorage.getItem("calcsss-last-seen-version")).toBeNull();
+    expect(localStorage.getItem("calcsss-memory")).toBe("12");
   });
 });

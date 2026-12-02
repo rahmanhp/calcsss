@@ -1,0 +1,34 @@
+.popover {
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  width: max-content;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-card);
+  background: var(--color-fg-neutral-primary);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
+  color: var(--color-text-neutral-primary);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+
+/* Hidden until the first measurement places it, so it never flashes in the corner. */
+.popover[data-placed="false"] {
+  opacity: 0;
+}
+
+@starting-style {
+  .popover[open] {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    transition: none;
+  }
+}

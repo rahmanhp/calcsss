@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Tooltip } from "./Tooltip";
 import styles from "./TooltipTrigger.module.css";
 
-type TooltipPosition = "top" | "bottom";
+type TooltipPosition = "top" | "bottom" | "right";
 
 interface TooltipTriggerProps {
   label: string;
@@ -32,7 +32,7 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
   // idempotent: once inside it, the next render computes the same value and stops.
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
-    if (!coords || !anchor) return;
+    if (!coords || !anchor || position === "right") return;
     const halfWidth = anchor.getBoundingClientRect().width / 2;
     const minLeft = VIEWPORT_MARGIN + halfWidth;
     const maxLeft = window.innerWidth - VIEWPORT_MARGIN - halfWidth;
@@ -40,11 +40,15 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
     if (minLeft > maxLeft) return;
     const clampedLeft = Math.min(Math.max(coords.left, minLeft), maxLeft);
     if (clampedLeft !== coords.left) setCoords({ ...coords, left: clampedLeft });
-  }, [coords]);
+  }, [coords, position]);
 
   const showTooltip = () => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
+    if (position === "right") {
+      setCoords({ top: rect.top + rect.height / 2, left: rect.right + 8 });
+      return;
+    }
     setCoords({
       top: position === "bottom" ? rect.bottom + 8 : rect.top - 8,
       left: rect.left + rect.width / 2,
@@ -92,7 +96,13 @@ export function TooltipTrigger({ label, position = "top", children }: TooltipTri
         createPortal(
           <span
             ref={anchorRef}
-            className={position === "bottom" ? styles.tooltipAnchorBottom : styles.tooltipAnchorTop}
+            className={
+              position === "bottom"
+                ? styles.tooltipAnchorBottom
+                : position === "right"
+                  ? styles.tooltipAnchorRight
+                  : styles.tooltipAnchorTop
+            }
             style={{ top: coords.top, left: coords.left }}
           >
             <Tooltip message={label} />

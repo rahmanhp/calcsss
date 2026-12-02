@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-const NARROW_VIEWPORT_QUERY = "(max-width: 768px)";
+/** Below laptop width the calculator and history no longer fit side by side (~960px needed). */
+const NARROW_VIEWPORT_QUERY = "(max-width: 1023px)";
 
 export function useIsNarrowViewport(): boolean {
   const [isNarrow, setIsNarrow] = useState(() => {
