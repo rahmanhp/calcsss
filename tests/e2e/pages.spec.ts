@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+import { ROUTES, openApp } from "./helpers";
+
+for (const { path, mode } of ROUTES) {
+  test(`${path} opens ${mode} with its own title, heading and guide`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openApp(page, path);
+
+    await expect(page).toHaveTitle(/Calcsss/);
+    await expect(page.getByRole("tab", { name: mode })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel", { name: mode })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the mode rail changes the route", async ({ page }) => {
+  await openApp(page, "/");
+  await page.getByRole("tab", { name: "Date" }).click();
+  await expect(page).toHaveURL(/\/date-calculator$/);
+  await expect(page.getByRole("tabpanel", { name: "Date" })).toBeVisible();
+});
+
+test("Alt + number switches modes", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Keyboard shortcuts are for devices with a keyboard");
+  await openApp(page, "/");
+  await page.keyboard.press("Alt+2");
+  await expect(page).toHaveURL(/\/scientific-calculator$/);
+  await page.keyboard.press("Alt+3");
+  await expect(page).toHaveURL(/\/unit-converter$/);
+});
+
+test("robots.txt, sitemap and manifest are served", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain("Sitemap:");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const xml = await sitemap.text();
+  for (const { path } of ROUTES.filter((route) => route.path !== "/")) expect(xml).toContain(path);
+
+  expect((await request.get("/manifest.webmanifest")).ok()).toBe(true);
+});
+
+test("an unknown URL shows the 404 page", async ({ page }) => {
+  const response = await page.goto("/does-not-exist");
+  expect(response?.status()).toBe(404);
+});
