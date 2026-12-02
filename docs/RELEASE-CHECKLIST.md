@@ -23,7 +23,8 @@ After the release, move this file to `docs/history/RELEASE-<version>.md` and sta
     outside days use it too, the `quinary` token is gone
   - Guide tables and the changelog dialog's content can get keyboard focus to scroll
   - Release badge's accessible name starts with its visible text (`v2.0.0 2 Dec 2026, open the changelog`)
-  - [ ] Figma: `text/neutral/quaternary` matches the code
+  - [x] Figma: muted text in Design System → Components recoloured from #6D6D6D / #4F4F4F to #888888
+    (the file has no color variables; the screens inherit it from the components)
 
 ## 2. Checks on `dev`
 
