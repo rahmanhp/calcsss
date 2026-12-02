@@ -113,7 +113,7 @@
 }
 
 .day[data-outside="true"] {
-  color: var(--color-text-neutral-quinary);
+  color: var(--color-text-neutral-quaternary);
 }
 
 .day[data-today="true"],

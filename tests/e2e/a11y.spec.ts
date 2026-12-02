@@ -1,26 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ROUTES, openApp } from "./helpers";
+import { ROUTES, openApp, pressKeys } from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /**
- * Known issues found when this suite was added, waiting for a design decision. Each entry
- * skips one rule on one selector only; remove it once the issue is fixed so the test
- * guards it from then on. Anything not listed here fails the test.
+ * Violations waiting for a design decision (add one only with Rahman's OK). Each entry skips
+ * one rule on one selector; remove it once the issue is fixed so the test guards it again.
+ * Anything not listed here fails the test.
  */
-const KNOWN_ISSUES: { rule: string; selector: string; note: string }[] = [
-  { rule: "color-contrast", selector: "footer", note: "Footer meta text #6d6d6d on black is 4.05:1" },
-  { rule: "color-contrast", selector: "[role='columnheader']", note: "Calendar weekday labels are 2.04:1" },
-  { rule: "color-contrast", selector: "[data-outside='true']", note: "Days of the next/previous month are 1.53:1" },
-  { rule: "color-contrast", selector: "[aria-label^='Today, ']", note: "Calendar Today pill is 3.9:1" },
-  { rule: "color-contrast", selector: "[class*='hint']", note: "Calendar footer date is below 4.5:1" },
-  { rule: "scrollable-region-focusable", selector: "[class*='tableWrap']", note: "Guide tables scroll sideways on mobile but cannot get keyboard focus" },
-  { rule: "label-content-name-mismatch", selector: "[aria-label^='Version ']", note: "Badge shows v2.0.0, its name says Version 2.0.0" },
-];
+const KNOWN_ISSUES: { rule: string; selector: string; note: string }[] = [];
 
 /** Violations as "rule: selector", minus the known issues above. */
 async function newViolations(page: Page) {
+  // Popovers and sheets fade in; measuring mid-fade reports colors that never stay on screen.
+  await page.waitForFunction(() => document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity));
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const found: string[] = [];
   for (const { id, nodes } of results.violations) {
@@ -56,4 +52,17 @@ test("the date picker and history sheet have no new violations when open", async
     await expect(page.getByRole("dialog", { name: "History" })).toBeVisible();
     expect(await newViolations(page)).toEqual([]);
   }
+});
+
+test("history with entries and the changelog dialog have no new violations", async ({ page, isMobile }) => {
+  await openApp(page, "/");
+  await pressKeys(page, ["8", "×", "9", "="]);
+  if (isMobile) await page.getByRole("button", { name: "Open history" }).click();
+  await expect(page.getByRole("button", { name: "Reuse this result" })).toHaveText("72");
+  expect(await newViolations(page)).toEqual([]);
+
+  if (isMobile) await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /open the changelog$/ }).click();
+  await expect(page.getByRole("dialog").last()).toBeVisible();
+  expect(await newViolations(page)).toEqual([]);
 });

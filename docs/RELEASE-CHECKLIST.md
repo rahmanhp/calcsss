@@ -18,7 +18,12 @@ After the release, move this file to `docs/history/RELEASE-<version>.md` and sta
     no Vercel builds for Dependabot branches
   - E2E tests: routes, calculator and history, converters, date picker, layout at 5 widths, accessibility (axe)
   - Docs: `DEVELOPMENT.md`, `TESTING.md` overview, `docs/`
-- [ ] Accessibility issues in `KNOWN_ISSUES` (`tests/e2e/a11y.spec.ts`): fix now or keep for later — decided by Rahman
+- [x] Accessibility issues found by axe: fixed in this version, `KNOWN_ISSUES` is empty
+  - Muted text (`--color-text-neutral-quaternary`) raised from #6D6D6D to #888888 (≥4.5:1); calendar
+    outside days use it too, the `quinary` token is gone
+  - Guide tables and the changelog dialog's content can get keyboard focus to scroll
+  - Release badge's accessible name starts with its visible text (`v2.0.0 2 Dec 2026, open the changelog`)
+  - [ ] Figma: `text/neutral/quaternary` matches the code
 
 ## 2. Checks on `dev`
 
