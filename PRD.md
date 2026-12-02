@@ -58,7 +58,8 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.5 Currency
 - Same layout as Convert; unit pickers list currencies by code and name, with search.
-- Rates are fetched client-side from a free public rates API (no backend, no key), cached in LocalStorage, and refreshed at most once a day. The hint shows the rate and when it was updated; offline, the last saved rates are used and labelled as such.
+- Rates come from [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev/v1`): free, no API key, official reference rates published once per working day. They are fetched client-side (no backend), cached in LocalStorage, and refetched at most once a day.
+- The hint shows the rate and the rate date returned by the API (`date` field), e.g. "Rates as of 1 Dec 2026" — never the time the app fetched it. Offline, the last saved rates are used and labelled with their date.
 
 ### 4.6 Date
 - A segmented control switches between **Difference** and **Add / Subtract**.
@@ -79,7 +80,8 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Dark mode only (2.0.0)**: the light theme, the theme toggle and the pre-hydration theme script are removed. `color-scheme: dark` is set on the root.
 
 ### 4.9 Navbar, version & changelog
-- Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support This. Send Feedback and the navbar search are removed. On ≤425px the links move to the footer.
+- Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support This. Send Feedback and the navbar search are removed.
+- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support This — a popover under the button on tablet, a full-width panel under the navbar with a backdrop on mobile. The icon turns into X while open; it closes via X, Escape, outside tap or choosing an item, and focus returns to the button. The footer holds no links.
 - Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
 - Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
 - Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.
@@ -89,7 +91,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
+- **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support This live in the navbar (in the hamburger menu on ≤768px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
 
 ## 6. Out of Scope
 
@@ -100,7 +102,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 ## 7. Open Questions / To Be Defined
 
 - PWA manifest (installability, icons, theme-color) — shipped in v0.0.3 (`manifest.ts`), no longer open
-- Currency rates provider — a free, keyless public API (e.g. Frankfurter, ECB reference rates) is the default choice; confirm before coding 2.0.0
+- Currency rates provider — decided: Frankfurter (`api.frankfurter.dev/v1`)
 
 ---
 *This document will continue to be updated as the project progresses.*

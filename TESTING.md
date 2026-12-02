@@ -33,7 +33,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] INV: button labels change (`sin`→`sin⁻¹`, etc.), inverse function is applied on evaluation
 - [ ] Live preview (2.0.0): `LIVE ≈ value` appears only for a valid expression, disappears after `=`, and is never saved to history
 - [ ] Convert: each category converts both ways, swap exchanges units and values, Temperature handles negatives
-- [ ] Currency: rates load once a day, the "updated" time is shown, offline falls back to saved rates with a label
+- [ ] Currency: Frankfurter rates load at most once a day, the hint shows the API rate date ("Rates as of …"), offline falls back to saved rates labelled with their date
 - [ ] Date — Difference: `1 Jan 2026 → 2 Dec 2026` = 11 months, 1 day (335 days); "Today" fills the current date
 - [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
 
@@ -42,6 +42,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Release badge shows `vX.Y.Z • D Mon YYYY` from `package.json` / `CHANGELOG.md`; tooltip says "Released today / yesterday / N days ago" on hover and keyboard focus only
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
+- [ ] ≤768px: hamburger opens the menu (Changelog, Support This), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
 - [ ] History search (`/` focuses it), filters All / Pinned / Today, pin survives the 25-entry trim, empty state shows when there is no history
 
 ### 2. Animation (visual check, browser)

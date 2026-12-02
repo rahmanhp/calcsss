@@ -58,9 +58,11 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   shortcuts pause while any `<dialog>` is open.
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
   N days ago"), Changelog, Support This. Send Feedback, the navbar search and the theme toggle are
-  removed; search lives only in History. Links move to the footer on ≤425px; the footer never
-  shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+  removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
+  (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used.
+- Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
+  at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
   Calculator, History, Layout, Logo); icons on "⤷ Lite Icons". v1 screens are frozen (detached)
