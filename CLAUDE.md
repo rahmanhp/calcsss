@@ -45,18 +45,24 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
 - TypeScript is pinned to `~6.0` because typescript-eslint (via eslint-config-next) does
   not support TypeScript 7 yet; upgrading TypeScript breaks `npm run lint`.
 
-## v1 UI (released as 1.0.0, Nov 2026)
+## v2 UI (2.0.0 — designed, coding pending)
 
-- Desktop/laptop: calculator column (456px panel) and history column side by side; history
-  is always visible and scrolls inside a column that matches the calculator's height.
-- Tablet/mobile (≤768px): single column; history opens in `BottomSheet` (native modal
-  `<dialog>`; closes via X, drag down, backdrop tap, Escape, or reusing an entry).
-  Calculator keyboard shortcuts pause while any `<dialog>` is open.
-- Panels follow the active theme (non-inverse tokens). Navbar holds Send Feedback /
-  Changelog / Support This (footer on ≤425px); the footer never shows the version — the
-  version appears only in the changelog dialog.
-- Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v1 screens are in the
-  "Calcsss — Website v1 — *" sections; v0 screens are frozen (detached) on the "Archive"
-  page. Component property names match the code props (`hasHistoryButton`,
-  `hasCloseButton`, `Theme`, `Device`). Code Connect is not available on the current
-  Figma plan (Pro), which would need Organization/Enterprise.
+- Dark mode only: no light theme, no theme toggle, no pre-hydration theme script.
+- Five modes on a mode rail (Standard, Scientific, Convert, Currency, Date): vertical rail left of
+  the calculator on desktop/laptop, horizontal bar above it on tablet/mobile. The panel header
+  shows only the selected mode name (`ModeHeader`), replacing v1's labelled mode tabs.
+- Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
+  is always visible and matches the calculator's height. Tablet/mobile (≤768px): single column,
+  `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
+  closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
+  shortcuts pause while any `<dialog>` is open.
+- Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
+  N days ago"), Changelog, Support This. Send Feedback, the navbar search and the theme toggle are
+  removed; search lives only in History. Links move to the footer on ≤425px; the footer never
+  shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used.
+- Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
+  the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
+  Calculator, History, Layout, Logo); icons on "⤷ Lite Icons". v1 screens are frozen (detached)
+  on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
+  match the planned code props. Code Connect is not available on the current Figma plan (Pro).

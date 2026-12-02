@@ -11,19 +11,23 @@ Calcsss is a web-based calculator built as a personal playground project to shar
 | Framework | Next.js (App Router) + TypeScript |
 | Styling | CSS Modules with a global token system |
 | Animation | GSAP |
-| Theming | Light/Dark mode |
+| Theming | Dark mode only (since 2.0.0) |
+| Icons | Lite Icons (`lite-icons-react`) |
 | Storage | Browser LocalStorage (no backend) |
 | Hosting | Vercel |
 | Design | Figma |
 
 ## 3. Scope
 
-MVP covers two calculator modes:
+Since 2.0.0 Calcsss has five modes, switched from the mode rail:
 
-- **Standard Calculator** — basic operations (add, subtract, multiply, divide, percentage, etc.)
-- **Scientific Calculator** — advanced operations (sin, cos, tan, log, ln, √, x², xʸ, π, e, etc.)
+- **Standard** — basic operations (add, subtract, multiply, divide, percentage, etc.)
+- **Scientific** — advanced operations (sin, cos, tan, log, ln, √, x², xʸ, π, e, etc.)
+- **Convert** — unit conversion by category (Length, Weight, Temperature, Area, Volume, Speed, Data, Time)
+- **Currency** — currency conversion with daily reference rates
+- **Date** — difference between two dates, and adding/subtracting years, months and days to a date
 
-Core logic (parser/evaluator) is shared between both modes; scientific mode adds operations on top of the same core.
+Core logic (parser/evaluator) is shared between Standard and Scientific; Scientific adds operations on top of the same core. Convert, Currency and Date have their own pure utilities (unit table, rate conversion, date math) so each can be unit-tested in isolation.
 
 ## 4. Functional Requirements
 
@@ -37,41 +41,66 @@ Core logic (parser/evaluator) is shared between both modes; scientific mode adds
 ### 4.2 Evaluation Behavior
 - **Lazy evaluation**: while the user types/clicks, the display only shows the raw expression (e.g. `12 + 8 * 2`) — not yet calculated.
 - The result only appears after the user presses `=` (either by click or the Enter key on keyboard).
-- No live/real-time calculation in this MVP (out of scope, to keep complexity controlled).
+- **Live preview (2.0.0)**: while typing, a dimmed `LIVE ≈ value` line under the expression shows what `=` would return when the expression is valid. It never replaces the result and is never saved to history — only `=` commits a result.
 - **Continuation after result**: pressing a binary operator (+, −, ×, ÷) or power (x^y) right after a result is shown continues the calculation from that result (e.g. `5+3=` → `8`, then `+2=` → `10`). Pressing a digit or function instead starts a fresh expression.
 - **Percent semantics**: `%` is relative when directly combined with + or − (e.g. `50+10%` = `55`, i.e. 10% of the left-hand value). Combined with × or ÷, or used standalone, `%` is a flat divide-by-100 (e.g. `200×10%` = `20`).
 
 ### 4.3 Mode Switching
-- User can switch between Standard ↔ Scientific mode.
-- *(Transition behavior detail between modes — including its effect on layout and animation — still to be defined.)*
+- **Mode rail (2.0.0)**: five icon buttons (Standard, Scientific, Convert, Currency, Date) — a vertical rail left of the calculator on desktop/laptop, a horizontal bar above it on tablet/mobile. It is a `tablist`; arrow keys move between modes and `Alt+1` … `Alt+5` jump to a mode. Each button has a tooltip with the mode name and shortcut.
+- The labelled mode tabs from v1 are gone: the panel header shows only the selected mode's name.
+- The selected mode is remembered in LocalStorage.
+- Memory keys (MC MR M+ M− MS) and the display apply to Standard and Scientific only.
 
-### 4.4 History
+### 4.4 Convert
+- Two value fields (From / To), each with a unit picker; the active field receives keypad and keyboard input, and the other field shows the converted value.
+- A swap button exchanges From and To. A hint under the fields shows the base rate (e.g. `1 km = 0.621371 mi`).
+- Numeric keypad: digits, `00`, `.`, backspace, `C`, `±` (only where negatives make sense, e.g. Temperature), swap.
+
+### 4.5 Currency
+- Same layout as Convert; unit pickers list currencies by code and name, with search.
+- Rates are fetched client-side from a free public rates API (no backend, no key), cached in LocalStorage, and refreshed at most once a day. The hint shows the rate and when it was updated; offline, the last saved rates are used and labelled as such.
+
+### 4.6 Date
+- A segmented control switches between **Difference** and **Add / Subtract**.
+- Difference: From and To dates (native date picker + "Today" shortcut); the result shows years/months/days plus total days and weeks.
+- Add / Subtract: a start date, an Add/Subtract switch and Years/Months/Days steppers; the result shows the resulting date with weekday.
+
+### 4.7 History
 - Calculation results are saved to the user's LocalStorage (no backend/database).
-- **Layout (v1, 1.0.0)**: two-column layout — calculator column on the left (456px panel), history column on the right filling the remaining width. History is always visible above 768px, so there is no show/hide toggle.
-- **Data structure & limit**: each entry stores `expression`, `result`, `id`, and `timestamp`; capped at the 25 most recent entries, newest first.
+- **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side above 768px; history is always visible and matches the calculator's height.
+- **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
+- **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
+- **Empty state**: "No calculations yet" with a short explanation.
+- **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
-- **Responsive behavior (tablet & mobile, ≤768px)**: a single calculator column. The history-icon button on the Calculator panel opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
+- **Responsive behavior (tablet & mobile, ≤768px)**: a single calculator column with a History peek bar (latest result) under it. The peek bar or the history button in the panel header opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
 
-### 4.5 Theming
-- Supports Light/Dark mode.
-- **Toggle mechanism**: three-state cycle (System → Light → Dark) via a single navbar control; resolved theme derived from `prefers-color-scheme` when in System mode.
-- **Default**: System, applied with a zero-flash inline script before hydration to avoid theme mismatch on load.
+### 4.8 Theming
+- **Dark mode only (2.0.0)**: the light theme, the theme toggle and the pre-hydration theme script are removed. `color-scheme: dark` is set on the root.
+
+### 4.9 Navbar, version & changelog
+- Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support This. Send Feedback and the navbar search are removed. On ≤425px the links move to the footer.
+- Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
+- Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
+- Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.
 
 ## 5. Non-Functional / Technical Considerations
 
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Layout**: one-page app shell — navbar, main area, footer. The main area is exactly as tall as the calculator panel (Standard and Scientific are both 630px), and the history column matches that height and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Send Feedback / Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version is only shown in the changelog.
+- **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support This live in the navbar (footer on ≤425px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
 
-## 6. Out of Scope (MVP)
+## 6. Out of Scope
 
-- Live/real-time calculation while typing (a settings toggle for this is acknowledged as a concept, but intentionally left out of MVP to keep scope controlled)
+- Replacing the committed result with live calculation (the 2.0.0 live preview is a hint only)
+- Light theme (removed in 2.0.0)
 - Backend/database (server-side storage, cross-device sync, etc.)
 
 ## 7. Open Questions / To Be Defined
 
 - PWA manifest (installability, icons, theme-color) — shipped in v0.0.3 (`manifest.ts`), no longer open
+- Currency rates provider — a free, keyless public API (e.g. Frankfurter, ECB reference rates) is the default choice; confirm before coding 2.0.0
 
 ---
 *This document will continue to be updated as the project progresses.*

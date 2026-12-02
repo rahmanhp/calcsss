@@ -11,7 +11,8 @@ A web-based calculator built as a personal playground project to sharpen coding 
 | Framework | Next.js (App Router) + TypeScript |
 | Styling | CSS Modules with a global design token system |
 | Animation | GSAP |
-| Theming | Light / Dark mode |
+| Theming | Dark mode |
+| Icons | [Lite Icons](https://www.npmjs.com/package/lite-icons-react) |
 | Storage | Browser LocalStorage (no backend) |
 | Testing | Vitest |
 | Hosting | Vercel |
@@ -19,12 +20,15 @@ A web-based calculator built as a personal playground project to sharpen coding 
 
 ## Features
 
-- **Standard & Scientific modes** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
-- **Lazy evaluation** — the display shows the raw expression while typing; the result only appears after `=`.
-- **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries, reusable back into the active expression.
+- **Five modes** — Standard, Scientific, Convert, Currency and Date, switched from the mode rail (`Alt+1`…`Alt+5`).
+- **Standard & Scientific** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
+- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates cached offline, and date difference / add & subtract.
+- **Evaluation with live preview** — the display shows the raw expression while typing with a dimmed `≈` preview; the result is committed only after `=`.
+- **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries (pinned entries stay), searchable, filterable, and reusable back into the active expression.
+- **Release badge** — the current version and release date sit next to the logo, with a "Released today / yesterday / N days ago" tooltip and a changelog dialog.
 - **Memory functions** — `MC` / `MR` / `M+` / `M−`, persisted to LocalStorage.
 - **Copy to clipboard** — copy the current result or any history entry.
-- **Light / Dark / System theming** — resolved from `prefers-color-scheme` when in System mode, applied pre-hydration to avoid a flash of the wrong theme.
+- **Dark mode** — a single dark theme since 2.0.0.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
 - **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; on tablet & mobile (≤768px) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 
