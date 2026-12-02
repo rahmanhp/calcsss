@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.1](https://github.com/rahmanhp/calcsss/compare/v2.0.0...v2.0.1) (2026-12-03)
+
+### Bug Fixes
+
+* Easier-to-read muted text: hints, history times, the footer and the calendar's weekday labels and days from other months are brighter
+* The tables in each guide and the changelog can now be scrolled with the keyboard
+* Screen readers now read the version badge the way it looks
+
 ## [2.0.0](https://github.com/rahmanhp/calcsss/compare/v1.0.1...v2.0.0) (2026-12-02)
 
 ### Features
