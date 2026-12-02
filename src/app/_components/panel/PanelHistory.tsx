@@ -52,6 +52,14 @@ interface HistoryEntryRowProps {
   onTogglePin?: (id: string) => void;
 }
 
+
+/** Long results get a smaller font in the list so they wrap less. */
+function getResultLength(formattedResult: string): "long" | "xlong" | undefined {
+  if (formattedResult.length > 20) return "xlong";
+  if (formattedResult.length > 12) return "long";
+  return undefined;
+}
+
 function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogglePin }: HistoryEntryRowProps) {
   const { pressableProps: expressionPressableProps } = usePressableProps<HTMLDivElement>();
   const { pressableProps: resultPressableProps } = usePressableProps<HTMLDivElement>();
@@ -62,6 +70,8 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
       onUseValue(value);
     }
   };
+
+  const formattedResult = formatResultString(entry.result);
 
   return (
     <li className={styles.entry} data-entry-id={entry.id}>
@@ -95,9 +105,10 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
                 aria-label="Reuse this result"
                 onClick={() => onUseValue(entry.result)}
                 onKeyDown={activateOnKey(entry.result)}
+                data-length={getResultLength(formattedResult)}
                 {...resultPressableProps}
               >
-                {formatResultString(entry.result)}
+                {formattedResult}
               </div>
             </TooltipTrigger>
           </div>

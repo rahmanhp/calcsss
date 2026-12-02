@@ -63,5 +63,8 @@
 }
 
 .modeRail[data-orientation="horizontal"] .item[aria-selected="true"]::before {
-  display: none;
+  right: 12px;
+  bottom: -9px;
+  left: 12px;
+  height: 3px;
 }

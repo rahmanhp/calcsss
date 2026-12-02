@@ -79,16 +79,6 @@ export function parseChangelog(raw: string): ChangelogEntry[] {
   return entries;
 }
 
-export function hasMinorOrMajorUpdate(currentVersion: string, lastSeenVersion: string | null): boolean {
-  if (!lastSeenVersion) return false;
-
-  const [curMajor, curMinor] = currentVersion.split(".").map(Number);
-  const [seenMajor, seenMinor] = lastSeenVersion.split(".").map(Number);
-
-  if (curMajor !== seenMajor) return curMajor > seenMajor;
-  return curMinor > seenMinor;
-}
-
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-02" → "2 Dec 2026" */

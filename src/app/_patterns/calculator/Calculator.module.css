@@ -88,8 +88,9 @@
   }
 }
 
-/* Tablet / mobile: one column — rail on top, calculator, history peek. */
-@media (max-width: 768px) {
+/* Below laptop width (tablet / mobile): one column — rail on top, calculator, history peek.
+   Keep in sync with NARROW_VIEWPORT_QUERY in useIsNarrowViewport. */
+@media (max-width: 1023px) {
   .calculator {
     padding: 8px 12px 24px;
     flex-direction: column;
@@ -102,7 +103,10 @@
     max-width: 480px;
     align-self: center;
   }
+}
 
+/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
   .modeShortcut {
     display: none;
   }

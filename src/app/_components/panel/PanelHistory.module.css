@@ -337,6 +337,17 @@
   line-height: 28px;
 }
 
+/* Long results step down so they wrap less (and never one digit per line). */
+.result[data-length="long"] {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.result[data-length="xlong"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .entryExpression:hover,
   .result:hover {
@@ -381,6 +392,13 @@
 @media (hover: none) {
   .entryActions {
     opacity: 1;
+  }
+}
+
+/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
+  .searchKbd {
+    display: none;
   }
 }
 
