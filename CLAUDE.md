@@ -64,7 +64,8 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
-- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used.
+- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Solid (`XSolidIcon`) inside clickable
+  controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route.
@@ -72,6 +73,6 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
-  Calculator, History, Layout, Logo); icons on "⤷ Lite Icons". v1 screens are frozen (detached)
+  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". v1 screens are frozen (detached)
   on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
   match the planned code props. Code Connect is not available on the current Figma plan (Pro).
