@@ -14,7 +14,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 | Theming | Dark mode |
 | Icons | [Lite Icons](https://www.npmjs.com/package/lite-icons-react) |
 | Storage | Browser LocalStorage (no backend) |
-| Testing | Vitest |
+| Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |
 | Design | Figma |
 
@@ -35,41 +35,38 @@ A web-based calculator built as a personal playground project to sharpen coding 
 
 ## Getting Started
 
-Install dependencies:
+Install dependencies (Node version from `.nvmrc`):
 
-\`\`\`bash
+```bash
 npm install
-\`\`\`
+```
 
 Run the development server:
 
-\`\`\`bash
+```bash
 npm run dev
-\`\`\`
+```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## Testing
 
-Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), unit, currency and date math (`unitConversion.ts`, `currency.ts`, `dateCalculation.ts`), converter keypad input (`numberInput.ts`), history storage (`calculatorHistory.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), the history bottom sheet (`BottomSheet`), and the calendar date picker (`DatePicker`). See `TESTING.md` for the full automated + manual testing checklist.
+Unit tests use [Vitest](https://vitest.dev): the expression evaluator, keypad input, unit, currency and date math, history storage, and components such as the `Calculator`, `PanelHistory`, `BottomSheet` and `DatePicker`. End-to-end tests use [Playwright](https://playwright.dev) with [axe-core](https://github.com/dequelabs/axe-core) on the production build, on desktop and mobile: every route, the main flows, layout at five widths and accessibility. See [`TESTING.md`](./TESTING.md) for the full list and the manual checklist.
 
-\`\`\`bash
-npx vitest run
-\`\`\`
-
-## Type Checking
-
-\`\`\`bash
-npx tsc --noEmit
-\`\`\`
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build && npm run test:e2e
+```
 
 ## Continuous Integration
 
-Every push and pull request to `main` or `dev` runs type checking, unit tests, and a production build via GitHub Actions (see `.github/workflows/ci.yml`).
+Every push and pull request to `dev`, `staging` or `main` runs lint, type checking, unit tests and a production build, then the Playwright suite on that build, via GitHub Actions (see `.github/workflows/ci.yml`).
 
 ## Project Structure
 
-\`\`\`
+```
 src/app/
   (app)/         # Mode pages (/, /scientific-calculator, …) sharing one layout that keeps the calculator mounted
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
@@ -79,7 +76,9 @@ src/app/
   _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
   _templates/    # App shell
   _utils/        # Core logic: expression engine, input, history, memory, units, currency, dates
-\`\`\`
+tests/e2e/       # Playwright end-to-end and accessibility tests
+docs/            # Release checklist, SEO notes, archived notes
+```
 
 Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-pressed`) rather than conditional class names.
 
@@ -93,8 +92,17 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 
 **Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release "message" <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
 
-`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`. Develop and test on `dev` (Vercel preview) first; run `release` + `deploy` only once `dev` is confirmed bug-free.
+`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`. Develop and test on `dev` (Vercel preview) first; run `release` + `deploy` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
 
-## Full Project Requirements
+## Documentation
 
-See [`PRD.md`](./PRD.md) for the complete product requirements document.
+| File | What it holds |
+|---|---|
+| [`PRD.md`](./PRD.md) | Product requirements |
+| [`DEVELOPMENT.md`](./DEVELOPMENT.md) | Setup, scripts, checks, branches, release, deploy, troubleshooting |
+| [`TESTING.md`](./TESTING.md) | Automated tests and the manual checklist |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Release notes |
+| [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md) | Checklist for the next release |
+| [`docs/SEO.md`](./docs/SEO.md) | Routes, metadata, structured data and what to update |
+| [`docs/history/`](./docs/history) | Archived notes, such as the v2 revamp |
+| `CLAUDE.md`, `NOTES.md` | Working rules for Claude |

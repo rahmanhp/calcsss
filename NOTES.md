@@ -9,6 +9,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Theming: Dark mode only (since 2.0.0)
 - Icons: Lite Icons (lite-icons-react)
 - Storage: Browser LocalStorage (calculation history, no backend)
+- Testing: Vitest (unit), Playwright + axe-core (end-to-end, accessibility)
 - Hosting: Vercel
 - Design: Figma
 
@@ -58,66 +59,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 
 ---
 
-## Deploy:
-
-`release` and `deploy` are now separate — `release` only bumps the version and tags `dev`; `deploy` only syncs branches and ships to production. Run `release` first, then `deploy`.
-
-```
-node deploy.js build
-node deploy.js push "fix:/feat:/feat!: commit message"
-node deploy.js release ["fix:/feat:/feat!: commit message"] [target-version]
-node deploy.js checkpoint ["fix:/feat:/feat!: commit message"]
-node deploy.js deploy ["fix:/feat:/feat!: commit message"]
-node deploy.js preview [target-version]
-```
-
-**`deploy` now checks Vercel login automatically** — if the CLI session is expired or missing, it triggers `vercel login` before continuing. No manual `whoami` check needed anymore.
-
-**Always run `preview` before `release`.** `scripts/prebump.js` decides the next full version and `commit-and-tag-version` always uses what it prints — its output **replaces** any `--release-as` flag (`lib/lifecycles/bump.js`). By default the version comes from the commits since the last tag: `fix:` → patch, `feat:` → minor, `!` or a `BREAKING CHANGE:` footer → major (anything else → patch). `preview` runs the same script, so it shows exactly what `release` will produce.
-
-If the previewed version isn't what you want, pass a target — a full version or a bump level. `deploy.js` hands it to `prebump.js` through the `RELEASE_AS` environment variable, which is the only override that a real release honors:
-
-```
-node deploy.js preview X.X.X        # or: major | minor | patch
-node deploy.js release "chore: release X.X.X" X.X.X
-```
-
-Branch flow: `dev` (daily work) → `checkpoint` buffers into `staging` → `deploy` merges `staging` into `main` + triggers Vercel. `release` never touches `staging`/`main`.
-
-**Working rule:** develop, fix and test only on `dev` (a push to `dev` only creates a Vercel preview — check it there). Only when `dev` is confirmed bug-free: `release` once, then `deploy` (which updates `staging` and `main` together). Fixes to a feature that hasn't reached production go into the pending release instead of a separate patch version. The `staging` branch must exist on the remote before first use:
-
-```
-git checkout -b staging
-git push -u origin staging
-git checkout dev
-```
-
-## Troubleshooting:
-
-**Vercel CLI session expired during `deploy`** — no manual action needed; `deploy` detects this via `vercel whoami` and automatically opens `vercel login` before continuing. If login itself fails (e.g. no network), just re-run:
-
-```
-node deploy.js deploy
-```
-
-The push to `main` already triggers Vercel's auto-deploy regardless — `vercel --yes` failing after login is non-fatal (wrapped in try/catch), just re-run manually if you need to force a CLI-triggered deploy.
-
-If `deploy` fails at the `git checkout main` step onward, `dev`/`staging` are already pushed safely and nothing else needs cleanup — just re-run `deploy`.
-
-**Version came out wrong** — `prebump.js` output always wins, so `--release-as` passed directly to `commit-and-tag-version` has no effect. Check `node deploy.js preview`, then either fix the commit types (`feat!:` / `BREAKING CHANGE:` for a major) or pass the target through `node deploy.js release "..." X.X.X` (sets `RELEASE_AS`). Also make sure `prebump.js` prints a full version number, never just a bump keyword.
-
-## Reset Version:
-
-```
-npm version 0.0.0 --no-git-tag-version
-for /f %i in ('git tag') do git push origin --delete %i
-for /f %i in ('git tag') do git tag -d %i
-node deploy.js deploy "chore: reset version to 0.0.0"
-```
-
-## Remove Build Folder & Cache:
-
-```
-Windows: rmdir /s /q .next
-Mac: rm -rf .next
-```
+## Development, release & deploy:
+- Setup, scripts, checks before pushing, branches, release/deploy commands, troubleshooting and version reset live in [DEVELOPMENT.md](DEVELOPMENT.md).
+- Release checklist: [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). SEO notes: [docs/SEO.md](docs/SEO.md). Finished notes are archived in `docs/history/`.
+- Calcsss is the reference setup for Rahman's other projects: keep its tooling, CI and docs structure clean enough to copy.
