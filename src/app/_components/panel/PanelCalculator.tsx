@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BackspaceIcon, CheckIcon, CopyIcon } from "lite-icons-react";
+import { BackspaceSolidIcon, CheckSolidIcon, CopySolidIcon } from "lite-icons-react";
 import { useKeyboardShortcuts } from "@/app/_hooks/useCalculatorButtonPress";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import { formatResultString } from "@/app/_utils/calculatorDisplay";
@@ -42,7 +42,7 @@ function CopyResultButton({ result }: { result: string | null }) {
   return (
     <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
-        icon={showCopied ? <CheckIcon /> : <CopyIcon />}
+        icon={showCopied ? <CheckSolidIcon /> : <CopySolidIcon />}
         label={showCopied ? "Copied" : "Copy result"}
         size="small"
         disabled={result === null}
@@ -129,7 +129,7 @@ export function PanelCalculator({
           <div className={styles.screenActions}>
             <TooltipTrigger label="Backspace">
               <ButtonIcon
-                icon={<BackspaceIcon />}
+                icon={<BackspaceSolidIcon />}
                 label="Backspace"
                 size="small"
                 disabled={!hasInput}

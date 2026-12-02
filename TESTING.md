@@ -19,7 +19,8 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 | Unit conversion (8 categories, temperature offsets) | `src/app/_utils/__tests__/unitConversion.test.ts` |
 | Converter keypad input (digits, `00`, `.`, `±`, backspace, digit cap) | `src/app/_utils/__tests__/numberInput.test.ts` |
 | Currency: rate cache freshness, Frankfurter fetch, cross rates | `src/app/_utils/__tests__/currency.test.ts` |
-| Date difference / add & subtract (month-end clamping) | `src/app/_utils/__tests__/dateCalculation.test.ts` |
+| Date difference / add & subtract (month-end clamping), calendar weeks | `src/app/_utils/__tests__/dateCalculation.test.ts` |
+| Date picker: Monday-first grid, keyboard navigation, month list, popover close and focus return | `src/app/_components/date-picker/__tests__/DatePicker.test.tsx` |
 | Release badge date, "Released N days ago", changelog categories | `src/app/_utils/__tests__/changelog.test.ts` |
 
 Run:
@@ -45,6 +46,8 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Currency: Frankfurter rates load at most once a day, the hint shows the API rate date ("Rates as of …"), offline falls back to saved rates labelled with their date
 - [ ] Date — Difference: `1 Jan 2026 → 2 Dec 2026` = 11 months, 1 day (335 days); "Today" fills the current date
 - [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
+- [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
+- [ ] Icons: clickable controls use the Solid style, the search field and empty state use Stroke; a pinned history entry shows a brand-colored pin
 
 ### 1b. Navigation & chrome (2.0.0)
 - [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode

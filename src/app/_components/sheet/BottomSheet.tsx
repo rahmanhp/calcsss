@@ -9,10 +9,12 @@ const DRAG_CLOSE_THRESHOLD_PX = 96;
 interface BottomSheetProps {
   title: string;
   onClose: () => void;
+  /** "auto" hugs short content (e.g. the date picker) instead of the fixed history height. */
+  size?: "fixed" | "auto";
   children: ReactNode | ((requestClose: () => void) => ReactNode);
 }
 
-export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
+export function BottomSheet({ title, onClose, size = "fixed", children }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDialogElement>(null);
   const dragStartYRef = useRef<number | null>(null);
   const dragOffsetRef = useRef(0);
@@ -94,6 +96,7 @@ export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
       className={styles.bottomSheet}
       aria-label={title}
       data-closing={isClosing}
+      data-size={size}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
     >

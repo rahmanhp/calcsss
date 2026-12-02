@@ -4,10 +4,15 @@ import {
   daysInMonth,
   diffDates,
   formatDifference,
+  formatFullDate,
   formatLongDate,
+  formatMonthYear,
+  getCalendarDays,
   formatWeeks,
   parseIsoDate,
+  shiftDays,
   todayIsoDate,
+  weekdayIndex,
 } from "@/app/_utils/dateCalculation";
 
 describe("diffDates", () => {
@@ -75,5 +80,32 @@ describe("date helpers", () => {
 
   it("builds today's ISO date in local time", () => {
     expect(todayIsoDate(new Date(2026, 11, 2, 23, 30))).toBe("2026-12-02");
+  });
+});
+
+describe("calendar helpers", () => {
+  it("lays out six Monday-first weeks with leading and trailing days", () => {
+    const days = getCalendarDays(2026, 12);
+    expect(days).toHaveLength(42);
+    expect(days[0]).toEqual({ iso: "2026-11-30", day: 30, isOutside: true });
+    expect(days[1]).toEqual({ iso: "2026-12-01", day: 1, isOutside: false });
+    expect(days[31]).toEqual({ iso: "2026-12-31", day: 31, isOutside: false });
+    expect(days[41]).toEqual({ iso: "2027-01-10", day: 10, isOutside: true });
+  });
+
+  it("starts on the 1st when a month begins on Monday", () => {
+    expect(getCalendarDays(2026, 6)[0]).toEqual({ iso: "2026-06-01", day: 1, isOutside: false });
+  });
+
+  it("shifts days across months and years, and finds the weekday", () => {
+    expect(shiftDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(shiftDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(weekdayIndex("2026-12-07")).toBe(0);
+    expect(weekdayIndex("2026-12-06")).toBe(6);
+  });
+
+  it("formats month titles and full dates", () => {
+    expect(formatMonthYear(2026, 12)).toBe("December 2026");
+    expect(formatFullDate("2026-12-02")).toBe("Wednesday, 2 December 2026");
   });
 });

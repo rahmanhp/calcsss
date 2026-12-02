@@ -1,17 +1,17 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { CalculatorIcon, CalendarIcon, FlaskIcon, MoneyIcon, RulerIcon } from "lite-icons-react";
+import { CalculatorSolidIcon, CalendarSolidIcon, FlaskSolidIcon, MoneySolidIcon, RulerSolidIcon } from "lite-icons-react";
 import { MODES, type CalculatorMode } from "@/app/_utils/modes";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./ModeRail.module.css";
 
 const MODE_ICONS: Record<CalculatorMode, ReactNode> = {
-  standard: <CalculatorIcon />,
-  scientific: <FlaskIcon />,
-  convert: <RulerIcon />,
-  currency: <MoneyIcon />,
-  date: <CalendarIcon />,
+  standard: <CalculatorSolidIcon />,
+  scientific: <FlaskSolidIcon />,
+  convert: <RulerSolidIcon />,
+  currency: <MoneySolidIcon />,
+  date: <CalendarSolidIcon />,
 };
 
 interface ModeRailProps {

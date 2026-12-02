@@ -22,7 +22,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 
 - **Five modes** — Standard, Scientific, Convert, Currency and Date, switched from the mode rail (`Alt+1`…`Alt+5`).
 - **Standard & Scientific** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
-- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates from [Frankfurter](https://frankfurter.dev) cached offline, and date difference / add & subtract.
+- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates from [Frankfurter](https://frankfurter.dev) cached offline, and date difference / add & subtract with a Monday-first calendar picker (popover on desktop, bottom sheet on tablet/phone).
 - **Evaluation with live preview** — the display shows the raw expression while typing with a dimmed `≈` preview; the result is committed only after `=`.
 - **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries (pinned entries stay), searchable, filterable, and reusable back into the active expression.
 - **Release badge** — the current version and release date sit next to the logo, with a "Released today / yesterday / N days ago" tooltip and a changelog dialog.
@@ -51,7 +51,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Testing
 
-Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), unit, currency and date math (`unitConversion.ts`, `currency.ts`, `dateCalculation.ts`), converter keypad input (`numberInput.ts`), history storage (`calculatorHistory.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), and the history bottom sheet (`BottomSheet`). See `TESTING.md` for the full automated + manual testing checklist.
+Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), unit, currency and date math (`unitConversion.ts`, `currency.ts`, `dateCalculation.ts`), converter keypad input (`numberInput.ts`), history storage (`calculatorHistory.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), the history bottom sheet (`BottomSheet`), and the calendar date picker (`DatePicker`). See `TESTING.md` for the full automated + manual testing checklist.
 
 \`\`\`bash
 npx vitest run

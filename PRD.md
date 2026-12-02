@@ -70,7 +70,8 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.6 Date
 - A segmented control switches between **Difference** and **Add / Subtract**.
-- Difference: From and To dates (native date picker + "Today" shortcut); the result shows years/months/days plus total days and weeks.
+- Difference: From and To dates (calendar date picker + "Today" shortcut); the result shows years/months/days plus total days and weeks.
+- **Date picker (2.0.0)**: the app's own calendar (no native `<input type="date">`). It opens as a popover under the field from 1024px up and in a `BottomSheet` below that, where the day cells stretch to fill the sheet. Weeks start on Monday and always show six rows; the month title switches to a month list (Days/Months views). The footer holds a "Today" pill and today's date. Keyboard: arrows move by day/week, PageUp/PageDown by month (Shift for a year), Home/End to the start/end of the week, Enter picks, Escape closes and returns focus to the field.
 - Add / Subtract: a start date, an Add/Subtract switch and Years/Months/Days steppers; the result shows the resulting date with weekday.
 
 ### 4.7 History

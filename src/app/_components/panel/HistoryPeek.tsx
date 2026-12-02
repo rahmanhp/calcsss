@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretUpIcon, ClockCounterClockwiseIcon } from "lite-icons-react";
+import { CaretUpSolidIcon, ClockCounterClockwiseSolidIcon } from "lite-icons-react";
 import { formatResultString } from "@/app/_utils/calculatorDisplay";
 import type { HistoryEntry } from "@/app/_utils/calculatorHistory";
 import styles from "./HistoryPeek.module.css";
@@ -15,14 +15,14 @@ export function HistoryPeek({ entries, onOpen }: HistoryPeekProps) {
   const latest = entries[0];
   return (
     <button type="button" className={`${styles.historyPeek} pressable`} aria-haspopup="dialog" onClick={onOpen}>
-      <ClockCounterClockwiseIcon className={styles.icon} aria-hidden="true" />
+      <ClockCounterClockwiseSolidIcon className={styles.icon} aria-hidden="true" />
       <span className={styles.text}>
         <span className={styles.label}>History{entries.length > 0 ? ` · ${entries.length}` : ""}</span>
         <span className={styles.latest}>
           {latest ? `Last: = ${formatResultString(latest.result)}` : "No calculations yet"}
         </span>
       </span>
-      <CaretUpIcon className={styles.caret} aria-hidden="true" />
+      <CaretUpSolidIcon className={styles.caret} aria-hidden="true" />
     </button>
   );
 }

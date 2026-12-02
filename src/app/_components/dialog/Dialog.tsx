@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CancelIcon } from "lite-icons-react";
+import { CancelSolidIcon } from "lite-icons-react";
 import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
 
@@ -70,7 +70,7 @@ export function Dialog({ title, subtitle, onClose, children }: DialogProps) {
           <h2 id="dialog-title" className={styles.title}>{title}</h2>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
-        <ButtonIcon icon={<CancelIcon />} label={`Close ${title}`} size="small" onClick={requestClose} />
+        <ButtonIcon icon={<CancelSolidIcon />} label={`Close ${title}`} size="small" onClick={requestClose} />
       </div>
       <div className={styles.content}>{children}</div>
     </dialog>

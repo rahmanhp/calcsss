@@ -22,6 +22,10 @@
     overlay 200ms allow-discrete;
 }
 
+.bottomSheet[data-size="auto"] {
+  height: auto;
+}
+
 .bottomSheet[open] {
   display: flex;
   transform: translateY(0);

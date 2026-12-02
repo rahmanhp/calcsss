@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowsChangeHorizontalIcon, ArrowsChangeVerticalIcon, BackspaceIcon, ChevronDownIcon } from "lite-icons-react";
+import { ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalSolidIcon, BackspaceSolidIcon, ChevronDownSolidIcon } from "lite-icons-react";
 import {
   convertCurrency,
   fetchLatestRates,
@@ -75,7 +75,7 @@ function ValueField({ side, isActive, value, options, selected, selectLabel, onA
               </option>
             ))}
           </select>
-          <ChevronDownIcon className={styles.selectIcon} aria-hidden="true" />
+          <ChevronDownSolidIcon className={styles.selectIcon} aria-hidden="true" />
         </label>
       </div>
       <button
@@ -105,7 +105,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
       <KeyCalculator keyBinding="8" onClick={() => onKey("8")}>8</KeyCalculator>
       <KeyCalculator keyBinding="9" onClick={() => onKey("9")}>9</KeyCalculator>
       <KeyCalculator variant="function" aria-label="Backspace" keyBinding="Backspace" onClick={() => onKey("Backspace")}>
-        <BackspaceIcon />
+        <BackspaceSolidIcon />
       </KeyCalculator>
       <KeyCalculator keyBinding="4" onClick={() => onKey("4")}>4</KeyCalculator>
       <KeyCalculator keyBinding="5" onClick={() => onKey("5")}>5</KeyCalculator>
@@ -125,7 +125,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
         keyBinding={["ArrowUp", "ArrowDown"]}
         onClick={onSwitchField}
       >
-        <ArrowsChangeVerticalIcon />
+        <ArrowsChangeVerticalSolidIcon />
       </KeyCalculator>
     </div>
   );
@@ -149,7 +149,7 @@ function ConverterLayout({ header, fromField, toField, onSwapUnits, swapLabel, h
       {fromField}
       <div className={styles.swapDivider}>
         <TooltipTrigger label={swapLabel}>
-          <ButtonIcon icon={<ArrowsChangeHorizontalIcon />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
+          <ButtonIcon icon={<ArrowsChangeHorizontalSolidIcon />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
         </TooltipTrigger>
       </div>
       {toField}

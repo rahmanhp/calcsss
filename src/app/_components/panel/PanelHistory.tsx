@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { CancelIcon, CheckIcon, CopyIcon, MagnifyingIcon, MathIcon, PinIcon, PinSolidIcon, TrashIcon } from "lite-icons-react";
+import { CancelSolidIcon, CheckSolidIcon, CopySolidIcon, MagnifyingIcon, MathIcon, PinSolidIcon, TrashSolidIcon } from "lite-icons-react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import {
@@ -117,7 +117,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
           <div className={styles.entryActions} data-pinned={entry.pinned === true}>
             <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
               <ButtonIcon
-                icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+                icon={isCopied ? <CheckSolidIcon /> : <CopySolidIcon />}
                 label={isCopied ? "Copied" : "Copy"}
                 size="small"
                 disabled={isCopied}
@@ -127,7 +127,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
             {onTogglePin && (
               <TooltipTrigger label={entry.pinned ? "Unpin" : "Pin"}>
                 <ButtonIcon
-                  icon={entry.pinned ? <PinSolidIcon /> : <PinIcon />}
+                  icon={<PinSolidIcon />}
                   label={entry.pinned ? "Unpin" : "Pin"}
                   size="small"
                   active={entry.pinned === true}
@@ -297,11 +297,11 @@ export function PanelHistory({
         </div>
         <div className={styles.headerActions}>
           <TooltipTrigger label={isEmpty ? "Nothing yet to delete" : "Delete all calculations"}>
-            <ButtonIcon icon={<TrashIcon />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
+            <ButtonIcon icon={<TrashSolidIcon />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
           </TooltipTrigger>
           {hasCloseButton && (
             <TooltipTrigger label="Close history">
-              <ButtonIcon icon={<CancelIcon />} label="Close history" size="small" onClick={onClose} />
+              <ButtonIcon icon={<CancelSolidIcon />} label="Close history" size="small" onClick={onClose} />
             </TooltipTrigger>
           )}
         </div>

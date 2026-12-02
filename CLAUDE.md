@@ -64,6 +64,8 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
   (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
+- Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
+  non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks.
 - Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Solid (`XSolidIcon`) inside clickable
   controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the

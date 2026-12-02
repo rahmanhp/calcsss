@@ -130,3 +130,64 @@ export function formatWeeks(totalDays: number): string {
 export function formatDayCount(totalDays: number): string {
   return plural(totalDays, "day");
 }
+
+const MONTHS_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+export interface CalendarDay {
+  iso: string;
+  day: number;
+  /** Falls in the previous or next month. */
+  isOutside: boolean;
+}
+
+/**
+ * The 42 days (6 weeks, Monday first) shown for a month. A fixed six rows keeps the
+ * picker the same height whichever month is shown.
+ */
+export function getCalendarDays(year: number, month: number): CalendarDay[] {
+  const firstWeekday = new Date(toUtcMs({ year, month, day: 1 })).getUTCDay();
+  const leadingDays = (firstWeekday + 6) % 7;
+  const start = toUtcMs({ year, month, day: 1 }) - leadingDays * DAY_MS;
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(start + index * DAY_MS);
+    const cellMonth = date.getUTCMonth() + 1;
+    return {
+      iso: toIsoDate({ year: date.getUTCFullYear(), month: cellMonth, day: date.getUTCDate() }),
+      day: date.getUTCDate(),
+      isOutside: cellMonth !== month,
+    };
+  });
+}
+
+/** Moves by whole days (negative goes back). */
+export function shiftDays(isoDate: string, days: number): string | null {
+  return addToDate(isoDate, { years: 0, months: 0, days });
+}
+
+/** Monday = 0 … Sunday = 6 */
+export function weekdayIndex(isoDate: string): number {
+  const parts = parseIsoDate(isoDate);
+  if (!parts) return 0;
+  return (new Date(toUtcMs(parts)).getUTCDay() + 6) % 7;
+}
+
+/** "December 2026" */
+export function formatMonthYear(year: number, month: number): string {
+  return `${MONTHS_LONG[month - 1]} ${year}`;
+}
+
+/** "Dec" */
+export function formatMonthShort(month: number): string {
+  return MONTHS_SHORT[month - 1];
+}
+
+/** "Wednesday, 2 December 2026", for screen readers. */
+export function formatFullDate(isoDate: string): string {
+  const parts = parseIsoDate(isoDate);
+  if (!parts) return "";
+  const weekday = new Date(toUtcMs(parts)).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  return `${weekday}, ${parts.day} ${MONTHS_LONG[parts.month - 1]} ${parts.year}`;
+}

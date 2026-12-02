@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { ClockCounterClockwiseIcon } from "lite-icons-react";
+import { ClockCounterClockwiseSolidIcon } from "lite-icons-react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import {
@@ -342,7 +342,7 @@ export default function Calculator({
             {isNarrowViewport && (
               <TooltipTrigger label="Open history">
                 <ButtonIcon
-                  icon={<ClockCounterClockwiseIcon />}
+                  icon={<ClockCounterClockwiseSolidIcon />}
                   label="Open history"
                   size="small"
                   aria-haspopup="dialog"

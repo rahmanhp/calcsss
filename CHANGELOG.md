@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * A new dark look with cleaner icons and a calmer layout
 * One smart bracket key opens and closes brackets for you, and Backspace now sits in the display
+* Pick dates from a new calendar that starts on Monday: jump between months, choose a month from a list, or tap Today — on phones it opens from the bottom of the screen
 * History is grouped by day, and long results shrink to fit
 * On tablets and phones, Changelog and Support move into a menu
 * The light theme, Send Feedback and the top-bar search have been removed

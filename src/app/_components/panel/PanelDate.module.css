@@ -50,16 +50,27 @@
   transition: border-color 150ms ease-in-out;
 }
 
-.dateField:focus-within {
+.dateField:focus-within,
+.dateField[data-active="true"] {
   border-color: var(--color-border-brand);
 }
 
 .dateFieldMain {
   min-width: 0;
+  flex: 1;
+  padding: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
   cursor: pointer;
+}
+
+.dateFieldMain:focus-visible {
+  outline: none;
 }
 
 .fieldLabel {
@@ -108,8 +119,7 @@
   }
 }
 
-.pickerWrap {
-  position: relative;
+.pickerButton {
   width: 36px;
   height: 36px;
   display: inline-flex;
@@ -117,34 +127,46 @@
   justify-content: center;
   border-radius: var(--radius-control);
   color: var(--color-icon-neutral-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
 }
 
-.pickerWrap:hover {
-  background: var(--color-fg-neutral-secondary);
-}
-
-.pickerIcon {
+.pickerButton > svg {
   width: 18px;
   height: 18px;
 }
 
-/* The native date input sits invisibly on top of the icon so tapping it opens the picker. */
-.picker {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  color-scheme: dark;
+@media (hover: hover) and (pointer: fine) {
+  .pickerButton:hover {
+    background: var(--color-fg-neutral-secondary);
+    color: var(--color-icon-neutral-primary);
+  }
 }
 
-.picker::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
+.dateField[data-active="true"] .pickerButton {
+  color: var(--color-icon-brand-primary);
+}
+
+.sheetPicker {
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheetTitle {
+  color: var(--color-text-neutral-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
 }
 
 .stepper {

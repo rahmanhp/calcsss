@@ -1,12 +1,17 @@
 "use client";
 
-import { useId, useState } from "react";
-import { CalendarIcon, MinusIcon, PlusIcon } from "lite-icons-react";
+import { useCallback, useId, useRef, useState } from "react";
+import { CalendarSolidIcon, CancelSolidIcon, MinusSolidIcon, PlusSolidIcon } from "lite-icons-react";
+import { ButtonIcon } from "@/app/_components/button";
+import { DatePicker, DatePickerPopover } from "@/app/_components/date-picker";
+import { BottomSheet } from "@/app/_components/sheet";
+import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import {
   addToDate,
   diffDates,
   formatDayCount,
   formatDifference,
+  formatFullDate,
   formatLongDate,
   formatWeeks,
   todayIsoDate,
@@ -45,19 +50,32 @@ function SegmentedControl<T extends string>({ label, value, options, onChange }:
 interface DateFieldProps {
   label: string;
   value: string;
-  isHighlighted?: boolean;
   onChange: (value: string) => void;
 }
 
-function DateField({ label, value, isHighlighted = false, onChange }: DateFieldProps) {
-  const inputId = useId();
+function DateField({ label, value, onChange }: DateFieldProps) {
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const isNarrowViewport = useIsNarrowViewport();
   const today = todayIsoDate();
+  const closePicker = useCallback(() => setIsPickerOpen(false), []);
+  const pickerLabel = /date$/i.test(label) ? label : `${label} date`;
+
   return (
-    <div className={styles.dateField} data-highlighted={isHighlighted}>
-      <label htmlFor={inputId} className={styles.dateFieldMain}>
+    <div ref={fieldRef} className={styles.dateField} data-active={isPickerOpen}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.dateFieldMain}
+        aria-haspopup="dialog"
+        aria-expanded={isPickerOpen}
+        aria-label={`${label}: ${formatFullDate(value)}. Choose a date`}
+        onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
+      >
         <span className={styles.fieldLabel}>{label}</span>
         <span className={styles.dateText}>{formatLongDate(value)}</span>
-      </label>
+      </button>
       <div className={styles.dateActions}>
         <button
           type="button"
@@ -68,18 +86,42 @@ function DateField({ label, value, isHighlighted = false, onChange }: DateFieldP
         >
           Today
         </button>
-        <span className={styles.pickerWrap}>
-          <CalendarIcon className={styles.pickerIcon} aria-hidden="true" />
-          <input
-            id={inputId}
-            type="date"
-            className={styles.picker}
-            value={value}
-            aria-label={`${label}: pick a date`}
-            onChange={(event) => event.target.value && onChange(event.target.value)}
-          />
+        {/* Mouse/touch shortcut to the same picker; keyboard users reach it through the field. */}
+        <span className={`${styles.pickerButton} pressable`} aria-hidden="true" onClick={() => triggerRef.current?.click()}>
+          <CalendarSolidIcon />
         </span>
       </div>
+      {isPickerOpen && !isNarrowViewport && (
+        <DatePickerPopover
+          label={pickerLabel}
+          value={value}
+          anchorRef={fieldRef}
+          returnFocusRef={triggerRef}
+          onSelect={onChange}
+          onClose={closePicker}
+        />
+      )}
+      {isPickerOpen && isNarrowViewport && (
+        <BottomSheet title={pickerLabel} size="auto" onClose={closePicker}>
+          {(requestClose) => (
+            <div className={styles.sheetPicker}>
+              <div className={styles.sheetHeader}>
+                <h2 className={styles.sheetTitle}>{label}</h2>
+                <ButtonIcon icon={<CancelSolidIcon />} label={`Close ${pickerLabel.toLowerCase()}`} size="small" onClick={requestClose} />
+              </div>
+              <DatePicker
+                value={value}
+                layout="sheet"
+                autoFocus
+                onSelect={(isoDate) => {
+                  onChange(isoDate);
+                  requestClose();
+                }}
+              />
+            </div>
+          )}
+        </BottomSheet>
+      )}
     </div>
   );
 }
@@ -105,7 +147,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           disabled={value <= 0}
           onClick={() => onChange(clamp(value - 1))}
         >
-          <MinusIcon />
+          <MinusSolidIcon />
         </button>
         <input
           id={inputId}
@@ -125,7 +167,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}
         >
-          <PlusIcon />
+          <PlusSolidIcon />
         </button>
       </div>
     </div>
