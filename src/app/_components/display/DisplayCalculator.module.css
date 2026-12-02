@@ -1,16 +1,14 @@
 .display {
   position: relative;
   width: 100%;
-  max-height: 78px;
-  min-height: 78px;
-  padding: 16px 0;
+  min-height: 108px;
+  padding-top: 8px;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
   gap: 8px;
-  border-radius: 8px;
-  background: var(--color-fg-neutral-primary);
   overflow: hidden;
 }
 
@@ -23,8 +21,7 @@
   z-index: 1;
   width: 16px;
   height: 100%;
-  background: linear-gradient(to right, var(--color-fg-neutral-primary), transparent);
-  opacity: 1;
+  background: linear-gradient(to right, var(--color-bg-inset), transparent);
   pointer-events: none;
 }
 
@@ -35,12 +32,12 @@
 
 .row {
   width: 100%;
-  padding: 0 8px;
+  padding: 0 4px;
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   overflow: hidden;
   white-space: nowrap;
   text-align: right;
@@ -53,31 +50,34 @@
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 24px;
-  line-height: 100%;
+  font-size: 36px;
+  line-height: 44px;
 }
 
 .rowHistory {
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 14px;
-  line-height: 100%;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .result {
-  padding: 0 8px;
+  max-width: 100%;
+  padding: 0 4px;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 24px;
-  line-height: 100%;
+  font-size: 56px;
+  line-height: 64px;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
 .resultExiting {
   position: absolute;
   right: 0;
-  bottom: 16px;
+  bottom: 0;
 }
 
 .value {
@@ -92,6 +92,19 @@
   color: var(--color-text-brand-primary);
 }
 
-.rowHistory > .operator {
-  color: var(--color-text-brand-secondary);
+@media (max-width: 425px) {
+  .rowActive {
+    font-size: 30px;
+    line-height: 38px;
+  }
+
+  .rowHistory {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .result {
+    font-size: 44px;
+    line-height: 52px;
+  }
 }

@@ -206,6 +206,18 @@ export function applyCalculatorInput(tokens: CalcToken[], value: string): Calcul
         return { tokens: insertBeforeTrailingPercent(tokens, hasPercent, { type: "number", value }) };
       }
 
+      if (value === "()") {
+        const opens = tokens.filter((token) => token.type === "function" || token.type === "lparen").length;
+        const closes = tokens.filter((token) => token.type === "rparen").length;
+        const last = tokens[tokens.length - 1];
+        const canClose =
+          opens > closes &&
+          !!last &&
+          (last.type === "number" || last.type === "constant" || last.type === "rparen" || last.type === "postfix");
+        return canClose
+          ? { tokens: [...tokens, { type: "rparen", value: ")" }] }
+          : { tokens: [...tokens, { type: "lparen", value: "(" }] };
+      }
       if (value === "(") return { tokens: [...tokens, { type: "lparen", value: "(" }] };
       if (value === ")") return { tokens: [...tokens, { type: "rparen", value: ")" }] };
       if (value === "π" || value === "e") return { tokens: [...tokens, { type: "constant", value }] };

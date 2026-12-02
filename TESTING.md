@@ -13,6 +13,14 @@ Testing approach is split into two: **automated** (unit tests via Vitest) and **
 | Pointer Events pressed-state (shared hook) | `src/app/_hooks/__tests__/usePressableState.test.ts` |
 | History entry reuse + per-entry pressed state (`HistoryEntryRow`), close button visibility | `src/app/_components/panel/__tests__/PanelHistory.test.tsx` |
 | History bottom sheet open/close (render prop, Escape, backdrop, scroll lock) | `src/app/_components/sheet/__tests__/BottomSheet.test.tsx` |
+| Tooltip trigger (hover/focus only, no tap) | `src/app/_components/tooltip/__tests__/TooltipTrigger.test.tsx` |
+| History storage: pin, trim (pinned kept), search, filters, day labels | `src/app/_utils/__tests__/calculatorHistory.test.ts` |
+| Mode list, routes, `Alt` shortcuts | `src/app/_utils/__tests__/modes.test.ts` |
+| Unit conversion (8 categories, temperature offsets) | `src/app/_utils/__tests__/unitConversion.test.ts` |
+| Converter keypad input (digits, `00`, `.`, `±`, backspace, digit cap) | `src/app/_utils/__tests__/numberInput.test.ts` |
+| Currency: rate cache freshness, Frankfurter fetch, cross rates | `src/app/_utils/__tests__/currency.test.ts` |
+| Date difference / add & subtract (month-end clamping) | `src/app/_utils/__tests__/dateCalculation.test.ts` |
+| Release badge date, "Released N days ago", changelog categories | `src/app/_utils/__tests__/changelog.test.ts` |
 
 Run:
 
@@ -25,8 +33,9 @@ npm run test:watch
 
 ### 1. Calculation (cross-check against unit tests)
 All button behavior is already covered by the unit tests above. This manual check is only a sanity check on the rendered output (not re-deriving the logic):
-- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE, Backspace, %, ±
-- [ ] Scientific mode: x², x³, x^y, n!, √, 1/x, EXP
+- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (display icon + key), %, ±
+- [ ] Smart `( )` key: opens a bracket, closes it once there is something to close; `(` / `)` keys still work
+- [ ] Scientific mode: x², x^y, n!, √, 1/x, EXP (x³ is gone)
 - [ ] Memory: MS stores a value → MR recalls it → MC clears it (MR/MC disabled while memory is empty)
 - [ ] Ans appears after `=`, can be reused in a new expression
 - [ ] Deg/Rad: `sin(90)` in Deg = `1`, gives a different result after switching to Rad
@@ -38,12 +47,19 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
 
 ### 1b. Navigation & chrome (2.0.0)
-- [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the panel header shows the selected mode name; the last mode is restored on reload
+- [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode
 - [ ] Release badge shows `vX.Y.Z • D Mon YYYY` from `package.json` / `CHANGELOG.md`; tooltip says "Released today / yesterday / N days ago" on hover and keyboard focus only
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
-- [ ] ≤768px: hamburger opens the menu (Changelog, Support This), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
-- [ ] History search (`/` focuses it), filters All / Pinned / Today, pin survives the 25-entry trim, empty state shows when there is no history
+- [ ] ≤768px: hamburger opens the menu (Changelog, Support), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
+- [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
+- [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools
+
+### 1c. SEO (2.0.0)
+- [ ] View source of each mode page: own `<title>`, description, canonical, one `<h1>`, two `application/ld+json` scripts
+- [ ] The guide (steps, tables, FAQ, links to other tools) is in the server HTML, not only after JavaScript runs
+- [ ] `/sitemap.xml` lists all five pages; `/robots.txt` points to it
+- [ ] Google Rich Results Test passes for the FAQ and breadcrumbs
 
 ### 2. Animation (visual check, browser)
 Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `PanelHistory.tsx`).
@@ -73,6 +89,6 @@ Physical device or DevTools device emulation:
 
 ### 5. Responsive visual
 Manually resize the browser window / use a real device:
-- [ ] `Link` (incl. inside `LinkDialog`), `Snackbar`, mode rail buttons, unit pickers, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
+- [ ] `Link`, navbar menu items, mode rail buttons, converter keypad, and History `entryExpression`/`result` rows never stay stuck in pressed state after tap-and-drag-away
 - [ ] Tooltip on `entryExpression`/`result` and other `TooltipTrigger` usages doesn't pop up on tap (only on hover or keyboard Tab focus)
 - [ ] History `entryExpression`/`result` background feedback (`[data-pressed="true"]`) releases correctly, no stuck highlight after tap

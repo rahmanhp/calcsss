@@ -1,0 +1,391 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowsChangeHorizontalIcon, ArrowsChangeVerticalIcon, BackspaceIcon, ChevronDownIcon } from "lite-icons-react";
+import {
+  convertCurrency,
+  fetchLatestRates,
+  getCurrencyCodes,
+  getCurrencyFractionDigits,
+  getCurrencyName,
+  isRatesFresh,
+  loadCachedRates,
+  type CurrencyRates,
+} from "@/app/_utils/currency";
+import { formatShortDate } from "@/app/_utils/changelog";
+import { applyNumberInput, formatComputedNumber, formatNumberInput, parseNumberInput } from "@/app/_utils/numberInput";
+import {
+  convertUnit,
+  getUnit,
+  getUnitCategory,
+  roundForDisplay,
+  UNIT_CATEGORIES,
+  type UnitCategoryId,
+} from "@/app/_utils/unitConversion";
+import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
+import { TooltipTrigger } from "@/app/_components/tooltip";
+import styles from "./PanelConverter.module.css";
+
+type Side = "from" | "to";
+
+const CONVERTER_STORAGE_KEY = "calcsss-converter";
+const CURRENCY_PAIR_STORAGE_KEY = "calcsss-currency-pair";
+
+function readJson<T>(key: string): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage blocked: the choice just isn't remembered.
+  }
+}
+
+interface ValueFieldProps {
+  side: Side;
+  isActive: boolean;
+  value: string;
+  options: { value: string; label: string }[];
+  selected: string;
+  selectLabel: string;
+  onActivate: () => void;
+  onSelect: (value: string) => void;
+}
+
+function ValueField({ side, isActive, value, options, selected, selectLabel, onActivate, onSelect }: ValueFieldProps) {
+  const label = side === "from" ? "From" : "To";
+  return (
+    <div className={styles.field} data-active={isActive}>
+      <div className={styles.fieldTop}>
+        <span className={styles.fieldLabel}>{label}</span>
+        <label className={styles.select}>
+          <span className="visually-hidden">{selectLabel}</span>
+          <select value={selected} onChange={(event) => onSelect(event.target.value)}>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDownIcon className={styles.selectIcon} aria-hidden="true" />
+        </label>
+      </div>
+      <button
+        type="button"
+        className={styles.fieldValue}
+        aria-label={`${label} value: ${value}${isActive ? " (typing here)" : ". Type here"}`}
+        aria-pressed={isActive}
+        onClick={onActivate}
+      >
+        <span className={styles.fieldValueText}>{value}</span>
+        {isActive && <span className={styles.caret} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
+interface ConverterKeypadProps {
+  allowsNegative: boolean;
+  onKey: (key: string) => void;
+  onSwitchField: () => void;
+}
+
+function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeypadProps) {
+  return (
+    <div className={styles.keypad}>
+      <KeyCalculator keyBinding="7" onClick={() => onKey("7")}>7</KeyCalculator>
+      <KeyCalculator keyBinding="8" onClick={() => onKey("8")}>8</KeyCalculator>
+      <KeyCalculator keyBinding="9" onClick={() => onKey("9")}>9</KeyCalculator>
+      <KeyCalculator variant="function" aria-label="Backspace" keyBinding="Backspace" onClick={() => onKey("Backspace")}>
+        <BackspaceIcon />
+      </KeyCalculator>
+      <KeyCalculator keyBinding="4" onClick={() => onKey("4")}>4</KeyCalculator>
+      <KeyCalculator keyBinding="5" onClick={() => onKey("5")}>5</KeyCalculator>
+      <KeyCalculator keyBinding="6" onClick={() => onKey("6")}>6</KeyCalculator>
+      <KeyCalculator variant="function" aria-label="C" title="Clear (Esc)" keyBinding={["Escape", "Delete"]} onClick={() => onKey("C")}>C</KeyCalculator>
+      <KeyCalculator keyBinding="1" onClick={() => onKey("1")}>1</KeyCalculator>
+      <KeyCalculator keyBinding="2" onClick={() => onKey("2")}>2</KeyCalculator>
+      <KeyCalculator keyBinding="3" onClick={() => onKey("3")}>3</KeyCalculator>
+      <KeyCalculator variant="function" aria-label="±" title="Change sign" disabled={!allowsNegative} keyBinding="-" onClick={() => onKey("±")}>±</KeyCalculator>
+      <KeyCalculator aria-label="Double zero" onClick={() => onKey("00")}>00</KeyCalculator>
+      <KeyCalculator keyBinding="0" onClick={() => onKey("0")}>0</KeyCalculator>
+      <KeyCalculator aria-label="." keyBinding={[".", ","]} onClick={() => onKey(".")}>.</KeyCalculator>
+      <KeyCalculator
+        variant="function"
+        aria-label="Switch field"
+        title="Type in the other field (↑ / ↓)"
+        keyBinding={["ArrowUp", "ArrowDown"]}
+        onClick={onSwitchField}
+      >
+        <ArrowsChangeVerticalIcon />
+      </KeyCalculator>
+    </div>
+  );
+}
+
+interface ConverterLayoutProps {
+  header?: ReactNode;
+  fromField: ReactNode;
+  toField: ReactNode;
+  onSwapUnits: () => void;
+  swapLabel: string;
+  hint: ReactNode;
+  meta?: ReactNode;
+  keypad: ReactNode;
+}
+
+function ConverterLayout({ header, fromField, toField, onSwapUnits, swapLabel, hint, meta, keypad }: ConverterLayoutProps) {
+  return (
+    <div className={styles.panelConverter}>
+      {header}
+      {fromField}
+      <div className={styles.swapDivider}>
+        <TooltipTrigger label={swapLabel}>
+          <ButtonIcon icon={<ArrowsChangeHorizontalIcon />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
+        </TooltipTrigger>
+      </div>
+      {toField}
+      <div className={styles.hintRow}>
+        <p className={styles.hint} aria-live="polite">{hint}</p>
+        {meta}
+      </div>
+      {keypad}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Convert */
+
+interface StoredConverter {
+  category: UnitCategoryId;
+  units: Partial<Record<UnitCategoryId, { from: string; to: string }>>;
+}
+
+export function PanelUnitConverter({ initialValue }: { initialValue?: string | null }) {
+  const [stored, setStored] = useState<StoredConverter>(
+    () => readJson<StoredConverter>(CONVERTER_STORAGE_KEY) ?? { category: "length", units: {} }
+  );
+  const [activeSide, setActiveSide] = useState<Side>("from");
+  const [input, setInput] = useState(initialValue ?? "1");
+
+  const category = getUnitCategory(stored.category);
+  const pair = stored.units[category.id] ?? { from: category.defaultFrom, to: category.defaultTo };
+  const fromUnit = getUnit(category, pair.from);
+  const toUnit = getUnit(category, pair.to);
+  const sourceUnit = activeSide === "from" ? fromUnit : toUnit;
+  const targetUnit = activeSide === "from" ? toUnit : fromUnit;
+  const converted = convertUnit(parseNumberInput(input), sourceUnit, targetUnit);
+  const convertedText = roundForDisplay(converted);
+  const formattedConverted = /e/.test(convertedText) ? convertedText : formatNumberInput(convertedText);
+
+  const update = (next: StoredConverter) => {
+    setStored(next);
+    writeJson(CONVERTER_STORAGE_KEY, next);
+  };
+
+  const setPair = (nextPair: { from: string; to: string }) =>
+    update({ ...stored, units: { ...stored.units, [category.id]: nextPair } });
+
+  const handleCategory = (id: UnitCategoryId) => {
+    update({ ...stored, category: id });
+    setActiveSide("from");
+    setInput("1");
+  };
+
+  const handleSwitchField = () => {
+    setInput(convertedText.includes("e") ? "0" : convertedText);
+    setActiveSide((side) => (side === "from" ? "to" : "from"));
+  };
+
+  const options = category.units.map((unit) => ({ value: unit.id, label: `${unit.name} · ${unit.symbol}` }));
+  const oneUnit = roundForDisplay(convertUnit(1, fromUnit, toUnit), 6);
+  const typedText = formatNumberInput(input);
+
+  return (
+    <ConverterLayout
+      header={
+        <div className={styles.categories} role="radiogroup" aria-label="Unit category">
+          {UNIT_CATEGORIES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={item.id === category.id}
+              className={`${styles.chip} pressable`}
+              onClick={() => handleCategory(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      }
+      fromField={
+        <ValueField
+          side="from"
+          isActive={activeSide === "from"}
+          value={activeSide === "from" ? typedText : formattedConverted}
+          options={options}
+          selected={fromUnit.id}
+          selectLabel="From unit"
+          onActivate={() => activeSide !== "from" && handleSwitchField()}
+          onSelect={(id) => setPair({ from: id, to: toUnit.id })}
+        />
+      }
+      toField={
+        <ValueField
+          side="to"
+          isActive={activeSide === "to"}
+          value={activeSide === "to" ? typedText : formattedConverted}
+          options={options}
+          selected={toUnit.id}
+          selectLabel="To unit"
+          onActivate={() => activeSide !== "to" && handleSwitchField()}
+          onSelect={(id) => setPair({ from: fromUnit.id, to: id })}
+        />
+      }
+      swapLabel="Swap units"
+      onSwapUnits={() => setPair({ from: toUnit.id, to: fromUnit.id })}
+      hint={`1 ${fromUnit.symbol} = ${oneUnit} ${toUnit.symbol}`}
+      keypad={
+        <ConverterKeypad
+          allowsNegative={category.allowsNegative}
+          onKey={(key) => setInput((value) => applyNumberInput(value, key, category.allowsNegative))}
+          onSwitchField={handleSwitchField}
+        />
+      }
+    />
+  );
+}
+
+/* ----------------------------------------------------------------- Currency */
+
+type RatesStatus = "loading" | "ready" | "stale" | "error";
+
+export function PanelCurrencyConverter({ initialValue }: { initialValue?: string | null }) {
+  const [pair, setPairState] = useState<{ from: string; to: string }>(
+    () => readJson<{ from: string; to: string }>(CURRENCY_PAIR_STORAGE_KEY) ?? { from: "USD", to: "IDR" }
+  );
+  const [rates, setRates] = useState<CurrencyRates | null>(() => loadCachedRates());
+  const [status, setStatus] = useState<RatesStatus>(() => {
+    const cached = loadCachedRates();
+    return isRatesFresh(cached) ? "ready" : "loading";
+  });
+  const [activeSide, setActiveSide] = useState<Side>("from");
+  const [input, setInput] = useState(initialValue ?? "1");
+  const [retryTick, setRetryTick] = useState(0);
+
+  useEffect(() => {
+    if (isRatesFresh(loadCachedRates())) return;
+    let isCancelled = false;
+    fetchLatestRates()
+      .then((latest) => {
+        if (isCancelled) return;
+        setRates(latest);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (isCancelled) return;
+        setStatus(loadCachedRates() ? "stale" : "error");
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [retryTick]);
+
+  const codes = useMemo(() => getCurrencyCodes(rates), [rates]);
+  const options = codes.map((code) => ({ value: code, label: `${code} · ${getCurrencyName(code)}` }));
+
+  const setPair = (next: { from: string; to: string }) => {
+    setPairState(next);
+    writeJson(CURRENCY_PAIR_STORAGE_KEY, next);
+  };
+
+  const sourceCode = activeSide === "from" ? pair.from : pair.to;
+  const targetCode = activeSide === "from" ? pair.to : pair.from;
+  const converted = rates ? convertCurrency(parseNumberInput(input), sourceCode, targetCode, rates) : null;
+  const targetDigits = getCurrencyFractionDigits(targetCode);
+  const convertedText = converted === null ? "—" : formatComputedNumber(converted, targetDigits);
+  const typedText = formatNumberInput(input);
+
+  const handleSwitchField = () => {
+    if (converted !== null) setInput(converted.toFixed(targetDigits).replace(/\.?0+$/, "") || "0");
+    setActiveSide((side) => (side === "from" ? "to" : "from"));
+  };
+
+  let hint: string;
+  if (!rates) {
+    hint = status === "error" ? "Rates unavailable — check your connection." : "Loading today's rates…";
+  } else {
+    const rate = convertCurrency(1, pair.from, pair.to, rates);
+    if (rate === null) {
+      hint = "No rate for this pair.";
+    } else if (rate < 1) {
+      hint = `1 ${pair.to} = ${formatComputedNumber(1 / rate, getCurrencyFractionDigits(pair.from) || 2)} ${pair.from}`;
+    } else {
+      hint = `1 ${pair.from} = ${formatComputedNumber(rate, 4)} ${pair.to}`;
+    }
+  }
+
+  const meta = (
+    <p className={styles.meta} data-status={status}>
+      {rates && <time dateTime={rates.date}>Rates as of {formatShortDate(rates.date)}</time>}
+      {status === "stale" && <span> · offline</span>}
+      {(status === "error" || status === "stale") && (
+        <button type="button" className={styles.retry} onClick={() => {
+          setStatus("loading");
+          setRetryTick((tick) => tick + 1);
+        }}>
+          Retry
+        </button>
+      )}
+    </p>
+  );
+
+  return (
+    <ConverterLayout
+      fromField={
+        <ValueField
+          side="from"
+          isActive={activeSide === "from"}
+          value={activeSide === "from" ? typedText : convertedText}
+          options={options}
+          selected={pair.from}
+          selectLabel="From currency"
+          onActivate={() => activeSide !== "from" && handleSwitchField()}
+          onSelect={(code) => setPair({ from: code, to: pair.to })}
+        />
+      }
+      toField={
+        <ValueField
+          side="to"
+          isActive={activeSide === "to"}
+          value={activeSide === "to" ? typedText : convertedText}
+          options={options}
+          selected={pair.to}
+          selectLabel="To currency"
+          onActivate={() => activeSide !== "to" && handleSwitchField()}
+          onSelect={(code) => setPair({ from: pair.from, to: code })}
+        />
+      }
+      swapLabel="Swap currencies"
+      onSwapUnits={() => setPair({ from: pair.to, to: pair.from })}
+      hint={hint}
+      meta={meta}
+      keypad={
+        <ConverterKeypad
+          allowsNegative={false}
+          onKey={(key) => setInput((value) => applyNumberInput(value, key, false))}
+          onSwitchField={handleSwitchField}
+        />
+      }
+    />
+  );
+}

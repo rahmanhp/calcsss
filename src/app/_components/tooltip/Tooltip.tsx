@@ -3,11 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./Tooltip.module.css";
 
-type TooltipTheme = "light" | "dark";
-
 interface TooltipProps {
   message: string;
-  theme?: TooltipTheme;
 }
 
 interface TooltipBoxSize {
@@ -17,7 +14,7 @@ interface TooltipBoxSize {
 
 const LABEL_TRANSITION_MS = 150;
 
-export function Tooltip({ message, theme = "dark" }: TooltipProps) {
+export function Tooltip({ message }: TooltipProps) {
   const [displayMessage, setDisplayMessage] = useState(message);
   const [isFading, setIsFading] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,7 +56,7 @@ export function Tooltip({ message, theme = "dark" }: TooltipProps) {
   }, [displayMessage]);
 
   return (
-    <div ref={boxRef} className={styles.tooltip} data-theme={theme} role="tooltip">
+    <div ref={boxRef} className={styles.tooltip} role="tooltip">
       <span className={styles.label} data-fading={isFading}>{displayMessage}</span>
     </div>
   );

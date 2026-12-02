@@ -4,10 +4,6 @@ html {
   height: 100%;
 }
 
-[data-theme-switching="true"] * {
-  transition: none !important;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -21,8 +17,8 @@ html {
 }
 
 ::selection {
-  background-color: var(--color-bg-neutral-inverse);
-  color: var(--color-text-neutral-inverse-primary);
+  background-color: var(--color-fg-brand-primary);
+  color: var(--color-text-neutral-primary);
 }
 
 .pressable {
@@ -58,4 +54,28 @@ main {
   display: flex;
   flex-direction: column;
   height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

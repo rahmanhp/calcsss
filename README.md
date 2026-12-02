@@ -30,6 +30,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Copy to clipboard** — copy the current result or any history entry.
 - **Dark mode** — a single dark theme since 2.0.0.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
+- **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ.
 - **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; on tablet & mobile (≤768px) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 
 ## Getting Started
@@ -50,7 +51,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Testing
 
-Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), and the history bottom sheet (`BottomSheet`). See `TESTING.md` for the full automated + manual testing checklist.
+Unit tests are written with [Vitest](https://vitest.dev), covering the core expression evaluator (`calculatorEngine.ts`), token/button input handling (`calculatorInput.ts`), unit, currency and date math (`unitConversion.ts`, `currency.ts`, `dateCalculation.ts`), converter keypad input (`numberInput.ts`), history storage (`calculatorHistory.ts`), the `Calculator` pattern (memory, Ans, Deg/Rad, INV mode), the responsive breakpoint hook (`useIsNarrowViewport`), the shared pressed-state hook (`usePressableState`), history entry reuse behavior (`PanelHistory`), and the history bottom sheet (`BottomSheet`). See `TESTING.md` for the full automated + manual testing checklist.
 
 \`\`\`bash
 npx vitest run
@@ -70,14 +71,17 @@ Every push and pull request to `main` or `dev` runs type checking, unit tests, a
 
 \`\`\`
 src/app/
+  (app)/         # Mode pages (/, /scientific-calculator, …) sharing one layout that keeps the calculator mounted
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
-  _foundations/   # Design tokens: raw color palette, typography
-  _patterns/       # Page-level composed sections (e.g. Calculator)
-  _templates/    # Page templates
-  _utils/            # Core logic: expression engine, input handling, history, memory
+  _content/      # SEO copy per mode and metadata / JSON-LD builders
+  _foundations/  # Design tokens: raw color palette, typography
+  _hooks/        # Shared hooks (pressed state, keyboard shortcuts, breakpoints)
+  _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
+  _templates/    # App shell
+  _utils/        # Core logic: expression engine, input, history, memory, units, currency, dates
 \`\`\`
 
-Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-theme`) rather than conditional class names.
+Each component follows the same shape: functional component, its own CSS Module, and a barrel `index.ts` export. Styling variants are driven by `data-*` attributes (e.g. `data-pressed`) rather than conditional class names.
 
 ## Versioning & Release
 

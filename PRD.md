@@ -38,6 +38,12 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
   - Clicking buttons on the calculator UI
 - Both input methods write to the same expression.
 
+### 4.1b Keypad (2.0.0)
+- One smart `( )` key: it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
+- Backspace moved into the display as an icon button (next to Copy) and stays on the Backspace key; CE is on the Delete key.
+- Scientific keys sit in four compact rows above the main grid: `sin cos tan π` / `ln log √ x²` / `xʸ e n! EXP` / `INV DEG 1/x Ans`. `x³` is removed (use `xʸ`).
+- The display shows status chips: `DEG`/`RAD` and `INV` in Scientific, `M` with the stored value when memory is not empty.
+
 ### 4.2 Evaluation Behavior
 - **Lazy evaluation**: while the user types/clicks, the display only shows the raw expression (e.g. `12 + 8 * 2`) — not yet calculated.
 - The result only appears after the user presses `=` (either by click or the Enter key on keyboard).
@@ -48,7 +54,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 ### 4.3 Mode Switching
 - **Mode rail (2.0.0)**: five icon buttons (Standard, Scientific, Convert, Currency, Date) — a vertical rail left of the calculator on desktop/laptop, a horizontal bar above it on tablet/mobile. It is a `tablist`; arrow keys move between modes and `Alt+1` … `Alt+5` jump to a mode. Each button has a tooltip with the mode name and shortcut.
 - The labelled mode tabs from v1 are gone: the panel header shows only the selected mode's name.
-- The selected mode is remembered in LocalStorage.
+- **URL per mode (2.0.0)**: each mode has its own page — `/` (Standard), `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`. Switching modes updates the URL without a reload (the calculator stays mounted), and the mode always comes from the URL, so links and search results open the right tool. The v1 LocalStorage mode key is removed.
 - Memory keys (MC MR M+ M− MS) and the display apply to Standard and Scientific only.
 
 ### 4.4 Convert
@@ -57,7 +63,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - Numeric keypad: digits, `00`, `.`, backspace, `C`, `±` (only where negatives make sense, e.g. Temperature), swap.
 
 ### 4.5 Currency
-- Same layout as Convert; unit pickers list currencies by code and name, with search.
+- Same layout as Convert; the pickers list currencies by code and name (e.g. `USD · US Dollar`). The default pair is USD → IDR and the last pair is remembered.
 - Rates come from [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev/v1`): free, no API key, official reference rates published once per working day. They are fetched client-side (no backend), cached in LocalStorage, and refetched at most once a day.
 - The hint shows the rate and the rate date returned by the API (`date` field), e.g. "Rates as of 1 Dec 2026" — never the time the app fetched it. Offline, the last saved rates are used and labelled with their date.
 
@@ -71,7 +77,8 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side above 768px; history is always visible and matches the calculator's height.
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
-- **Empty state**: "No calculations yet" with a short explanation.
+- **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.
+- **Empty state**: "No calculations yet" with a short explanation; a search or filter with no results shows "No matches".
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
 - **Responsive behavior (tablet & mobile, ≤768px)**: a single calculator column with a History peek bar (latest result) under it. The peek bar or the history button in the panel header opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
@@ -80,18 +87,29 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Dark mode only (2.0.0)**: the light theme, the theme toggle and the pre-hydration theme script are removed. `color-scheme: dark` is set on the root.
 
 ### 4.9 Navbar, version & changelog
-- Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support This. Send Feedback and the navbar search are removed.
-- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support This — a popover under the button on tablet, a full-width panel under the navbar with a backdrop on mobile. The icon turns into X while open; it closes via X, Escape, outside tap or choosing an item, and focus returns to the button. The footer holds no links.
+- Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support. Send Feedback and the navbar search are removed.
+- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a popover under the button on tablet, a full-width panel under the navbar with a backdrop on mobile. The icon turns into X while open; it closes via X, Escape, outside tap or choosing an item, and focus returns to the button. The footer holds no links.
 - Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
 - Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
 - Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.
+- The v1 update-notice card, the single-page notice and the snackbar are removed; the release badge and changelog replace the update notice.
+
+### 4.10 SEO & content (2.0.0)
+- Every mode page has its own title, description, keywords, canonical URL, Open Graph and Twitter tags, aimed at searches like "online calculator", "scientific calculator", "unit converter", "currency converter" and "date calculator".
+- Structured data (JSON-LD): `WebApplication` and `FAQPage` on every page, plus `WebSite` on `/` and `BreadcrumbList` on the sub-pages.
+- Under the calculator, each page has a server-rendered guide: an H1, intro, how-to steps, features, reference tables, keyboard shortcuts, an FAQ (`<details>`) and links to the other tools. The copy lives in `src/app/_content/modeContent.ts`.
+- `sitemap.xml` lists all five pages; unknown URLs return a real 404 page (noindex) with links to every tool.
+
+### 4.11 LocalStorage keys
+- `calcsss-history`, `calcsss-memory` (v1), plus `calcsss-converter` (Convert category and units), `calcsss-currency-pair` and `calcsss-currency-rates` (cached Frankfurter response) since 2.0.0.
+- Removed v1 keys are cleaned up on load: `calcsss-history-open`, `calcsss-calculator-mode`, `calcsss-theme`, `calcsss-last-seen-version`.
 
 ## 5. Non-Functional / Technical Considerations
 
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support This live in the navbar (in the hamburger menu on ≤768px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
+- **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support live in the navbar (in the hamburger menu on ≤768px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
 
 ## 6. Out of Scope
 

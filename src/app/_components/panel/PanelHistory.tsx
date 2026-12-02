@@ -3,13 +3,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { Check, Copy, MathOperations, Trash, X } from "@phosphor-icons/react";
+import { CancelIcon, CheckIcon, CopyIcon, MagnifyingIcon, MathIcon, PinIcon, PinSolidIcon, TrashIcon } from "lite-icons-react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
-import { formatFullTimestamp, formatRelativeTime, HISTORY_LIMIT, type HistoryEntry } from "@/app/_utils/calculatorHistory";
+import {
+  filterHistory,
+  findOverflowEntryId,
+  formatFullTimestamp,
+  formatRelativeTime,
+  getHistoryDayLabel,
+  HISTORY_LIMIT,
+  type HistoryEntry,
+  type HistoryFilter,
+} from "@/app/_utils/calculatorHistory";
 import { stringToTokens } from "@/app/_utils/calculatorToken";
 import { MOTION_DURATION } from "@/app/_utils/motion";
-import { ButtonIcon, ButtonIconHelper } from "@/app/_components/button";
+import { ButtonIcon } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
 
@@ -22,80 +31,105 @@ interface PanelHistoryProps {
   onClose?: () => void;
   onClearHistory: () => void;
   onUseValue: (value: string) => void;
+  onTogglePin?: (id: string) => void;
   onOverflowSettled: () => void;
 }
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
+const FILTERS: { id: HistoryFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "pinned", label: "Pinned" },
+  { id: "today", label: "Today" },
+];
 
 interface HistoryEntryRowProps {
   entry: HistoryEntry;
+  dayLabel: string | null;
   isCopied: boolean;
   onUseValue: (value: string) => void;
   onCopy: (entry: HistoryEntry) => void;
+  onTogglePin?: (id: string) => void;
 }
 
-function HistoryEntryRow({ entry, isCopied, onUseValue, onCopy }: HistoryEntryRowProps) {
+function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogglePin }: HistoryEntryRowProps) {
   const { pressableProps: expressionPressableProps } = usePressableProps<HTMLDivElement>();
   const { pressableProps: resultPressableProps } = usePressableProps<HTMLDivElement>();
 
+  const activateOnKey = (value: string) => (event: React.KeyboardEvent) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onUseValue(value);
+    }
+  };
+
   return (
-    <li className={styles.entry}>
-      <div className={styles.entryRow}>
-        <TooltipTrigger label="Reuse this expression">
-          <div
-            className={`${styles.entryExpression} pressable`}
-            role="button"
-            tabIndex={0}
-            aria-label="Reuse this expression"
-            onClick={() => onUseValue(entry.expression)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onUseValue(entry.expression);
-              }
-            }}
-            {...expressionPressableProps}
-          >
-            {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
-              <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
-                {token.text}
-              </span>
-            ))}
+    <li className={styles.entry} data-entry-id={entry.id}>
+      {dayLabel && <p className={styles.dayLabel}>{dayLabel}</p>}
+      <div className={styles.entryBody}>
+        <div className={styles.entryValues}>
+          <TooltipTrigger label="Reuse this expression">
+            <div
+              className={`${styles.entryExpression} pressable`}
+              role="button"
+              tabIndex={0}
+              aria-label="Reuse this expression"
+              onClick={() => onUseValue(entry.expression)}
+              onKeyDown={activateOnKey(entry.expression)}
+              {...expressionPressableProps}
+            >
+              {tokensToDisplayTokens(stringToTokens(entry.expression)).map((token, index) => (
+                <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
+                  {token.text}
+                </span>
+              ))}
+            </div>
+          </TooltipTrigger>
+          <div className={styles.resultRow}>
+            <span className={styles.equals} aria-hidden="true">=</span>
+            <TooltipTrigger label="Reuse this result">
+              <div
+                className={`${styles.result} pressable`}
+                role="button"
+                tabIndex={0}
+                aria-label="Reuse this result"
+                onClick={() => onUseValue(entry.result)}
+                onKeyDown={activateOnKey(entry.result)}
+                {...resultPressableProps}
+              >
+                {formatResultString(entry.result)}
+              </div>
+            </TooltipTrigger>
           </div>
-        </TooltipTrigger>
-        <div className={styles.equals}>=</div>
-        <TooltipTrigger label="Reuse this result">
-          <div
-            className={`${styles.result} pressable`}
-            role="button"
-            tabIndex={0}
-            aria-label="Reuse this result"
-            onClick={() => onUseValue(entry.result)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onUseValue(entry.result);
-              }
-            }}
-            {...resultPressableProps}
-          >
-            {formatResultString(entry.result)}
+        </div>
+        <div className={styles.entryMeta}>
+          <div className={styles.entryActions} data-pinned={entry.pinned === true}>
+            <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
+              <ButtonIcon
+                icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+                label={isCopied ? "Copied" : "Copy"}
+                size="small"
+                disabled={isCopied}
+                onClick={() => onCopy(entry)}
+              />
+            </TooltipTrigger>
+            {onTogglePin && (
+              <TooltipTrigger label={entry.pinned ? "Unpin" : "Pin"}>
+                <ButtonIcon
+                  icon={entry.pinned ? <PinSolidIcon /> : <PinIcon />}
+                  label={entry.pinned ? "Unpin" : "Pin"}
+                  size="small"
+                  active={entry.pinned === true}
+                  aria-pressed={entry.pinned === true}
+                  onClick={() => onTogglePin(entry.id)}
+                />
+              </TooltipTrigger>
+            )}
           </div>
-        </TooltipTrigger>
-      </div>
-      <div className={styles.entryFooter}>
-        <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
-          <ButtonIconHelper
-            icon={isCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
-            label={isCopied ? "Copied" : "Copy"}
-            disabled={isCopied}
-            onClick={() => onCopy(entry)}
-          />
-        </TooltipTrigger>
-        <TooltipTrigger label={formatFullTimestamp(entry.timestamp)}>
-          <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp)}</span>
-        </TooltipTrigger>
+          <TooltipTrigger label={formatFullTimestamp(entry.timestamp)}>
+            <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp)}</span>
+          </TooltipTrigger>
+        </div>
       </div>
     </li>
   );
@@ -108,23 +142,47 @@ export function PanelHistory({
   onClose,
   onClearHistory,
   onUseValue,
+  onTogglePin,
   onOverflowSettled,
 }: PanelHistoryProps) {
-  const [, forceRerender] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<HistoryFilter>("all");
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const swapRef = useRef<HTMLDivElement>(null);
   const [renderEntries, setRenderEntries] = useState<HistoryEntry[]>(entries);
   const isFirstRenderRef = useRef(true);
   const isEmpty = entries.length === 0;
+  const isFiltering = query.trim() !== "" || filter !== "all";
   const previousIsEmptyRef = useRef(isEmpty);
 
   useEffect(() => {
     if (entries.length === 0) return;
-    const interval = setInterval(() => forceRerender((tick) => tick + 1), RELATIVE_TIME_REFRESH_MS);
+    const interval = setInterval(() => setNow(Date.now()), RELATIVE_TIME_REFRESH_MS);
     return () => clearInterval(interval);
   }, [entries.length]);
+
+  // "/" focuses the search, like on most sites with a search field.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
+      const input = searchRef.current;
+      if (!input || !input.isConnected || input.offsetParent === null) return;
+      // In the bottom sheet the search lives inside the open dialog; on desktop no dialog may be open.
+      const openDialog = document.querySelector("dialog[open]");
+      if (openDialog && !openDialog.contains(input)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      input.focus();
+    };
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
+  }, []);
 
   useLayoutEffect(() => {
     if (isFirstRenderRef.current) {
@@ -133,27 +191,28 @@ export function PanelHistory({
       return;
     }
 
-    if (!canAnimate) {
+    const overflowId = findOverflowEntryId(entries);
+
+    if (!canAnimate || isFiltering) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- renderEntries trails entries so the Flip enter/overflow animation can measure the old list first.
-      setRenderEntries(entries.slice(0, HISTORY_LIMIT));
-      if (entries.length > HISTORY_LIMIT) onOverflowSettled();
+      setRenderEntries(overflowId ? entries.filter((entry) => entry.id !== overflowId) : entries);
+      if (overflowId) onOverflowSettled();
       return;
     }
 
     const listNode = listRef.current;
     if (!listNode) {
-      setRenderEntries(entries.slice(0, HISTORY_LIMIT));
+      setRenderEntries(entries);
+      if (overflowId) onOverflowSettled();
       return;
     }
 
-    const state = Flip.getState(listNode.children);
-    const hasOverflow = entries.length > HISTORY_LIMIT;
+    const state = Flip.getState(listNode.querySelectorAll("li[data-entry-id]"));
     setRenderEntries(entries);
 
     requestAnimationFrame(() => {
-      const targets = listRef.current?.children;
+      const targets = listRef.current?.querySelectorAll("li[data-entry-id]");
       if (!targets) return;
-
       const gapValue = parseFloat(getComputedStyle(listNode).rowGap || "0");
 
       Flip.from(state, {
@@ -168,19 +227,21 @@ export function PanelHistory({
           ),
       });
 
-      if (hasOverflow) {
-        const excessNode = listRef.current?.lastElementChild;
+      if (overflowId) {
+        const excessNode = listRef.current?.querySelector(`li[data-entry-id="${overflowId}"]`);
         if (excessNode) {
           gsap.to(excessNode, {
-            y: excessNode.getBoundingClientRect().height + gapValue,
             opacity: 0,
             duration: MOTION_DURATION,
             ease: "none",
             onComplete: onOverflowSettled,
           });
+        } else {
+          onOverflowSettled();
         }
       }
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- filter changes swap the list instantly; only new entries animate.
   }, [entries, onOverflowSettled, canAnimate]);
 
   useEffect(() => {
@@ -209,59 +270,124 @@ export function PanelHistory({
     copiedTimerRef.current = setTimeout(() => setCopiedId(null), COPIED_RESET_MS);
   };
 
+  const visibleEntries = isFiltering ? filterHistory(renderEntries, query, filter) : renderEntries;
+  const dayLabels = visibleEntries.map((entry) => getHistoryDayLabel(entry.timestamp, now));
+
   return (
-    <div className={styles.panelHistory}>
+    <section className={styles.panelHistory} aria-labelledby="history-title">
       <div className={styles.header}>
-        <h2 className={styles.title}>History</h2>
+        <div className={styles.titleGroup}>
+          <h2 id="history-title" className={styles.title}>History</h2>
+          {!isEmpty && (
+            <span className={styles.count} aria-label={`${entries.length} entries`}>
+              {Math.min(entries.length, HISTORY_LIMIT)}
+            </span>
+          )}
+        </div>
         <div className={styles.headerActions}>
-          <TooltipTrigger label={entries.length === 0 ? "Nothing yet to delete" : "Delete all calculations"}>
-            <ButtonIcon
-              icon={<Trash weight="regular" />}
-              label="Clear history"
-              size="small"
-              disabled={entries.length === 0}
-              onClick={onClearHistory}
-            />
+          <TooltipTrigger label={isEmpty ? "Nothing yet to delete" : "Delete all calculations"}>
+            <ButtonIcon icon={<TrashIcon />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
           </TooltipTrigger>
           {hasCloseButton && (
             <TooltipTrigger label="Close history">
-              <ButtonIcon
-                icon={<X weight="regular" />}
-                label="Close history"
-                size="small"
-                onClick={onClose}
-              />
+              <ButtonIcon icon={<CancelIcon />} label="Close history" size="small" onClick={onClose} />
             </TooltipTrigger>
           )}
         </div>
       </div>
+      {!isEmpty && (
+        <div className={styles.tools}>
+          <label className={styles.search}>
+            <MagnifyingIcon className={styles.searchIcon} aria-hidden="true" />
+            <span className="visually-hidden">Search history</span>
+            <input
+              ref={searchRef}
+              type="search"
+              className={styles.searchInput}
+              placeholder="Search expressions or results"
+              value={query}
+              autoComplete="off"
+              enterKeyHint="search"
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setQuery("");
+                }
+              }}
+            />
+            {!query && <kbd className={styles.searchKbd} aria-hidden="true">/</kbd>}
+          </label>
+          <div className={styles.filters} role="group" aria-label="Filter history">
+            {FILTERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`${styles.chip} pressable`}
+                aria-pressed={filter === item.id}
+                onClick={() => setFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={styles.contentWrapper}>
         {isEmpty ? (
           <div ref={swapRef} className={styles.emptyState}>
-            <MathOperations className={styles.emptyIcon} weight="regular" aria-hidden="true" />
+            <MathIcon className={styles.emptyIcon} aria-hidden="true" />
             <div className={styles.emptyInfo}>
               <p className={styles.emptyTitle}>No calculations yet</p>
-              <p className={styles.emptyCaption}>Go make your first calculation.</p>
+              <p className={styles.emptyCaption}>Results from Standard and Scientific show up here.</p>
             </div>
           </div>
         ) : (
           <div ref={swapRef} className={styles.content}>
             <div className={styles.contentScroll}>
-            <ul ref={listRef} className={styles.list}>
-              {renderEntries.map((entry) => (
-                <HistoryEntryRow
-                  key={entry.id}
-                  entry={entry}
-                  isCopied={copiedId === entry.id}
-                  onUseValue={onUseValue}
-                  onCopy={handleCopy}
-                />
-              ))}
-            </ul>
+              {visibleEntries.length === 0 ? (
+                <div className={styles.noMatches} role="status">
+                  <p className={styles.emptyTitle}>{filter === "pinned" && !query ? "No pinned calculations" : "No matches"}</p>
+                  <p className={styles.emptyCaption}>
+                    {filter === "pinned" && !query
+                      ? "Pin a calculation to keep it past the 25-entry limit."
+                      : "Try another number or clear the filter."}
+                  </p>
+                  <button
+                    type="button"
+                    className={`${styles.chip} pressable`}
+                    onClick={() => {
+                      setQuery("");
+                      setFilter("all");
+                    }}
+                  >
+                    Show all
+                  </button>
+                </div>
+              ) : (
+                <ul ref={listRef} className={styles.list}>
+                  {visibleEntries.map((entry, index) => {
+                    const dayLabel = dayLabels[index];
+                    const showDayLabel = index === 0 || dayLabel !== dayLabels[index - 1];
+                    return (
+                      <HistoryEntryRow
+                        key={entry.id}
+                        entry={entry}
+                        dayLabel={showDayLabel ? dayLabel : null}
+                        isCopied={copiedId === entry.id}
+                        onUseValue={onUseValue}
+                        onCopy={handleCopy}
+                        onTogglePin={onTogglePin}
+                      />
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
-        </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

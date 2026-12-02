@@ -1,71 +1,107 @@
-.list {
+.timeline {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  gap: 16px;
+  gap: 32px;
   list-style: none;
 }
 
 .entry {
-  padding: 12px;
+  position: relative;
+  padding-left: 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-radius: 8px;
-  background-color: var(--color-fg-neutral-secondary);
+}
+
+.dot {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-fg-neutral-quaternary);
+}
+
+.entry[data-latest="true"] .dot {
+  background: var(--color-fg-brand-primary);
 }
 
 .entryHeader {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
 .version {
   color: var(--color-text-neutral-primary);
-  font-family: var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 16px;
-  line-height: 100%;
+  line-height: 20px;
 }
 
 .date {
-  color: var(--color-text-neutral-secondary);
+  color: var(--color-text-neutral-tertiary);
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 100%;
+  font-size: 13px;
+  line-height: 16px;
 }
 
-.categoryGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.latest {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fg-brand-tertiary);
+  color: var(--color-text-brand-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
 }
 
 .category {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .categoryName {
-  color: var(--color-text-neutral-secondary);
-  font-family: var(--font-sans);
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 14px;
-  line-height: 125%;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.categoryName[data-tone="new"] {
+  color: var(--color-text-brand-primary);
+}
+
+.categoryName[data-tone="fixed"] {
+  color: var(--color-text-success);
 }
 
 .changes {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  list-style: none;
+}
+
+.changes > li {
+  position: relative;
   padding-left: 16px;
-  list-style: disc;
-  color: var(--color-text-neutral-primary);
+  color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
-  font-weight: 400;
   font-size: 14px;
-  line-height: 125%;
+  line-height: 20px;
+}
+
+.changes > li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--color-text-neutral-quaternary);
 }

@@ -1,4 +1,4 @@
-import type { ChangelogEntry } from "@/app/_utils/changelog";
+import { formatShortDate, getCategoryTone, type ChangelogEntry } from "@/app/_utils/changelog";
 import styles from "./ListChangelog.module.css";
 
 interface ListChangelogProps {
@@ -7,27 +7,30 @@ interface ListChangelogProps {
 
 export function ListChangelog({ entries }: ListChangelogProps) {
   return (
-    <ul className={styles.list}>
-      {entries.map((entry) => (
-        <li key={entry.version} className={styles.entry}>
+    <ol className={styles.timeline}>
+      {entries.map((entry, entryIndex) => (
+        <li key={entry.version} className={styles.entry} data-latest={entryIndex === 0}>
+          <span className={styles.dot} aria-hidden="true" />
           <div className={styles.entryHeader}>
-            <span className={styles.version}>Version {entry.version}</span>
-            <span className={styles.date}>{entry.date}</span>
+            <h3 className={styles.version}>v{entry.version}</h3>
+            <time className={styles.date} dateTime={entry.isoDate}>{formatShortDate(entry.isoDate)}</time>
+            {entryIndex === 0 && <span className={styles.latest}>Latest</span>}
           </div>
-          <div className={styles.categoryGroup}>
-            {entry.categories.map((category, categoryIndex) => (
+          {entry.categories.map((category, categoryIndex) => {
+            const { label, tone } = getCategoryTone(category.name);
+            return (
               <div key={`${entry.version}-${categoryIndex}`} className={styles.category}>
-                <span className={styles.categoryName}>{category.name}:</span>
+                <h4 className={styles.categoryName} data-tone={tone}>{label}</h4>
                 <ul className={styles.changes}>
                   {category.changes.map((change, changeIndex) => (
                     <li key={`${entry.version}-${categoryIndex}-${changeIndex}`}>{change}</li>
                   ))}
                 </ul>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

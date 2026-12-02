@@ -1,34 +1,37 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import styles from "./ButtonIcon.module.css";
 
-type ButtonIconTheme = "light" | "dark";
-type ButtonIconSize = "large" | "medium" | "small";
+type ButtonIconSize = "large" | "small";
+type ButtonIconVariant = "ghost" | "outline";
 
 interface ButtonIconProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   icon: ReactNode;
   label: string;
-  theme?: ButtonIconTheme;
-  inverse?: boolean;
   size?: ButtonIconSize;
-  disabled?: boolean;
+  variant?: ButtonIconVariant;
+  /** Brand-colored icon, e.g. a pinned entry. */
+  active?: boolean;
 }
 
-export function ButtonIcon({
-  icon,
-  label,
-  theme = "dark",
-  inverse = false,
-  size = "large",
-  disabled = false,
-  onPointerDown,
-  onPointerUp,
-  onPointerLeave,
-  onPointerCancel,
-  ...props
-}: ButtonIconProps) {
+export const ButtonIcon = forwardRef<HTMLButtonElement, ButtonIconProps>(function ButtonIcon(
+  {
+    icon,
+    label,
+    size = "large",
+    variant = "ghost",
+    active = false,
+    disabled = false,
+    onPointerDown,
+    onPointerUp,
+    onPointerLeave,
+    onPointerCancel,
+    ...props
+  },
+  ref
+) {
   const { pressableProps } = usePressableProps<HTMLButtonElement>({
     onPointerDown,
     onPointerUp,
@@ -38,12 +41,13 @@ export function ButtonIcon({
 
   return (
     <button
+      ref={ref}
       type="button"
       className={`${styles.buttonIcon} pressable`}
       aria-label={label}
-      data-theme={theme}
-      data-inverse={inverse}
       data-size={size}
+      data-variant={variant}
+      data-active={active}
       disabled={disabled}
       {...pressableProps}
       {...props}
@@ -51,4 +55,4 @@ export function ButtonIcon({
       {icon}
     </button>
   );
-}
+});

@@ -290,3 +290,32 @@ describe("applyCalculatorInput - unrecognized input", () => {
     expect(applyCalculatorInput(tokens, "unknown-key").tokens).toEqual(tokens);
   });
 });
+
+describe("applyCalculatorInput - smart parentheses key", () => {
+  it("opens a bracket at the start or after an operator", () => {
+    expect(applyCalculatorInput([], "()").tokens).toEqual([{ type: "lparen", value: "(" }]);
+    const afterOperator = applyCalculatorInput([{ type: "number", value: "2" }, { type: "operator", value: "×" }], "()");
+    expect(afterOperator.tokens.at(-1)).toEqual({ type: "lparen", value: "(" });
+  });
+
+  it("closes an open bracket after a number", () => {
+    const open = [
+      { type: "lparen", value: "(" },
+      { type: "number", value: "3" },
+    ] as Parameters<typeof applyCalculatorInput>[0];
+    expect(applyCalculatorInput(open, "()").tokens.at(-1)).toEqual({ type: "rparen", value: ")" });
+  });
+
+  it("closes a function bracket after a number", () => {
+    const fn = [
+      { type: "function", value: "sin(" },
+      { type: "number", value: "90" },
+    ] as Parameters<typeof applyCalculatorInput>[0];
+    expect(applyCalculatorInput(fn, "()").tokens.at(-1)).toEqual({ type: "rparen", value: ")" });
+  });
+
+  it("opens a new bracket when everything is already closed (implicit multiply is left to the engine)", () => {
+    const closed = [{ type: "number", value: "3" }] as Parameters<typeof applyCalculatorInput>[0];
+    expect(applyCalculatorInput(closed, "()").tokens.at(-1)).toEqual({ type: "lparen", value: "(" });
+  });
+});

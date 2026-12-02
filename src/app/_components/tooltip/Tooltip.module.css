@@ -1,11 +1,10 @@
 .tooltip {
   width: auto;
   height: auto;
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-border-neutral-inverse-tertiary);
   border-radius: 8px;
   background: var(--color-fg-neutral-inverse-primary);
   overflow: hidden;
@@ -16,7 +15,7 @@
   color: var(--color-text-neutral-inverse-primary);
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 100%;
   white-space: nowrap;
   opacity: 1;

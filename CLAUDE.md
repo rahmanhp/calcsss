@@ -45,22 +45,27 @@ Product requirements: see [PRD.md](PRD.md). Manual QA checklist: see [TESTING.md
 - TypeScript is pinned to `~6.0` because typescript-eslint (via eslint-config-next) does
   not support TypeScript 7 yet; upgrading TypeScript breaks `npm run lint`.
 
-## v2 UI (2.0.0 — designed, coding pending)
+## v2 UI (2.0.0 — coded on `dev`, pending release)
 
 - Dark mode only: no light theme, no theme toggle, no pre-hydration theme script.
 - Five modes on a mode rail (Standard, Scientific, Convert, Currency, Date): vertical rail left of
   the calculator on desktop/laptop, horizontal bar above it on tablet/mobile. The panel header
-  shows only the selected mode name (`ModeHeader`), replacing v1's labelled mode tabs.
+  shows only the selected mode name, replacing v1's labelled mode tabs. Each mode has its own route
+  (`/`, `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) under
+  `src/app/(app)/`; the mode comes from the URL, not LocalStorage.
 - Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
   is always visible and matches the calculator's height. Tablet/mobile (≤768px): single column,
   `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
   closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
   shortcuts pause while any `<dialog>` is open.
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
-  N days ago"), Changelog, Support This. Send Feedback, the navbar search and the theme toggle are
+  N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
   removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
   (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used.
+- SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
+  guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
+  `sitemap.ts` when adding a route.
 - Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in

@@ -1,21 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Backspace, Calculator, Check, ClockCounterClockwise, Copy, Flask } from "@phosphor-icons/react";
+import { BackspaceIcon, CheckIcon, CopyIcon } from "lite-icons-react";
+import { useKeyboardShortcuts } from "@/app/_hooks/useCalculatorButtonPress";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
+import { formatResultString } from "@/app/_utils/calculatorDisplay";
+import { formatMemoryValue } from "@/app/_utils/calculatorMemory";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
-import { ButtonIcon, ButtonCalculatorScientific, ButtonCalculatorStandard } from "@/app/_components/button";
+import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
 import { DisplayCalculator } from "@/app/_components/display";
-import { Dropdown, DropdownCategory, DropdownGroup, DropdownItem, DropdownItemGroup } from "@/app/_components/dropdown";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelCalculator.module.css";
-
-export type CalculatorMode = "standard" | "scientific";
-
-const MODE_LABEL: Record<CalculatorMode, string> = {
-  standard: "Standard",
-  scientific: "Scientific",
-};
 
 function CopyResultButton({ result }: { result: string | null }) {
   const [copiedResult, setCopiedResult] = useState<string | null>(null);
@@ -35,7 +30,7 @@ function CopyResultButton({ result }: { result: string | null }) {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => setCopiedResult(null), 1500);
     } catch {
-
+      // Clipboard blocked (permissions, insecure context): nothing to confirm.
     }
   };
 
@@ -47,7 +42,7 @@ function CopyResultButton({ result }: { result: string | null }) {
   return (
     <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
-        icon={showCopied ? <Check weight="bold" /> : <Copy weight="regular" />}
+        icon={showCopied ? <CheckIcon /> : <CopyIcon />}
         label={showCopied ? "Copied" : "Copy result"}
         size="small"
         disabled={result === null}
@@ -58,10 +53,11 @@ function CopyResultButton({ result }: { result: string | null }) {
 }
 
 interface PanelCalculatorProps {
-  mode: CalculatorMode;
-  hasHistoryButton: boolean;
+  mode: "standard" | "scientific";
   tokens: CalcToken[];
   result: string | null;
+  /** What "=" would return right now; shown dimmed, never committed. */
+  preview: string | null;
   reuseSignal: number;
   clearSignal: number;
   clearType: "C" | "CE" | "Backspace" | null;
@@ -71,16 +67,22 @@ interface PanelCalculatorProps {
   invMode: boolean;
   lastAnswer: number | null;
   memory: number;
-  onModeChange: (mode: CalculatorMode) => void;
-  onOpenHistory: () => void;
   onInput: (value: string) => void;
 }
 
+const MEMORY_KEYS = [
+  { value: "MC", label: "Memory clear", needsMemory: true },
+  { value: "MR", label: "Memory recall", needsMemory: true },
+  { value: "M+", label: "Memory add", needsMemory: false },
+  { value: "M−", label: "Memory subtract", needsMemory: false },
+  { value: "MS", label: "Memory store", needsMemory: false },
+];
+
 export function PanelCalculator({
   mode,
-  hasHistoryButton,
   tokens,
   result,
+  preview,
   reuseSignal,
   clearSignal,
   clearType,
@@ -90,134 +92,123 @@ export function PanelCalculator({
   invMode,
   lastAnswer,
   memory,
-  onModeChange,
-  onOpenHistory,
   onInput,
 }: PanelCalculatorProps) {
+  const isScientific = mode === "scientific";
+  const hasInput = tokens.length > 0 || result !== null;
+
+  // Keys without a visible key of their own.
+  useKeyboardShortcuts({
+    Backspace: () => onInput("Backspace"),
+    Delete: () => onInput("CE"),
+    "(": () => onInput("("),
+    ")": () => onInput(")"),
+    "^": () => onInput("x^y"),
+    x: () => onInput("×"),
+  });
+
+  const showPreview = result === null && preview !== null;
+
   return (
     <div className={styles.panelCalculator}>
-      <div className={styles.header}>
-        <Dropdown label={MODE_LABEL[mode]}>
-          <DropdownGroup>
-            <DropdownCategory>Calculator</DropdownCategory>
-            <DropdownItemGroup>
-              <DropdownItem
-                icon={<Calculator size={16} weight="regular" />}
-                selected={mode === "standard"}
-                onClick={() => onModeChange("standard")}
-              >
-                Standard
-              </DropdownItem>
-              <DropdownItem
-                icon={<Flask size={16} weight="regular" />}
-                selected={mode === "scientific"}
-                onClick={() => onModeChange("scientific")}
-              >
-                Scientific
-              </DropdownItem>
-            </DropdownItemGroup>
-          </DropdownGroup>
-        </Dropdown>
-        <div className={styles.headerActions}>
-          <CopyResultButton result={result} />
-          {hasHistoryButton && (
-            <TooltipTrigger label="Open history">
+      <div className={styles.screen}>
+        <div className={styles.screenTop}>
+          <div className={styles.statusChips}>
+            {isScientific && (
+              <span className={styles.statusChip} title="Angle unit">
+                {angleMode === "deg" ? "DEG" : "RAD"}
+              </span>
+            )}
+            {isScientific && invMode && <span className={styles.statusChip} data-tone="brand">INV</span>}
+            {memory !== 0 && (
+              <span className={styles.statusChip} title="Value in memory">
+                M {formatMemoryValue(memory)}
+              </span>
+            )}
+          </div>
+          <div className={styles.screenActions}>
+            <TooltipTrigger label="Backspace">
               <ButtonIcon
-                icon={<ClockCounterClockwise weight="regular" />}
-                label="Open history"
+                icon={<BackspaceIcon />}
+                label="Backspace"
                 size="small"
-                aria-haspopup="dialog"
-                onClick={onOpenHistory}
+                disabled={!hasInput}
+                onClick={() => onInput("Backspace")}
               />
             </TooltipTrigger>
-          )}
+            <CopyResultButton result={result} />
+          </div>
         </div>
+        <DisplayCalculator
+          tokens={tokens}
+          result={result}
+          reuseSignal={reuseSignal}
+          clearSignal={clearSignal}
+          clearType={clearType}
+          resultExitSignal={resultExitSignal}
+          onResultExitComplete={onResultExitComplete}
+        />
+        <p className={styles.preview} data-visible={showPreview} aria-hidden={!showPreview}>
+          <span className={styles.previewLabel}>LIVE</span>
+          <span>≈ {showPreview ? formatResultString(preview) : ""}</span>
+        </p>
       </div>
-      <DisplayCalculator
-        tokens={tokens}
-        result={result}
-        reuseSignal={reuseSignal}
-        clearSignal={clearSignal}
-        clearType={clearType}
-        resultExitSignal={resultExitSignal}
-        onResultExitComplete={onResultExitComplete}
-      />
-      {mode === "standard" ? (
-        <div className={styles.gridStandard}>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="CE" keyBinding="Delete" onClick={() => onInput("CE")}>CE</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard type="icon" variant="neutral-secondary" value="Backspace" aria-label="Backspace" keyBinding="Backspace" onClick={() => onInput("Backspace")}><Backspace weight="regular" /></ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="x²" aria-label="x squared" onClick={() => onInput("x²")}>x²</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="x^y" aria-label="x to the power of y" onClick={() => onInput("x^y")}>x^y</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="√" aria-label="Square root" onClick={() => onInput("√")}>√</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="7" keyBinding="7" onClick={() => onInput("7")}>7</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="8" keyBinding="8" onClick={() => onInput("8")}>8</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="9" keyBinding="9" onClick={() => onInput("9")}>9</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="×" keyBinding="*" onClick={() => onInput("×")}>×</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="4" keyBinding="4" onClick={() => onInput("4")}>4</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="5" keyBinding="5" onClick={() => onInput("5")}>5</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="6" keyBinding="6" onClick={() => onInput("6")}>6</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="−" keyBinding="-" onClick={() => onInput("−")}>−</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="1" keyBinding="1" onClick={() => onInput("1")}>1</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="2" keyBinding="2" onClick={() => onInput("2")}>2</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="3" keyBinding="3" onClick={() => onInput("3")}>3</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="+" keyBinding="+" onClick={() => onInput("+")}>+</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="±" onClick={() => onInput("±")}>±</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-primary" value="0" keyBinding="0" onClick={() => onInput("0")}>0</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="neutral-secondary" value="." keyBinding="." onClick={() => onInput(".")}>.</ButtonCalculatorStandard>
-          <ButtonCalculatorStandard variant="brand" value="=" keyBinding={["Enter", "="]} onClick={() => onInput("=")}>=</ButtonCalculatorStandard>
-        </div>
-      ) : (
-        <div className={styles.gridScientific}>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="MC" aria-label="Memory clear" disabled={memory === 0} onClick={() => onInput("MC")}>MC</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="MR" aria-label="Memory recall" disabled={memory === 0} onClick={() => onInput("MR")}>MR</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="MS" aria-label="Memory store" onClick={() => onInput("MS")}>MS</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="M+" aria-label="Memory add" onClick={() => onInput("M+")}>M+</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="M−" aria-label="Memory subtract" onClick={() => onInput("M−")}>M−</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="C" keyBinding="Escape" onClick={() => onInput("C")}>C</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="CE" keyBinding="Delete" onClick={() => onInput("CE")}>CE</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="(" keyBinding="(" onClick={() => onInput("(")}>(</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value=")" keyBinding=")" onClick={() => onInput(")")}>)</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific type="icon" variant="neutral-secondary" value="Backspace" aria-label="Backspace" keyBinding="Backspace" onClick={() => onInput("Backspace")}><Backspace weight="regular" /></ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value={angleMode === "deg" ? "Deg" : "Rad"} onClick={() => onInput(angleMode === "deg" ? "Deg" : "Rad")}>{angleMode === "deg" ? "Deg" : "Rad"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="sin" aria-label={invMode ? "Arcsine" : "Sine"} onClick={() => onInput("sin")}>{invMode ? "sin⁻¹" : "sin"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="cos" aria-label={invMode ? "Arccosine" : "Cosine"} onClick={() => onInput("cos")}>{invMode ? "cos⁻¹" : "cos"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="tan" aria-label={invMode ? "Arctangent" : "Tangent"} onClick={() => onInput("tan")}>{invMode ? "tan⁻¹" : "tan"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant={invMode ? "brand" : "neutral-secondary"} value="INV" aria-label="Inverse function" aria-pressed={invMode} onClick={() => onInput("INV")}>INV</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="1/x" aria-label="Reciprocal" onClick={() => onInput("1/x")}>1/x</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="ln" aria-label={invMode ? "e to the power of x" : "Natural logarithm"} onClick={() => onInput("ln")}>{invMode ? "eˣ" : "ln"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="log" aria-label={invMode ? "10 to the power of x" : "Logarithm base 10"} onClick={() => onInput("log")}>{invMode ? "10ˣ" : "log"}</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="x^y" aria-label="x to the power of y" onClick={() => onInput("x^y")}>x^y</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="n!" aria-label="Factorial" onClick={() => onInput("n!")}>n!</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="√" aria-label="Square root" onClick={() => onInput("√")}>√</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="x²" aria-label="x squared" onClick={() => onInput("x²")}>x²</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="x³" aria-label="x cubed" onClick={() => onInput("x³")}>x³</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="%" keyBinding="%" onClick={() => onInput("%")}>%</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="Ans" aria-label="Last answer" disabled={lastAnswer === null} onClick={() => onInput("Ans")}>Ans</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="7" keyBinding="7" onClick={() => onInput("7")}>7</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="8" keyBinding="8" onClick={() => onInput("8")}>8</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="9" keyBinding="9" onClick={() => onInput("9")}>9</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="×" keyBinding="*" onClick={() => onInput("×")}>×</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="e" onClick={() => onInput("e")}>e</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="4" keyBinding="4" onClick={() => onInput("4")}>4</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="5" keyBinding="5" onClick={() => onInput("5")}>5</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="6" keyBinding="6" onClick={() => onInput("6")}>6</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="−" keyBinding="-" onClick={() => onInput("−")}>−</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="π" onClick={() => onInput("π")}>π</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="1" keyBinding="1" onClick={() => onInput("1")}>1</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="2" keyBinding="2" onClick={() => onInput("2")}>2</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="3" keyBinding="3" onClick={() => onInput("3")}>3</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="+" keyBinding="+" onClick={() => onInput("+")}>+</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="EXP" aria-label="Exponent" onClick={() => onInput("EXP")}>EXP</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="±" onClick={() => onInput("±")}>±</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-primary" value="0" keyBinding="0" onClick={() => onInput("0")}>0</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="neutral-secondary" value="." keyBinding="." onClick={() => onInput(".")}>.</ButtonCalculatorScientific>
-          <ButtonCalculatorScientific variant="brand" value="=" keyBinding={["Enter", "="]} onClick={() => onInput("=")}>=</ButtonCalculatorScientific>
+      <div className={styles.memoryRow} role="group" aria-label="Memory">
+        {MEMORY_KEYS.map((key) => (
+          <button
+            key={key.value}
+            type="button"
+            className={`${styles.memoryKey} pressable`}
+            aria-label={key.label}
+            disabled={key.needsMemory && memory === 0}
+            onClick={() => onInput(key.value)}
+          >
+            {key.value}
+          </button>
+        ))}
+      </div>
+      {isScientific && (
+        <div className={styles.grid}>
+          <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arcsine" : "Sine"} onClick={() => onInput("sin")}>{invMode ? "sin⁻¹" : "sin"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arccosine" : "Cosine"} onClick={() => onInput("cos")}>{invMode ? "cos⁻¹" : "cos"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arctangent" : "Tangent"} onClick={() => onInput("tan")}>{invMode ? "tan⁻¹" : "tan"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Pi" keyBinding="p" onClick={() => onInput("π")}>π</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label={invMode ? "e to the power of x" : "Natural logarithm"} onClick={() => onInput("ln")}>{invMode ? "eˣ" : "ln"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label={invMode ? "10 to the power of x" : "Logarithm base 10"} onClick={() => onInput("log")}>{invMode ? "10ˣ" : "log"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Square root" onClick={() => onInput("√")}>√</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="x squared" onClick={() => onInput("x²")}>x²</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="x to the power of y" onClick={() => onInput("x^y")}>xʸ</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Euler's number" keyBinding="e" onClick={() => onInput("e")}>e</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Factorial" keyBinding="!" onClick={() => onInput("n!")}>n!</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Exponent" onClick={() => onInput("EXP")}>EXP</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" active={invMode} aria-label="Inverse function" aria-pressed={invMode} onClick={() => onInput("INV")}>INV</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label={angleMode === "deg" ? "Deg" : "Rad"} title="Switch between degrees and radians" onClick={() => onInput(angleMode === "deg" ? "Deg" : "Rad")}>{angleMode === "deg" ? "DEG" : "RAD"}</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Reciprocal" onClick={() => onInput("1/x")}>1/x</KeyCalculator>
+          <KeyCalculator size="compact" variant="function" aria-label="Last answer" disabled={lastAnswer === null} onClick={() => onInput("Ans")}>Ans</KeyCalculator>
         </div>
       )}
+      <div className={styles.grid}>
+        <KeyCalculator variant="function" aria-label="C" title="Clear (Esc)" keyBinding="Escape" onClick={() => onInput("C")}>C</KeyCalculator>
+        <KeyCalculator variant="function" aria-label="Parentheses" onClick={() => onInput("()")}>( )</KeyCalculator>
+        <KeyCalculator variant="function" aria-label="Percent" keyBinding="%" onClick={() => onInput("%")}>%</KeyCalculator>
+        <KeyCalculator variant="operator" aria-label="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</KeyCalculator>
+        <KeyCalculator keyBinding="7" onClick={() => onInput("7")}>7</KeyCalculator>
+        <KeyCalculator keyBinding="8" onClick={() => onInput("8")}>8</KeyCalculator>
+        <KeyCalculator keyBinding="9" onClick={() => onInput("9")}>9</KeyCalculator>
+        <KeyCalculator variant="operator" aria-label="×" keyBinding="*" onClick={() => onInput("×")}>×</KeyCalculator>
+        <KeyCalculator keyBinding="4" onClick={() => onInput("4")}>4</KeyCalculator>
+        <KeyCalculator keyBinding="5" onClick={() => onInput("5")}>5</KeyCalculator>
+        <KeyCalculator keyBinding="6" onClick={() => onInput("6")}>6</KeyCalculator>
+        <KeyCalculator variant="operator" aria-label="−" keyBinding="-" onClick={() => onInput("−")}>−</KeyCalculator>
+        <KeyCalculator keyBinding="1" onClick={() => onInput("1")}>1</KeyCalculator>
+        <KeyCalculator keyBinding="2" onClick={() => onInput("2")}>2</KeyCalculator>
+        <KeyCalculator keyBinding="3" onClick={() => onInput("3")}>3</KeyCalculator>
+        <KeyCalculator variant="operator" aria-label="+" keyBinding="+" onClick={() => onInput("+")}>+</KeyCalculator>
+        <KeyCalculator variant="function" aria-label="±" title="Change sign" onClick={() => onInput("±")}>±</KeyCalculator>
+        <KeyCalculator keyBinding="0" onClick={() => onInput("0")}>0</KeyCalculator>
+        <KeyCalculator aria-label="." keyBinding={[".", ","]} onClick={() => onInput(".")}>.</KeyCalculator>
+        <KeyCalculator variant="equals" aria-label="=" keyBinding={["Enter", "="]} onClick={() => onInput("=")}>=</KeyCalculator>
+      </div>
     </div>
   );
 }

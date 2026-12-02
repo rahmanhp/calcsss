@@ -23,3 +23,11 @@ export function clearMemory(): number {
   localStorage.removeItem(MEMORY_STORAGE_KEY);
   return 0;
 }
+
+/** Short memory value for the "M …" status chip, e.g. 12, 1,250, 3.14159, 1.2e+21. */
+export function formatMemoryValue(value: number): string {
+  const abs = Math.abs(value);
+  if (abs !== 0 && (abs >= 1e12 || abs < 1e-6)) return value.toExponential(2).replace("-", "−");
+  const formatted = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 8 }).format(value);
+  return formatted.replace("-", "−");
+}

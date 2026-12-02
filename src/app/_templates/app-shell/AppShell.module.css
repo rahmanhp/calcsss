@@ -1,0 +1,39 @@
+.appShell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+}
+
+/* Reserves roughly the calculator's height while it loads, so the guide below doesn't jump. */
+.stage {
+  min-height: 696px;
+  opacity: 0;
+}
+
+.skipLink {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-fg-neutral-inverse-primary);
+  color: var(--color-text-neutral-inverse-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .stage {
+    min-height: 760px;
+  }
+}

@@ -9,9 +9,10 @@
   padding: 0;
   display: none;
   flex-direction: column;
-  border: none;
-  border-radius: 24px 24px 0 0;
-  background: var(--color-fg-neutral-secondary);
+  border: 1px solid var(--color-border-neutral-tertiary);
+  border-bottom: none;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--color-fg-neutral-primary);
   color: var(--color-text-neutral-primary);
   overflow: hidden;
   transform: translateY(100%);
@@ -41,7 +42,7 @@
 }
 
 .bottomSheet::backdrop {
-  background: var(--color-overlay-neutral-secondary);
+  background: var(--color-overlay-neutral);
   opacity: 1;
   transition:
     opacity 200ms ease-out,
@@ -72,7 +73,7 @@
   width: 40px;
   height: 4px;
   border-radius: 2px;
-  background: var(--color-fg-neutral-quaternary);
+  background: var(--color-fg-neutral-tertiary);
 }
 
 .content {
