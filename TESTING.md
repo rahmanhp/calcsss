@@ -52,6 +52,8 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
 - [ ] ≤768px: hamburger opens the menu (Changelog, Support), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
+- [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
+- [ ] Horizontal rail (<1024px) shows the brand indicator under the selected mode
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
 - [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools
 
@@ -66,7 +68,7 @@ Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `Pa
 - [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
 - [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
 - [ ] Switching between any of the 5 modes → panel content transition is smooth, the rail indicator moves without jumping
-- [ ] Opening/closing the History bottom sheet (≤768px) → slides up/down, backdrop fades, no lag
+- [ ] Opening/closing the History bottom sheet (<1024px) → slides up/down, backdrop fades, no lag
 - [ ] Starting a new expression after a result (digit, Ans, MR, reusing history) → the previous result leaves the display, nothing stays overlapped
 - [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)
 - [ ] Reusing an expression/result from History → highlight animation fires once, not doubled
@@ -76,6 +78,7 @@ Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `Pa
 Compare the browser render against the Figma design file **Calcsss**, per breakpoint:
 - [ ] 1440px
 - [ ] 1024px
+- [ ] 900px (tablet layout between 769 and 1023px: horizontal rail, history peek + sheet, navbar links inline)
 - [ ] 768px
 - [ ] 375px
 - [ ] Colors, spacing, border-radius, typography match design tokens (dark only since 2.0.0)

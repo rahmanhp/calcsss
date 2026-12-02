@@ -53,7 +53,8 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.3 Mode Switching
 - **Mode rail (2.0.0)**: five icon buttons (Standard, Scientific, Convert, Currency, Date) — a vertical rail left of the calculator on desktop/laptop, a horizontal bar above it on tablet/mobile. It is a `tablist`; arrow keys move between modes and `Alt+1` … `Alt+5` jump to a mode. Each button has a tooltip with the mode name and shortcut.
-- The labelled mode tabs from v1 are gone: the panel header shows only the selected mode's name.
+- The labelled mode tabs from v1 are gone: the panel header shows the selected mode's name and its shortcut (`Alt N`). Shortcut hints (`Alt N`, the `/` in History search) are hidden only on touch-only devices (`hover: none` and `pointer: coarse`), not by screen width.
+- Below 1024px the rail is a horizontal bar; the selected mode gets the same brand indicator as the vertical rail, under the icon instead of beside it.
 - **URL per mode (2.0.0)**: each mode has its own page — `/` (Standard), `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`. Switching modes updates the URL without a reload (the calculator stays mounted), and the mode always comes from the URL, so links and search results open the right tool. The v1 LocalStorage mode key is removed.
 - Memory keys (MC MR M+ M− MS) and the display apply to Standard and Scientific only.
 
@@ -74,14 +75,14 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.7 History
 - Calculation results are saved to the user's LocalStorage (no backend/database).
-- **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side above 768px; history is always visible and matches the calculator's height.
+- **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side from 1024px up; history is always visible and matches the calculator's height.
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
 - **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.
 - **Empty state**: "No calculations yet" with a short explanation; a search or filter with no results shows "No matches".
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
-- **Responsive behavior (tablet & mobile, ≤768px)**: a single calculator column with a History peek bar (latest result) under it. The peek bar or the history button in the panel header opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
+- **Responsive behavior (below 1024px — tablet & mobile)**: a single calculator column with a History peek bar (latest result) under it. The peek bar or the history button in the panel header opens History in a bottom sheet (modal, about 85% of the viewport height). The sheet closes via its close button, dragging it down, tapping the backdrop, pressing Escape, or reusing an entry. Calculator keyboard shortcuts are paused while any modal is open.
 
 ### 4.8 Theming
 - **Dark mode only (2.0.0)**: the light theme, the theme toggle and the pre-hydration theme script are removed. `color-scheme: dark` is set on the root.

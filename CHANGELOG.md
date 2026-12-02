@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/rahmanhp/calcsss/compare/v1.0.1...v2.0.0) (2026-12-02)
+
+### Features
+
+* Three new modes next to Standard and Scientific: Convert (length, weight, temperature, area, volume, speed, data and time), Currency (daily reference rates that keep working offline) and Date (days between two dates, or add and subtract days, months and years)
+* Switch modes from the new mode bar, or press Alt + 1 to 5
+* Every mode now has its own page and link, with a short guide and answers to common questions below the calculator
+* See the answer while you type: a live preview shows the result before you press =
+* Search your history, filter it by Pinned or Today, and pin the calculations you want to keep
+* The version and release date now sit next to the logo — click them to see what's new
+
+### Improvements
+
+* A new dark look with cleaner icons and a calmer layout
+* One smart bracket key opens and closes brackets for you, and Backspace now sits in the display
+* History is grouped by day, and long results shrink to fit
+* On tablets and phones, Changelog and Support move into a menu
+* The light theme, Send Feedback and the top-bar search have been removed
+
 ## [1.0.1](https://github.com/rahmanhp/calcsss/compare/v1.0.0...v1.0.1) (2026-11-29)
 
 ### Bug Fixes

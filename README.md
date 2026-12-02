@@ -31,7 +31,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Dark mode** — a single dark theme since 2.0.0.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
 - **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ.
-- **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; on tablet & mobile (≤768px) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
+- **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; below 1024px (tablet & mobile) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 
 ## Getting Started
 
