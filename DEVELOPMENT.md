@@ -74,7 +74,7 @@ before a release.
 ## Commits
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
-`commitlint.config.js`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
+`commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
 There is no `pre-commit` hook; lint and tests run in CI on every push. The type decides the next version:
 
 | Type | Bump | Use for |
