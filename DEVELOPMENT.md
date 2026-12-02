@@ -51,7 +51,7 @@ npx playwright install chromium
 | `npm run build`      | Production build |
 | `npm run start`      | Serves the production build |
 | `npm run lint`       | ESLint (Next.js and React rules) |
-| `npm run typecheck`  | TypeScript, whole project (`tsc --noEmit`) |
+| `npm run typecheck`  | TypeScript, whole project (`next typegen` first, so the route types such as `LayoutProps` exist without a build) |
 | `npm test`           | Unit tests (Vitest) |
 | `npm run test:watch` | Unit tests in watch mode |
 | `npm run test:e2e`   | End-to-end tests (Playwright) against the production build — run `npm run build` first |
