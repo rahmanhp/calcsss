@@ -20,7 +20,9 @@ Earlier releases: [`docs/history/`](history).
   - Backspace as one wide key above `C ( ) % ÷` in Standard and Scientific (removed from the display)
   - Icon rule: Stroke at rest and disabled, Solid on hover, pressed, selected, on or open (`StateIcon`)
   - Bigger icons and a 44×44px tap area for icon controls on touch screens
-  - Guide copy and FAQ (Backspace, fullscreen, `F` shortcut), PRD, TESTING, README, CLAUDE.md, Figma
+  - Guide copy and FAQ (Backspace, fullscreen, `F` shortcut), PRD, TESTING, README, CLAUDE.md
+  - Figma: `KeyBackspace`, `ModeHeader` Fullscreen=Off|On, Fullscreen icons, ButtonIcon 44/36, Stroke/Solid by state,
+    "Website v2 — Fullscreen" section
   - E2E: `fullscreen.spec.ts`, Backspace position, tap-area check; unit test for `useFullscreen`
   - 2.0.2 checklist archived in `docs/history/`
 - [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
