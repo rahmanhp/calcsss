@@ -41,9 +41,21 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.1b Keypad (2.0.0)
 - One smart `( )` key: it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
-- Backspace moved into the display as an icon button (next to Copy) and stays on the Backspace key; CE is on the Delete key.
+- **Backspace (2.1.0)**: one wide key spanning all four columns, right above the `C ( ) % ÷` row, in Standard and Scientific (in Scientific it sits between the function keys and that row). It has the compact key height, the function-key style and a centered ⌫ icon, is disabled while the expression is empty, and keeps the Backspace keyboard shortcut. It replaces the 2.0.0 icon button in the display; Copy stays in the display. CE is on the Delete key.
 - Scientific keys sit in four compact rows above the main grid: `sin cos tan π` / `ln log √ x²` / `xʸ e n! EXP` / `INV DEG 1/x Ans`. `x³` is removed (use `xʸ`).
 - The display shows status chips: `DEG`/`RAD` and `INV` in Scientific, `M` with the stored value when memory is not empty.
+
+### 4.1c Fullscreen (2.1.0)
+- A fullscreen toggle sits in the panel header (next to the history button below 1024px), with the `F` shortcut. It is a toggle button (`aria-pressed`), its tooltip reads "Fullscreen · F" / "Exit fullscreen · F".
+- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. The calculator and history are scaled to fit the screen: up to 1.6× on any screen, and from 1024px up also down (to 0.6×) so a tall mode like Scientific fits without scrolling. Below 1024px it never shrinks and the page scrolls instead.
+- History follows the normal layout: side panel from 1024px up, bottom sheet below.
+- It uses the browser's Fullscreen API on the whole page when available; where it isn't (iPhone Safari) or the request is refused, the in-page mode alone applies. Leaving the browser's fullscreen (Esc, browser UI) also leaves the mode.
+- Leave with the same button, `F` or `Esc`. In fullscreen, `Esc` only leaves fullscreen and does not clear the expression. `F` and `Esc` are ignored while typing in a field or while a dialog is open.
+
+### 4.1d Icons & tap targets (2.1.0)
+- Icon style follows state: **Stroke** at rest and when disabled, **Solid** when hovered (mouse only), pressed, or selected/on/open (`aria-selected`, `aria-pressed`, `aria-expanded`, `data-active`). Implemented with `StateIcon` (both styles rendered, CSS picks one from the parent control's state). Purely decorative icons (search field, empty state) stay Stroke.
+- Icons are larger: 24px in large icon buttons, the mode rail and the navbar menu; 20px in small icon buttons, the date picker and the steppers. Icon buttons are 44px (large) / 36px (small).
+- On touch screens every icon control has at least a 44×44px tap area (`data-hit-area` grows smaller controls without changing their look).
 
 ### 4.2 Evaluation Behavior
 - **Lazy evaluation**: while the user types/clicks, the display only shows the raw expression (e.g. `12 + 8 * 2`) — not yet calculated.
@@ -81,6 +93,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
 - **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.
+- **Fullscreen (2.1.0)**: history stays a side panel from 1024px up (scaled with the calculator) and a bottom sheet below.
 - **Empty state**: "No calculations yet" with a short explanation; a search or filter with no results shows "No matches".
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.

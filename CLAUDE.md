@@ -72,8 +72,17 @@ checklist, SEO notes and archived notes: [docs/](docs).
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
   non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks.
-- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Solid (`XSolidIcon`) inside clickable
-  controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
+- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
+  Stroke at rest and disabled, Solid on hover/pressed/selected/on/open — use `<StateIcon stroke={XIcon} solid={XSolidIcon} />`
+  (`src/app/_components/icon/`) as a direct child of the control; the swap is pure CSS in `globals.css`
+  (`[data-icon]`, add `data-icon-host` to a non-button host). Decorative icons (search field, empty state) stay plain
+  Stroke; a pinned history item uses the brand color. Icon buttons are 44px (large) / 36px (small) with 24/20px icons;
+  add `data-hit-area` to any control under 44px so touch screens get a 44×44 tap area.
+- Backspace (2.1.0): one wide `KeyCalculator` (`wide`, compact, function variant) spanning the 4 columns right above
+  `C ( ) % ÷` in Standard and Scientific; disabled when empty; Copy stays in the display.
+- Fullscreen (2.1.0): `useFullscreen` (Fullscreen API on `<html>` plus an in-page fallback for iPhone Safari) lives in
+  `AppShell`; it hides Navbar, guide (kept in the HTML, `hidden`) and Footer. `F` toggles, `Esc` leaves (capture phase,
+  so it doesn't clear). `Calculator` scales itself to fit (`useFullscreenScale`: up to 1.6×, down to 0.6× only from 1024px up).
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route (details in `docs/SEO.md`).

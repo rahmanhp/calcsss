@@ -70,7 +70,7 @@ npx playwright test date-picker --headed  # one file, with a visible browser
 
 ### 1. Calculation (cross-check against unit tests)
 All button behavior is already covered by the unit tests above. This manual check is only a sanity check on the rendered output (not re-deriving the logic):
-- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (display icon + key), %, ±
+- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (wide key above `C ( ) % ÷`, disabled when empty, plus the Backspace key), %, ±
 - [ ] Smart `( )` key: opens a bracket, closes it once there is something to close; `(` / `)` keys still work
 - [ ] Scientific mode: x², x^y, n!, √, 1/x, EXP (x³ is gone)
 - [ ] Memory: MS stores a value → MR recalls it → MC clears it (MR/MC disabled while memory is empty)
@@ -83,7 +83,9 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Date — Difference: `1 Jan 2026 → 2 Dec 2026` = 11 months, 1 day (335 days); "Today" fills the current date
 - [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
 - [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
-- [ ] Icons: clickable controls use the Solid style, the search field and empty state use Stroke; a pinned history entry shows a brand-colored pin
+- [ ] Icons (2.1.0): Stroke at rest and disabled; Solid on hover (mouse), while pressed, and when selected/on/open (selected mode, pinned entry, INV, open menu, fullscreen on); the search field and empty state stay Stroke; a pinned history entry shows a brand-colored pin
+- [ ] Icon sizes (2.1.0): icons read clearly at every width; on a touch device every icon control is easy to hit (44×44px tap area)
+- [ ] Fullscreen (2.1.0): the panel-header button and `F` turn it on; navbar, guide and footer disappear; calculator and history grow to fit at 1440/1024 (Scientific fits without scrolling); history is a side panel from 1024px up and a bottom sheet below; the same button, `F` or `Esc` leaves it and `Esc` does not clear the expression; on iPhone Safari it works without the browser's fullscreen
 
 ### 1b. Navigation & chrome (2.0.0)
 - [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode
@@ -128,6 +130,7 @@ Physical device or DevTools device emulation:
 - [ ] Tapping calculator buttons is responsive, no delay/ghost click
 - [ ] Press-and-hold doesn't get stuck in the `pressed` state (Pointer Events)
 - [ ] Dragging the History bottom sheet down past ~96px closes it; a shorter drag snaps back
+- [ ] The wide Backspace key and small icon buttons (copy, pin, date picker arrows, steppers) are easy to tap without hitting a neighbour
 
 ### 5. Responsive visual
 No-overflow and the history layout per width are covered by `layout.spec.ts`; this list is for what the e2e suite cannot feel.

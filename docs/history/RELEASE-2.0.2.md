@@ -1,9 +1,7 @@
-# Release checklist — next version
+# Release checklist — 2.0.2 (released)
 
-Version: **to be decided by Rahman** (`node deploy.js preview` shows what the commits give).
+Version: **2.0.2**, released and deployed on 3 Dec 2026 (tag `v2.0.2`).
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
-After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
-Earlier releases: [`docs/history/`](history).
 
 **Links**
 
@@ -14,30 +12,30 @@ Earlier releases: [`docs/history/`](history).
 
 ## 1. Scope
 
-- [ ] Every change for this version is on `dev` and listed below
+- [x] Every change for this version is on `dev` and listed below
   - commitlint `commit-msg` hook; empty `pre-commit` hook removed
   - 2.0.1 checklist archived in `docs/history/`
-- [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
+- [x] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 
 ## 2. Checks on `dev`
 
-- [ ] CI is green on the latest `dev` push (check job and e2e job)
-- [ ] Locally: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
-- [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
-- [ ] Rahman confirms `dev` is bug-free and says to release
+- [x] CI is green on the latest `dev` push (check job and e2e job)
+- [x] Locally: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
+- [x] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
+- [x] Rahman confirms `dev` is bug-free and says to release
 
 ## 3. Release
 
-- [ ] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
+- [x] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
       summed up in one line)
-- [ ] `node deploy.js preview` shows the intended version (pass a target if not)
-- [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
-      branch and tag yourself instead of running `release` again (a second run bumps the version again)
-- [ ] Tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`)
+- [x] `node deploy.js preview` shows the intended version (pass a target if not)
+- [x] `node deploy.js release "chore: release 2.0.2"` — run once; the branch was pushed by hand and Rahman
+      pushed the tag (the cloud session can't push tags)
+- [x] Tag `v2.0.2` is on GitHub (`git ls-remote --tags origin`)
 
 ## 4. Deploy
 
-- [ ] `node deploy.js deploy` (or `npm run deploy`)
-- [ ] `dev`, `staging` and `main` have the same content
-- [ ] Vercel production deployment is READY
-- [ ] Production: release badge shows the new version and date, changelog opens, every route loads
+- [x] `node deploy.js deploy` (or `npm run deploy`)
+- [x] `dev`, `staging` and `main` have the same content
+- [x] Vercel production deployment is READY
+- [x] Production: release badge shows the new version and date, changelog opens, every route loads
