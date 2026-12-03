@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import type { ChangelogEntry } from "@/app/_utils/changelog";
+import { useFullscreen } from "@/app/_hooks/useFullscreen";
 import { getModeDefinition, getModeFromPathname, type CalculatorMode } from "@/app/_utils/modes";
 import { Dialog } from "@/app/_components/dialog";
 import { ListChangelog } from "@/app/_components/list";
@@ -33,6 +34,7 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
   const [isCalculatorReady, setIsCalculatorReady] = useState(false);
   const [isCalculatorRevealed, setIsCalculatorRevealed] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
 
   useLayoutEffect(() => {
     if (!isCalculatorReady) return;
@@ -57,9 +59,11 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
   );
 
   return (
-    <div className={styles.appShell}>
+    <div className={styles.appShell} data-fullscreen={isFullscreen}>
       <a href="#calculator-panel" className={styles.skipLink}>Skip to calculator</a>
-      <Navbar version={version} releaseDate={releaseDate} onOpenChangelog={() => setIsDialogOpen(true)} />
+      {!isFullscreen && (
+        <Navbar version={version} releaseDate={releaseDate} onOpenChangelog={() => setIsDialogOpen(true)} />
+      )}
       <main className={styles.main}>
         <div ref={stageRef} className={styles.stage}>
           <Calculator
@@ -67,11 +71,14 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
             onModeChange={handleModeChange}
             onReady={handleCalculatorReady}
             isPageRevealed={isCalculatorRevealed}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
           />
         </div>
-        {children}
+        {/* Kept in the page (and in the server HTML) while hidden, so search engines still read the guide. */}
+        <div hidden={isFullscreen}>{children}</div>
       </main>
-      <Footer />
+      {!isFullscreen && <Footer />}
       {isDialogOpen && (
         <Dialog title="Changelog" subtitle="What's new in Calcsss" onClose={() => setIsDialogOpen(false)}>
           <ListChangelog entries={changelogEntries} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BackspaceSolidIcon, CheckSolidIcon, CopySolidIcon } from "lite-icons-react";
+import { BackspaceIcon, BackspaceSolidIcon, CheckIcon, CheckSolidIcon, CopyIcon, CopySolidIcon } from "lite-icons-react";
 import { useKeyboardShortcuts } from "@/app/_hooks/useCalculatorButtonPress";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import { formatResultString } from "@/app/_utils/calculatorDisplay";
@@ -11,6 +11,7 @@ import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
 import { DisplayCalculator } from "@/app/_components/display";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelCalculator.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 function CopyResultButton({ result }: { result: string | null }) {
   const [copiedResult, setCopiedResult] = useState<string | null>(null);
@@ -42,7 +43,7 @@ function CopyResultButton({ result }: { result: string | null }) {
   return (
     <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
-        icon={showCopied ? <CheckSolidIcon /> : <CopySolidIcon />}
+        icon={showCopied ? <StateIcon stroke={CheckIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyIcon} solid={CopySolidIcon} />}
         label={showCopied ? "Copied" : "Copy result"}
         size="small"
         disabled={result === null}
@@ -99,7 +100,6 @@ export function PanelCalculator({
 
   // Keys without a visible key of their own.
   useKeyboardShortcuts({
-    Backspace: () => onInput("Backspace"),
     Delete: () => onInput("CE"),
     "(": () => onInput("("),
     ")": () => onInput(")"),
@@ -127,15 +127,6 @@ export function PanelCalculator({
             )}
           </div>
           <div className={styles.screenActions}>
-            <TooltipTrigger label="Backspace">
-              <ButtonIcon
-                icon={<BackspaceSolidIcon />}
-                label="Backspace"
-                size="small"
-                disabled={!hasInput}
-                onClick={() => onInput("Backspace")}
-              />
-            </TooltipTrigger>
             <CopyResultButton result={result} />
           </div>
         </div>
@@ -159,6 +150,7 @@ export function PanelCalculator({
             key={key.value}
             type="button"
             className={`${styles.memoryKey} pressable`}
+            data-hit-area
             aria-label={key.label}
             disabled={key.needsMemory && memory === 0}
             onClick={() => onInput(key.value)}
@@ -188,6 +180,18 @@ export function PanelCalculator({
         </div>
       )}
       <div className={styles.grid}>
+        <KeyCalculator
+          size="compact"
+          variant="function"
+          wide
+          aria-label="Backspace"
+          title="Backspace (⌫)"
+          disabled={!hasInput}
+          keyBinding="Backspace"
+          onClick={() => onInput("Backspace")}
+        >
+          <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
+        </KeyCalculator>
         <KeyCalculator variant="function" aria-label="C" title="Clear (Esc)" keyBinding="Escape" onClick={() => onInput("C")}>C</KeyCalculator>
         <KeyCalculator variant="function" aria-label="Parentheses" onClick={() => onInput("()")}>( )</KeyCalculator>
         <KeyCalculator variant="function" aria-label="Percent" keyBinding="%" onClick={() => onInput("%")}>%</KeyCalculator>

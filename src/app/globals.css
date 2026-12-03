@@ -35,6 +35,61 @@ html {
   transform: scale(0.9);
 }
 
+/*
+ * Icons in clickable controls (StateIcon): Stroke at rest and when disabled, Solid when
+ * the control is hovered, pressed, selected, on or open.
+ */
+:is(button, a, label, [role="button"], [role="tab"], [data-icon-host]) > [data-icon] {
+  display: inline;
+}
+
+:is(button, a, label, [role="button"], [role="tab"], [data-icon-host]) > [data-icon="solid"],
+:is(button, a, label, [role="button"], [role="tab"], [data-icon-host]):not(:disabled, [aria-disabled="true"]):is(
+    [data-pressed="true"],
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-expanded="true"],
+    [data-active="true"]
+  ) > [data-icon="stroke"] {
+  display: none;
+}
+
+:is(button, a, label, [role="button"], [role="tab"], [data-icon-host]):not(:disabled, [aria-disabled="true"]):is(
+    [data-pressed="true"],
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-expanded="true"],
+    [data-active="true"]
+  ) > [data-icon="solid"] {
+  display: inline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a, label, [role="button"], [role="tab"], [data-icon-host]):not(:disabled, [aria-disabled="true"]):hover > [data-icon="stroke"] {
+    display: none;
+  }
+
+  :is(button, a, label, [role="button"], [role="tab"], [data-icon-host]):not(:disabled, [aria-disabled="true"]):hover > [data-icon="solid"] {
+    display: inline;
+  }
+}
+
+/*
+ * Touch: grows a control smaller than 44×44 to a 44px hit area without changing how it looks.
+ * Add `data-hit-area` to the control; it must not use its own ::after.
+ */
+@media (pointer: coarse) {
+  [data-hit-area] {
+    position: relative;
+  }
+
+  [data-hit-area]::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
+
 body {
   position: relative;
   display: flex;

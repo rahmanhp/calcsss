@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CancelSolidIcon, ListSolidIcon } from "lite-icons-react";
+import { CancelIcon, CancelSolidIcon, ListIcon, ListSolidIcon } from "lite-icons-react";
 import { SUPPORT_URL } from "@/app/_utils/site";
 import styles from "./NavMenu.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 interface NavMenuProps {
   onOpenChangelog: () => void;
@@ -52,7 +53,7 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
         aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}
       >
-        {isOpen ? <CancelSolidIcon /> : <ListSolidIcon />}
+        {isOpen ? <StateIcon stroke={CancelIcon} solid={CancelSolidIcon} /> : <StateIcon stroke={ListIcon} solid={ListSolidIcon} />}
       </button>
       {isOpen && <div className={styles.backdrop} aria-hidden="true" onClick={() => close(false)} />}
       <nav id={menuId} className={styles.menu} data-open={isOpen} aria-label="Site" hidden={!isOpen}>

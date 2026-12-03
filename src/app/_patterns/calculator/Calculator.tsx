@@ -1,7 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { ClockCounterClockwiseSolidIcon } from "lite-icons-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  ClockCounterClockwiseIcon,
+  ClockCounterClockwiseSolidIcon,
+  FullscreenEnterIcon,
+  FullscreenEnterSolidIcon,
+  FullscreenExitIcon,
+  FullscreenExitSolidIcon,
+} from "lite-icons-react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import {
@@ -29,6 +36,7 @@ import {
 import { BottomSheet } from "@/app/_components/sheet";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./Calculator.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 /**
  * Keys from earlier versions that nothing reads any more: v0's history-open flag, v1's
@@ -45,6 +53,12 @@ const INVERSE_FUNCTION_MAP: Record<string, string> = {
   log: "pow10",
 };
 const PANEL_ID = "calculator-panel";
+/**
+ * Fullscreen scale limits. Desktop/laptop shrinks a tall mode (Scientific) to fit the screen;
+ * tablet/mobile never shrinks and scrolls instead, so keys stay big enough to tap.
+ */
+const MAX_FULLSCREEN_SCALE = 1.6;
+const MIN_FULLSCREEN_SCALE_WIDE = 0.6;
 
 /** What "=" would return for the current expression, or null while it is incomplete. */
 function getLivePreview(tokens: CalcToken[], angleMode: AngleMode): string | null {
@@ -67,6 +81,38 @@ interface CalculatorProps {
   onModeChange?: (mode: CalculatorMode) => void;
   onReady?: () => void;
   isPageRevealed?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+}
+
+/** In fullscreen, how much the calculator (natural size) can grow or shrink to fit the screen. */
+function useFullscreenScale(isFullscreen: boolean, isNarrowViewport: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!isFullscreen || !node) {
+      setScale(1);
+      return;
+    }
+    // offsetWidth/offsetHeight ignore the transform, so they stay the natural size.
+    const update = () => {
+      const fit = Math.min(window.innerWidth / node.offsetWidth, window.innerHeight / node.offsetHeight);
+      const minScale = isNarrowViewport ? 1 : MIN_FULLSCREEN_SCALE_WIDE;
+      setScale(Math.min(Math.max(fit, minScale), MAX_FULLSCREEN_SCALE));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [isFullscreen, isNarrowViewport]);
+
+  return { ref, scale };
 }
 
 export default function Calculator({
@@ -74,6 +120,8 @@ export default function Calculator({
   onModeChange,
   onReady,
   isPageRevealed = false,
+  isFullscreen = false,
+  onToggleFullscreen,
 }: CalculatorProps) {
   const [mode, setMode] = useState<CalculatorMode>(modeProp);
   const [previousModeProp, setPreviousModeProp] = useState(modeProp);
@@ -107,6 +155,7 @@ export default function Calculator({
   };
   const handleResultExitComplete = () => setResult(null);
   const isNarrowViewport = useIsNarrowViewport();
+  const { ref: calculatorRef, scale: fullscreenScale } = useFullscreenScale(isFullscreen, isNarrowViewport);
 
   // Close the history sheet when the viewport grows past the sheet breakpoint, so it
   // doesn't pop open again on the next resize back.
@@ -315,7 +364,12 @@ export default function Calculator({
   }
 
   return (
-    <div className={styles.calculator}>
+    <div
+      ref={calculatorRef}
+      className={styles.calculator}
+      data-fullscreen={isFullscreen}
+      style={isFullscreen ? ({ "--fullscreen-scale": fullscreenScale } as CSSProperties) : undefined}
+    >
       <div className={styles.railColumn}>
         <ModeRail
           mode={mode}
@@ -339,17 +393,37 @@ export default function Calculator({
                 Alt {definition.shortcut}
               </kbd>
             </div>
-            {isNarrowViewport && (
-              <TooltipTrigger label="Open history">
-                <ButtonIcon
-                  icon={<ClockCounterClockwiseSolidIcon />}
-                  label="Open history"
-                  size="small"
-                  aria-haspopup="dialog"
-                  onClick={handleOpenHistory}
-                />
-              </TooltipTrigger>
-            )}
+            <div className={styles.headerActions}>
+              {isNarrowViewport && (
+                <TooltipTrigger label="Open history">
+                  <ButtonIcon
+                    icon={<StateIcon stroke={ClockCounterClockwiseIcon} solid={ClockCounterClockwiseSolidIcon} />}
+                    label="Open history"
+                    size="small"
+                    aria-haspopup="dialog"
+                    onClick={handleOpenHistory}
+                  />
+                </TooltipTrigger>
+              )}
+              {onToggleFullscreen && (
+                <TooltipTrigger label={isFullscreen ? "Exit fullscreen · F" : "Fullscreen · F"}>
+                  <ButtonIcon
+                    icon={
+                      isFullscreen ? (
+                        <StateIcon stroke={FullscreenExitIcon} solid={FullscreenExitSolidIcon} />
+                      ) : (
+                        <StateIcon stroke={FullscreenEnterIcon} solid={FullscreenEnterSolidIcon} />
+                      )
+                    }
+                    label="Fullscreen"
+                    size="small"
+                    aria-pressed={isFullscreen}
+                    aria-keyshortcuts="F"
+                    onClick={onToggleFullscreen}
+                  />
+                </TooltipTrigger>
+              )}
+            </div>
           </header>
           {modeContent}
         </section>

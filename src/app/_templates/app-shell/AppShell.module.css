@@ -37,3 +37,19 @@
     min-height: 760px;
   }
 }
+
+/* Fullscreen: the calculator fills the screen and Calculator scales it to fit. */
+.appShell[data-fullscreen="true"] .stage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop/laptop: the calculator is scaled to fit, so the stage is exactly one screen. */
+@media (min-width: 1024px) {
+  .appShell[data-fullscreen="true"] .stage {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}

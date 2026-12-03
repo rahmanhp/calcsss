@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useRef, useState } from "react";
-import { CalendarSolidIcon, CancelSolidIcon, MinusSolidIcon, PlusSolidIcon } from "lite-icons-react";
+import { CalendarIcon, CalendarSolidIcon, CancelIcon, CancelSolidIcon, MinusIcon, MinusSolidIcon, PlusIcon, PlusSolidIcon } from "lite-icons-react";
 import { ButtonIcon } from "@/app/_components/button";
 import { DatePicker, DatePickerPopover } from "@/app/_components/date-picker";
 import { BottomSheet } from "@/app/_components/sheet";
@@ -17,6 +17,7 @@ import {
   todayIsoDate,
 } from "@/app/_utils/dateCalculation";
 import styles from "./PanelDate.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 type DateTab = "difference" | "add";
 type Direction = "add" | "subtract";
@@ -87,8 +88,8 @@ function DateField({ label, value, onChange }: DateFieldProps) {
           Today
         </button>
         {/* Mouse/touch shortcut to the same picker; keyboard users reach it through the field. */}
-        <span className={`${styles.pickerButton} pressable`} aria-hidden="true" onClick={() => triggerRef.current?.click()}>
-          <CalendarSolidIcon />
+        <span className={`${styles.pickerButton} pressable`} data-icon-host data-hit-area aria-hidden="true" onClick={() => triggerRef.current?.click()}>
+          <StateIcon stroke={CalendarIcon} solid={CalendarSolidIcon} />
         </span>
       </div>
       {isPickerOpen && !isNarrowViewport && (
@@ -107,7 +108,7 @@ function DateField({ label, value, onChange }: DateFieldProps) {
             <div className={styles.sheetPicker}>
               <div className={styles.sheetHeader}>
                 <h2 className={styles.sheetTitle}>{label}</h2>
-                <ButtonIcon icon={<CancelSolidIcon />} label={`Close ${pickerLabel.toLowerCase()}`} size="small" onClick={requestClose} />
+                <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={`Close ${pickerLabel.toLowerCase()}`} size="small" onClick={requestClose} />
               </div>
               <DatePicker
                 value={value}
@@ -143,11 +144,12 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
         <button
           type="button"
           className={`${styles.stepButton} pressable`}
+          data-hit-area
           aria-label={`Fewer ${label.toLowerCase()}`}
           disabled={value <= 0}
           onClick={() => onChange(clamp(value - 1))}
         >
-          <MinusSolidIcon />
+          <StateIcon stroke={MinusIcon} solid={MinusSolidIcon} />
         </button>
         <input
           id={inputId}
@@ -163,11 +165,12 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
         <button
           type="button"
           className={`${styles.stepButton} pressable`}
+          data-hit-area
           aria-label={`More ${label.toLowerCase()}`}
           disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}
         >
-          <PlusSolidIcon />
+          <StateIcon stroke={PlusIcon} solid={PlusSolidIcon} />
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 .buttonIcon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: inline-flex;
   flex-shrink: 0;
@@ -20,8 +20,8 @@
 }
 
 .buttonIcon[data-size="small"] {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
 }
 
 .buttonIcon[data-active="true"] {
@@ -51,11 +51,11 @@
 }
 
 .buttonIcon > svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 .buttonIcon[data-size="small"] > svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }

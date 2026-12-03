@@ -11,12 +11,15 @@ interface KeyCalculatorProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   /** Highlights a toggle key (INV) while it is on. */
   active?: boolean;
   keyBinding?: string | string[];
+  /** Spans the whole keypad row (Backspace). */
+  wide?: boolean;
 }
 
 export function KeyCalculator({
   variant = "number",
   size = "regular",
   active = false,
+  wide = false,
   keyBinding,
   onPointerDown,
   onPointerUp,
@@ -35,6 +38,8 @@ export function KeyCalculator({
       data-variant={variant}
       data-size={size}
       data-active={active}
+      data-wide={wide || undefined}
+      data-hit-area={wide || undefined}
       data-pressed={pressed}
       onPointerDown={(event) => {
         setPressed(true);

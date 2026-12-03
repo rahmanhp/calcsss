@@ -35,11 +35,16 @@
 }
 
 .panelHeader {
-  min-height: 32px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 4px;
 }
 
 .modeHeader {
@@ -116,5 +121,19 @@
   .panel {
     padding: 16px;
     gap: 12px;
+  }
+}
+
+/* Fullscreen: natural layout, scaled up to fit the screen (useFullscreenScale). Narrow screens
+   keep one column at its usual width so the scale has a fixed size to work from. */
+.calculator[data-fullscreen="true"] {
+  width: auto;
+  transform: scale(var(--fullscreen-scale, 1));
+  transform-origin: center;
+}
+
+@media (max-width: 1023px) {
+  .calculator[data-fullscreen="true"] .calculatorColumn {
+    width: min(480px, 100vw - 24px);
   }
 }

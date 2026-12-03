@@ -67,3 +67,39 @@ test("the history sheet closes with Escape", async ({ page, isMobile }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "History" })).toBeHidden();
 });
+
+test("Backspace is one wide key right above C, in Standard and Scientific", async ({ page, isMobile }) => {
+  for (const path of ["/", "/scientific-calculator"]) {
+    await openApp(page, path);
+    const panel = page.getByRole("tabpanel");
+    const backspace = panel.getByRole("button", { name: "Backspace", exact: true });
+    await expect(backspace).toBeDisabled();
+
+    const [backspaceBox, clearBox, divideBox] = await Promise.all([
+      backspace.boundingBox(),
+      panel.getByRole("button", { name: "C", exact: true }).boundingBox(),
+      panel.getByRole("button", { name: "÷", exact: true }).boundingBox(),
+    ]);
+    expect(backspaceBox && clearBox && divideBox).toBeTruthy();
+    if (!backspaceBox || !clearBox || !divideBox) return;
+    // Spans C … ÷ and sits on the row right above them.
+    expect(Math.abs(backspaceBox.x - clearBox.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(backspaceBox.x + backspaceBox.width - (divideBox.x + divideBox.width))).toBeLessThanOrEqual(1);
+    expect(backspaceBox.y).toBeLessThan(clearBox.y);
+    expect(clearBox.y - (backspaceBox.y + backspaceBox.height)).toBeLessThanOrEqual(12);
+  }
+
+  await pressKeys(page, ["1", "2", "Backspace", "3", "="]);
+  const history = await openHistory(page, isMobile);
+  await expect(history.getByRole("button", { name: "Reuse this result" }).first()).toHaveText("13");
+});
+
+test("the Backspace key on the keyboard still deletes", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Physical keyboard input");
+  await openApp(page, "/");
+  await page.keyboard.type("45");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("6");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "History" }).getByRole("button", { name: "Reuse this result" })).toHaveText("46");
+});

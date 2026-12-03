@@ -26,3 +26,24 @@ test.describe("layout", () => {
     });
   }
 });
+
+test("icon buttons have at least a 44×44 tap area on touch screens", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Touch only");
+  for (const path of ["/", "/scientific-calculator", "/unit-converter", "/date-calculator"]) {
+    await openApp(page, path);
+    await page.getByRole("tabpanel").getByRole("button").first().waitFor();
+    const tooSmall = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("button, [data-icon-host]")]
+        .filter((element) => element.querySelector(":scope > [data-icon]") && element.offsetParent !== null)
+        .map((element) => {
+          const after = getComputedStyle(element, "::after");
+          const hasHitArea = after.content !== "none" && after.position === "absolute";
+          const width = Math.max(element.offsetWidth, hasHitArea ? parseFloat(after.width) : 0);
+          const height = Math.max(element.offsetHeight, hasHitArea ? parseFloat(after.height) : 0);
+          return { name: element.getAttribute("aria-label") ?? element.className, width, height };
+        })
+        .filter(({ width, height }) => width < 44 || height < 44)
+    );
+    expect(tooSmall, `${path}: ${JSON.stringify(tooSmall)}`).toEqual([]);
+  }
+});
