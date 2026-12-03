@@ -136,3 +136,17 @@ test("fullscreen stops growing on a tall desktop screen and sits in the middle",
   const bottom = 1439 - (box.y + box.height);
   expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1);
 });
+
+test("fullscreen stops growing on a tall narrow screen too (tablet in portrait)", async ({ page }) => {
+  await page.setViewportSize({ width: 702, height: 1438 });
+  await openApp(page, "/");
+  await page.getByRole("button", { name: "Fullscreen" }).click();
+  const box = await page.getByRole("tabpanel").boundingBox();
+  expect(box).toBeTruthy();
+  if (!box) return;
+  // The 960px layout sits centred, so the panel leaves a wide margin above and below it.
+  expect(box.height).toBeLessThan(960);
+  expect(box.y).toBeGreaterThan(200);
+  expect(1438 - (box.y + box.height)).toBeGreaterThan(200);
+  expect(Math.abs(box.x - (702 - (box.x + box.width)))).toBeLessThanOrEqual(1);
+});

@@ -158,12 +158,11 @@
   min-height: 0;
 }
 
-/* Desktop/laptop on a tall screen: past ~960px the panel would stretch into a tall, narrow slab with a
-   huge display, so the layout stops growing and sits centred in the screen (AppShell centres it). */
-@media (min-width: 1024px) {
-  .calculator[data-fullscreen="true"] {
-    max-height: 960px;
-  }
+/* Tall screens (desktop, tablets in portrait): past 960px the panel would stretch into a tall, narrow
+   slab with a huge display, so the layout stops growing and sits centred (margin-block above). Phones
+   are never that tall, so they keep the full screen height. */
+.calculator[data-fullscreen="true"] {
+  max-height: 960px;
 }
 
 @media (max-width: 1023px) {

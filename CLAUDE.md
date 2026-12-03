@@ -85,7 +85,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   so it doesn't clear). The stage is `100dvh` and the layout fills it like a calculator app (no transform scale, no page
   scroll): the panel fills the height, the display takes the spare space, each keypad's height is `rows × key size` clamped between
   `--key-min`/`--key-max` with `1fr` rows, so keys can't overlap (styled from the panels' modules via `:global([data-fullscreen="true"])`;
-  `max-height: 800px` tightens spacing for iPhone Safari); from 1024px up it stops at 960px tall and is centred (`margin-block: auto`); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
+  `max-height: 800px` tightens spacing for iPhone Safari); at every width it stops at 960px tall and is centred (`margin-block: auto`; tall desktops and tablets in portrait, phones never reach it); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route (details in `docs/SEO.md`).
