@@ -14,6 +14,9 @@ checklist, SEO notes and archived notes: [docs/](docs).
 
 ## Working rules
 
+- Development happens only in Claude Code cloud sessions (Rahman's local clone is for reading only): never hand
+  Rahman commands to run on a local machine; work around anything the sandbox can't do (tags come from the
+  "Tag releases" workflow).
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
@@ -67,7 +70,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
   N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
   removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
-  (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+  (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`, keys kept from the calculator, closes past 768px); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
@@ -85,7 +88,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   so it doesn't clear). The stage is `100dvh` and the layout fills it like a calculator app (no transform scale, no page
   scroll): the panel fills the height, the display takes the spare space, each keypad's height is `rows × key size` clamped between
   `--key-min`/`--key-max` with `1fr` rows, so keys can't overlap (styled from the panels' modules via `:global([data-fullscreen="true"])`;
-  `max-height: 800px` tightens spacing for iPhone Safari); HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
+  `max-height: 800px` tightens spacing for iPhone Safari); at every width it stops at 960px tall and is centred (`margin-block: auto`; tall desktops and tablets in portrait, phones never reach it); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route (details in `docs/SEO.md`).
@@ -93,8 +96,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
-  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens; their
-  PanelCalculator/Keypad are detached so keys can grow), the `KeyBackspace` component (regular key, first in the C row; `( )`
+  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a
+  390×664 iPhone Safari Scientific frame; their PanelCalculator/Keypad are detached so keys can grow), the `KeyBackspace` component (regular key, first in the C row; `( )`
   starts `MemoryRow`), `ModeHeader` `Fullscreen=Off|On`, the full-panel `NavMenu` and the Fullscreen Enter/Exit icons; icon instances follow the Stroke/Solid state rule. v1 screens are frozen (detached)
   on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
   match the planned code props. Code Connect is not available on the current Figma plan (Pro).

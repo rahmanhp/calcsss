@@ -1,7 +1,8 @@
 # Development
 
 Calcsss is a personal project with a single author, Rahman (`rahmanhp`). Every commit is authored by
-Rahman. This file is the developer guide: setup, scripts, checks, branches, release, deploy and
+Rahman. Development, releases and deploys run only in Claude Code cloud sessions on GitHub; a local clone is for
+reading only. This file is the developer guide: setup, scripts, checks, branches, release, deploy and
 troubleshooting. Product requirements live in [PRD.md](PRD.md), tests in [TESTING.md](TESTING.md), and
 release checklists, SEO notes and archived notes in [docs/](docs).
 
@@ -30,6 +31,9 @@ git checkout dev
 ```
 
 ## Setup
+
+Cloud sessions clone the repo fresh, with Node and Playwright's Chromium already installed. The steps below are
+for setting up a machine from scratch.
 
 ```bash
 nvm use        # Node version from .nvmrc
@@ -86,7 +90,7 @@ There is no `pre-commit` hook; lint and tests run in CI on every push. The type 
 
 ## Release and deploy
 
-`release` and `deploy` are separate: `release` only bumps the version and tags `dev`; `deploy` only syncs
+`release` and `deploy` are separate: `release` only bumps the version and commits it to `dev`; `deploy` only syncs
 branches and ships to production. Run `release` once, then `deploy`, only after Rahman confirms `dev` is
 bug-free and says to release. Follow [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md).
 
@@ -114,9 +118,12 @@ node deploy.js preview [target-version]
   ```
 
 - `deploy` runs `checkpoint` (`dev` → `staging`), then merges `staging` into `main` with a merge commit and
-  pushes it; the push to `main` triggers Vercel. `main` content always equals `dev` right after a deploy.
-- `deploy` checks the Vercel CLI login itself (`vercel whoami`) and opens `vercel login` when the session is
-  expired or missing.
+  pushes it; the push to `main` triggers Vercel.
+- Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
+  `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
+  since the newest tag as `vX.Y.Z`. It can also be run by hand from the Actions tab. `main` content always equals `dev` right after a deploy.
+- `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
+  that step fails without stopping `deploy`, and the push to `main` deploys through Vercel's Git integration.
 
 ## Troubleshooting
 
