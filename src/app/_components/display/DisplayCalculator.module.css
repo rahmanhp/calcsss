@@ -113,3 +113,9 @@
 :global([data-fullscreen="true"]) .display {
   min-height: 72px;
 }
+
+@media (max-height: 800px) {
+  :global([data-fullscreen="true"]) .display {
+    min-height: 52px;
+  }
+}

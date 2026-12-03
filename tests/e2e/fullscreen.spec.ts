@@ -78,3 +78,34 @@ test("fullscreen fills the screen height without scrolling, in every mode", asyn
     await page.getByRole("button", { name: "Fullscreen" }).click();
   }
 });
+
+test("fullscreen keys never overlap or spill out of the panel on a short phone screen", async ({ page }) => {
+  // About what iPhone Safari leaves for the page with its toolbars showing.
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const path of ["/", "/scientific-calculator", "/unit-converter", "/currency-converter"]) {
+    await openApp(page, path);
+    await page.getByRole("button", { name: "Fullscreen" }).click();
+    await expect(page.getByRole("button", { name: "Fullscreen" })).toHaveAttribute("aria-pressed", "true");
+    const problems = await page.evaluate(() => {
+      const panel = document.getElementById("calculator-panel");
+      if (!panel) return ["no panel"];
+      const found: string[] = [];
+      const contentBottom = panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom);
+      const buttons = [...panel.querySelectorAll("button")].filter((button) => button.offsetParent && !button.closest("[role='tablist'], [class*='categories']"));
+      const boxes = buttons.map((button) => ({ name: button.getAttribute("aria-label") ?? button.textContent?.trim(), box: button.getBoundingClientRect() }));
+      for (const { name, box } of boxes) if (box.bottom > contentBottom + 1) found.push(`${name} spills out`);
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i].box;
+          const b = boxes[j].box;
+          if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) found.push(`${boxes[i].name} overlaps ${boxes[j].name}`);
+        }
+      }
+      const stage = panel.closest("main")?.firstElementChild;
+      if (stage && stage.scrollHeight > stage.clientHeight) found.push("the stage scrolls");
+      return found;
+    });
+    expect(problems, path).toEqual([]);
+    await page.getByRole("button", { name: "Fullscreen" }).click();
+  }
+});

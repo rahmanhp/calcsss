@@ -172,3 +172,26 @@
     flex: 1;
   }
 }
+
+/* Short screens in fullscreen (iPhone Safari keeps its toolbars): tighter spacing so every mode fits. */
+@media (max-height: 800px) {
+  .calculator[data-fullscreen="true"] {
+    gap: 8px;
+  }
+
+  .calculator[data-fullscreen="true"] .panel {
+    padding: 12px;
+    gap: 8px;
+  }
+}
+
+@media (max-height: 800px) and (max-width: 1023px) {
+  .calculator[data-fullscreen="true"] {
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .calculator[data-fullscreen="true"] .railColumn > * {
+    padding: 4px;
+  }
+}
