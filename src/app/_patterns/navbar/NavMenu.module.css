@@ -4,8 +4,8 @@
 }
 
 .toggle {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18,31 +18,28 @@
 }
 
 .toggle > svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .toggle[aria-expanded="true"] {
   background: var(--color-fg-neutral-secondary);
 }
 
-.backdrop {
-  display: none;
-}
-
+/* Covers the page under the navbar (top is set from the navbar's position). */
 .menu {
-  position: absolute;
-  top: calc(100% + 8px);
+  position: fixed;
   right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 60;
-  min-width: 200px;
-  padding: 6px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-card);
-  background: var(--color-fg-neutral-primary);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--color-border-neutral-tertiary);
+  background: var(--color-bg-neutral);
 }
 
 .menu[hidden] {
@@ -50,53 +47,33 @@
 }
 
 .item {
-  height: 44px;
-  padding: 0 12px;
+  min-height: 64px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   border: none;
-  border-radius: var(--radius-control);
+  border-bottom: 1px solid var(--color-border-neutral-tertiary);
+  border-radius: 0;
   background: transparent;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: color 150ms ease-in-out;
 }
 
-.item:hover {
-  background: var(--color-fg-neutral-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    color: var(--color-text-brand-primary);
+  }
 }
 
 @media (max-width: 768px) {
   .navMenu {
     display: block;
-  }
-}
-
-/* Mobile: full-width panel under the navbar with a backdrop. */
-@media (max-width: 425px) {
-  .navMenu {
-    position: static;
-  }
-
-  .backdrop {
-    position: fixed;
-    inset: 56px 0 0;
-    z-index: 55;
-    display: block;
-    background: var(--color-overlay-neutral);
-  }
-
-  .menu {
-    position: fixed;
-    top: 56px;
-    left: 0;
-    right: 0;
-    padding: 8px 12px 12px;
-    border-width: 0 0 1px;
-    border-radius: 0 0 var(--radius-card) var(--radius-card);
   }
 }

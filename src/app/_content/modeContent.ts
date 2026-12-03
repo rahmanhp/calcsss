@@ -34,6 +34,7 @@ export interface ModeContent {
 const SHARED_SHORTCUTS = [
   { keys: "Alt + 1 … Alt + 5", action: "Switch between Standard, Scientific, Convert, Currency and Date" },
   { keys: "/", action: "Search your calculation history" },
+  { keys: "F", action: "Turn fullscreen on or off (Esc also leaves it)" },
 ];
 
 export const MODE_CONTENT: Record<CalculatorMode, ModeContent> = {
@@ -62,6 +63,7 @@ export const MODE_CONTENT: Record<CalculatorMode, ModeContent> = {
       items: [
         "Type a number with your keyboard or tap the number keys.",
         "Add an operator (+, −, ×, ÷) and the next number. Use ( ) for brackets and % for percentages.",
+        "Made a typo? The ⌫ key next to C deletes the last digit, and C clears everything.",
         "Watch the LIVE preview under the expression — it shows what = will return while you type.",
         "Press = or Enter to get the result. It is saved to History automatically.",
         "Keep going from the result with another operator, or start a new calculation by typing a number.",
@@ -76,6 +78,7 @@ export const MODE_CONTENT: Record<CalculatorMode, ModeContent> = {
         { name: "Memory keys", text: "MC, MR, M+, M− and MS keep a running total that survives a page reload." },
         { name: "History with search and pins", text: "Your last 25 calculations, searchable by expression or result. Pinned entries are never trimmed." },
         { name: "Copy result", text: "Copy the current result to the clipboard with one click." },
+        { name: "Fullscreen", text: "Hide everything but the calculator and history and fill the height of the screen, like a calculator app — press F or the fullscreen button." },
       ],
     },
     shortcuts: [
@@ -124,7 +127,12 @@ export const MODE_CONTENT: Record<CalculatorMode, ModeContent> = {
       {
         question: "Can I use the calculator with my keyboard?",
         answer:
-          "Yes. Numbers, operators, Enter, Backspace, Delete and Esc all work, and Alt + 1 to Alt + 5 switch between the calculator modes.",
+          "Yes. Numbers, operators, Enter, Backspace, Delete and Esc all work, Alt + 1 to Alt + 5 switch between the calculator modes, and F turns fullscreen on and off.",
+      },
+      {
+        question: "Can I use the calculator in fullscreen?",
+        answer:
+          "Yes. Press F or the fullscreen button next to the mode name. The page around the calculator disappears and the calculator fills the height of your screen, with bigger keys, like a calculator app. Press F, Esc or the same button to go back.",
       },
       {
         question: "Does it work on my phone?",
@@ -181,6 +189,7 @@ export const MODE_CONTENT: Record<CalculatorMode, ModeContent> = {
       { keys: "p", action: "Insert π" },
       { keys: "e", action: "Insert e" },
       { keys: "Enter or =", action: "Calculate the result" },
+      { keys: "Backspace", action: "Delete the last character" },
       { keys: "Esc", action: "Clear everything" },
       ...SHARED_SHORTCUTS,
     ],

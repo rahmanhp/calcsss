@@ -67,13 +67,25 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
   N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
   removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
-  (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+  (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
   non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks.
-- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Solid (`XSolidIcon`) inside clickable
-  controls, Stroke (`XIcon`) for decorative icons (search field, empty state); a pinned history item uses the brand color.
+- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
+  Stroke at rest and disabled, Solid on hover/pressed/selected/on/open — use `<StateIcon stroke={XIcon} solid={XSolidIcon} />`
+  (`src/app/_components/icon/`) as a direct child of the control; the swap is pure CSS in `globals.css`
+  (`[data-icon]`, add `data-icon-host` to a non-button host). Decorative icons (search field, empty state) stay plain
+  Stroke; a pinned history item uses the brand color. Icon buttons are 44px (large) / 36px (small) with 24/20px icons;
+  add `data-hit-area` to any control under 44px so touch screens get a 44×44 tap area.
+- Backspace (2.1.0): a regular function `KeyCalculator` first in the `⌫ C % ÷` row in Standard and Scientific; disabled when
+  empty; Copy stays in the display. The smart `( )` key starts the memory row (`( ) MC MR M+ M− MS`).
+- Fullscreen (2.1.0): `useFullscreen` (Fullscreen API on `<html>` plus an in-page fallback for iPhone Safari) lives in
+  `AppShell`; it hides Navbar, guide (kept in the HTML, `hidden`) and Footer. `F` toggles, `Esc` leaves (capture phase,
+  so it doesn't clear). The stage is `100dvh` and the layout fills it like a calculator app (no transform scale, no page
+  scroll): the panel fills the height, the display takes the spare space, each keypad's height is `rows × key size` clamped between
+  `--key-min`/`--key-max` with `1fr` rows, so keys can't overlap (styled from the panels' modules via `:global([data-fullscreen="true"])`;
+  `max-height: 800px` tightens spacing for iPhone Safari); HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route (details in `docs/SEO.md`).
@@ -81,6 +93,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
-  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". v1 screens are frozen (detached)
+  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens; their
+  PanelCalculator/Keypad are detached so keys can grow), the `KeyBackspace` component (regular key, first in the C row; `( )`
+  starts `MemoryRow`), `ModeHeader` `Fullscreen=Off|On`, the full-panel `NavMenu` and the Fullscreen Enter/Exit icons; icon instances follow the Stroke/Solid state rule. v1 screens are frozen (detached)
   on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
   match the planned code props. Code Connect is not available on the current Figma plan (Pro).

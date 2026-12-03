@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/rahmanhp/calcsss/compare/v2.0.2...v2.1.0) (2026-12-03)
+
+### Features
+
+* Fullscreen: press F or the new button next to the mode name to hide everything but the calculator and history. Like a calculator app, it fills the height of your screen with bigger keys and no scrolling — press F, Esc or the same button to go back. It works on iPhone too
+
+### Improvements
+
+* Backspace is now a key right next to C in Standard and Scientific, so fixing a typo is one tap away; the ( ) key moved to the start of the memory row
+* Bigger icons that are easier to tap on phones and tablets
+* Icons fill in when you hover, press or select them, and stay outlined otherwise
+
 ## [2.0.2](https://github.com/rahmanhp/calcsss/compare/v2.0.1...v2.0.2) (2026-12-03)
 
 ### Improvements

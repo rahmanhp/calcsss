@@ -48,6 +48,7 @@ export const ButtonIcon = forwardRef<HTMLButtonElement, ButtonIconProps>(functio
       data-size={size}
       data-variant={variant}
       data-active={active}
+      data-hit-area
       disabled={disabled}
       {...pressableProps}
       {...props}

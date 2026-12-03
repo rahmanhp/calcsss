@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { CancelSolidIcon, CheckSolidIcon, CopySolidIcon, MagnifyingIcon, MathIcon, PinSolidIcon, TrashSolidIcon } from "lite-icons-react";
+import { CancelIcon, CancelSolidIcon, CheckIcon, CheckSolidIcon, CopyIcon, CopySolidIcon, MagnifyingIcon, MathIcon, PinIcon, PinSolidIcon, TrashIcon, TrashSolidIcon } from "lite-icons-react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import {
@@ -21,6 +21,7 @@ import { MOTION_DURATION } from "@/app/_utils/motion";
 import { ButtonIcon } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 gsap.registerPlugin(Flip);
 
@@ -117,7 +118,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
           <div className={styles.entryActions} data-pinned={entry.pinned === true}>
             <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
               <ButtonIcon
-                icon={isCopied ? <CheckSolidIcon /> : <CopySolidIcon />}
+                icon={isCopied ? <StateIcon stroke={CheckIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyIcon} solid={CopySolidIcon} />}
                 label={isCopied ? "Copied" : "Copy"}
                 size="small"
                 disabled={isCopied}
@@ -127,7 +128,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
             {onTogglePin && (
               <TooltipTrigger label={entry.pinned ? "Unpin" : "Pin"}>
                 <ButtonIcon
-                  icon={<PinSolidIcon />}
+                  icon={<StateIcon stroke={PinIcon} solid={PinSolidIcon} />}
                   label={entry.pinned ? "Unpin" : "Pin"}
                   size="small"
                   active={entry.pinned === true}
@@ -297,11 +298,11 @@ export function PanelHistory({
         </div>
         <div className={styles.headerActions}>
           <TooltipTrigger label={isEmpty ? "Nothing yet to delete" : "Delete all calculations"}>
-            <ButtonIcon icon={<TrashSolidIcon />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
+            <ButtonIcon icon={<StateIcon stroke={TrashIcon} solid={TrashSolidIcon} />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
           </TooltipTrigger>
           {hasCloseButton && (
             <TooltipTrigger label="Close history">
-              <ButtonIcon icon={<CancelSolidIcon />} label="Close history" size="small" onClick={onClose} />
+              <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label="Close history" size="small" onClick={onClose} />
             </TooltipTrigger>
           )}
         </div>

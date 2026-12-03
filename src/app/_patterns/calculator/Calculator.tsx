@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { ClockCounterClockwiseSolidIcon } from "lite-icons-react";
+import {
+  ClockCounterClockwiseIcon,
+  ClockCounterClockwiseSolidIcon,
+  FullscreenEnterIcon,
+  FullscreenEnterSolidIcon,
+  FullscreenExitIcon,
+  FullscreenExitSolidIcon,
+} from "lite-icons-react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import {
@@ -29,6 +36,7 @@ import {
 import { BottomSheet } from "@/app/_components/sheet";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./Calculator.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 /**
  * Keys from earlier versions that nothing reads any more: v0's history-open flag, v1's
@@ -45,7 +53,6 @@ const INVERSE_FUNCTION_MAP: Record<string, string> = {
   log: "pow10",
 };
 const PANEL_ID = "calculator-panel";
-
 /** What "=" would return for the current expression, or null while it is incomplete. */
 function getLivePreview(tokens: CalcToken[], angleMode: AngleMode): string | null {
   const hasOperation = tokens.some((token) => token.type !== "number" && token.type !== "constant");
@@ -67,6 +74,8 @@ interface CalculatorProps {
   onModeChange?: (mode: CalculatorMode) => void;
   onReady?: () => void;
   isPageRevealed?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export default function Calculator({
@@ -74,6 +83,8 @@ export default function Calculator({
   onModeChange,
   onReady,
   isPageRevealed = false,
+  isFullscreen = false,
+  onToggleFullscreen,
 }: CalculatorProps) {
   const [mode, setMode] = useState<CalculatorMode>(modeProp);
   const [previousModeProp, setPreviousModeProp] = useState(modeProp);
@@ -315,7 +326,7 @@ export default function Calculator({
   }
 
   return (
-    <div className={styles.calculator}>
+    <div className={styles.calculator} data-fullscreen={isFullscreen}>
       <div className={styles.railColumn}>
         <ModeRail
           mode={mode}
@@ -339,21 +350,41 @@ export default function Calculator({
                 Alt {definition.shortcut}
               </kbd>
             </div>
-            {isNarrowViewport && (
-              <TooltipTrigger label="Open history">
-                <ButtonIcon
-                  icon={<ClockCounterClockwiseSolidIcon />}
-                  label="Open history"
-                  size="small"
-                  aria-haspopup="dialog"
-                  onClick={handleOpenHistory}
-                />
-              </TooltipTrigger>
-            )}
+            <div className={styles.headerActions}>
+              {isNarrowViewport && (
+                <TooltipTrigger label="Open history">
+                  <ButtonIcon
+                    icon={<StateIcon stroke={ClockCounterClockwiseIcon} solid={ClockCounterClockwiseSolidIcon} />}
+                    label="Open history"
+                    size="small"
+                    aria-haspopup="dialog"
+                    onClick={handleOpenHistory}
+                  />
+                </TooltipTrigger>
+              )}
+              {onToggleFullscreen && (
+                <TooltipTrigger label={isFullscreen ? "Exit fullscreen · F" : "Fullscreen · F"}>
+                  <ButtonIcon
+                    icon={
+                      isFullscreen ? (
+                        <StateIcon stroke={FullscreenExitIcon} solid={FullscreenExitSolidIcon} />
+                      ) : (
+                        <StateIcon stroke={FullscreenEnterIcon} solid={FullscreenEnterSolidIcon} />
+                      )
+                    }
+                    label="Fullscreen"
+                    size="small"
+                    aria-pressed={isFullscreen}
+                    aria-keyshortcuts="F"
+                    onClick={onToggleFullscreen}
+                  />
+                </TooltipTrigger>
+              )}
+            </div>
           </header>
           {modeContent}
         </section>
-        {isNarrowViewport && <HistoryPeek entries={history} onOpen={handleOpenHistory} />}
+        {isNarrowViewport && !isFullscreen && <HistoryPeek entries={history} onOpen={handleOpenHistory} />}
       </div>
       {!isNarrowViewport && (
         <div className={styles.historyColumn}>

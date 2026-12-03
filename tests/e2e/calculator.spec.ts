@@ -67,3 +67,43 @@ test("the history sheet closes with Escape", async ({ page, isMobile }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "History" })).toBeHidden();
 });
+
+test("Backspace sits next to C and ( ) next to the memory keys, in Standard and Scientific", async ({ page, isMobile }) => {
+  for (const path of ["/", "/scientific-calculator"]) {
+    await openApp(page, path);
+    const panel = page.getByRole("tabpanel");
+    const backspace = panel.getByRole("button", { name: "Backspace", exact: true });
+    await expect(backspace).toBeDisabled();
+
+    const [backspaceBox, clearBox, brackets, memoryClear] = await Promise.all([
+      backspace.boundingBox(),
+      panel.getByRole("button", { name: "C", exact: true }).boundingBox(),
+      panel.getByRole("button", { name: "Parentheses" }).boundingBox(),
+      panel.getByRole("button", { name: "Memory clear" }).boundingBox(),
+    ]);
+    expect(backspaceBox && clearBox && brackets && memoryClear).toBeTruthy();
+    if (!backspaceBox || !clearBox || !brackets || !memoryClear) return;
+    // ⌫ C % ÷: same row and the same size as C.
+    expect(Math.abs(backspaceBox.y - clearBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(backspaceBox.height - clearBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(backspaceBox.width - clearBox.width)).toBeLessThanOrEqual(1);
+    expect(backspaceBox.x).toBeLessThan(clearBox.x);
+    // ( ) MC MR M+ M− MS.
+    expect(Math.abs(brackets.y - memoryClear.y)).toBeLessThanOrEqual(1);
+    expect(brackets.x).toBeLessThan(memoryClear.x);
+  }
+
+  await pressKeys(page, ["Parentheses", "1", "2", "Backspace", "3", "Parentheses", "="]);
+  const history = await openHistory(page, isMobile);
+  await expect(history.getByRole("button", { name: "Reuse this result" }).first()).toHaveText("13");
+});
+
+test("the Backspace key on the keyboard still deletes", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Physical keyboard input");
+  await openApp(page, "/");
+  await page.keyboard.type("45");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("6");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "History" }).getByRole("button", { name: "Reuse this result" })).toHaveText("46");
+});

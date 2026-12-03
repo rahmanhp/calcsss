@@ -40,10 +40,22 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - Both input methods write to the same expression.
 
 ### 4.1b Keypad (2.0.0)
-- One smart `( )` key: it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
-- Backspace moved into the display as an icon button (next to Copy) and stays on the Backspace key; CE is on the Delete key.
+- One smart `( )` key, at the start of the memory row (`( ) MC MR M+ M− MS`, all the same width, with a 44×44 tap area on touch screens): it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
+- **Backspace (2.1.0)**: the first key of the top keypad row, `⌫ C % ÷`, in Standard and Scientific. It is a regular key (same size as C) in the function-key style with a 24px ⌫ icon, is disabled while the expression is empty, and keeps the Backspace keyboard shortcut. It replaces the 2.0.0 icon button in the display; Copy stays in the display. CE is on the Delete key.
 - Scientific keys sit in four compact rows above the main grid: `sin cos tan π` / `ln log √ x²` / `xʸ e n! EXP` / `INV DEG 1/x Ans`. `x³` is removed (use `xʸ`).
 - The display shows status chips: `DEG`/`RAD` and `INV` in Scientific, `M` with the stored value when memory is not empty.
+
+### 4.1c Fullscreen (2.1.0)
+- A fullscreen toggle sits in the panel header (next to the history button below 1024px), with the `F` shortcut. It is a toggle button (`aria-pressed`), its tooltip reads "Fullscreen · F" / "Exit fullscreen · F".
+- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. Like a calculator app, the layout is exactly one screen tall (`100dvh`) and does not scroll: the panel fills the height, the display takes the spare space and the keys grow with it up to a limit (88px) or shrink to a minimum (44px, 36px for Scientific's function keys) on short screens; each keypad's height comes from its row count, so keys never overlap. Screens up to 800px tall (iPhone Safari with its toolbars, small laptops) use tighter spacing and smaller minimums (36px, 26px for Scientific's function keys) so every mode still fits. Convert and Currency keep their fields and the rate note at full size and let the keypad take the rest. From 1024px up the rail, calculator and history are all screen height; below 1024px the history peek bar is hidden and history opens from the header button. Padding respects the iPhone safe areas (`viewport-fit=cover`). Only a screen too short for the smallest keys (under about 650px) falls back to scrolling inside the calculator.
+- History follows the normal layout: side panel from 1024px up, bottom sheet below.
+- It uses the browser's Fullscreen API on the whole page when available; where it isn't (iPhone Safari) or the request is refused, the in-page mode alone applies. Leaving the browser's fullscreen (Esc, browser UI) also leaves the mode.
+- Leave with the same button, `F` or `Esc`. In fullscreen, `Esc` only leaves fullscreen and does not clear the expression. `F` and `Esc` are ignored while typing in a field or while a dialog is open.
+
+### 4.1d Icons & tap targets (2.1.0)
+- Icon style follows state: **Stroke** at rest and when disabled, **Solid** when hovered (mouse only), pressed, or selected/on/open (`aria-selected`, `aria-pressed`, `aria-expanded`, `data-active`). Implemented with `StateIcon` (both styles rendered, CSS picks one from the parent control's state). Purely decorative icons (search field, empty state) stay Stroke.
+- Icons are larger: 24px in large icon buttons, the mode rail and the navbar menu; 20px in small icon buttons, the date picker and the steppers. Icon buttons are 44px (large) / 36px (small).
+- On touch screens every icon control has at least a 44×44px tap area (`data-hit-area` grows smaller controls without changing their look).
 
 ### 4.2 Evaluation Behavior
 - **Lazy evaluation**: while the user types/clicks, the display only shows the raw expression (e.g. `12 + 8 * 2`) — not yet calculated.
@@ -81,6 +93,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
 - **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.
+- **Fullscreen (2.1.0)**: history stays a side panel from 1024px up (screen height, next to the calculator) and a bottom sheet below, opened from the header button.
 - **Empty state**: "No calculations yet" with a short explanation; a search or filter with no results shows "No matches".
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
@@ -91,7 +104,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.9 Navbar, version & changelog
 - Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support. Send Feedback and the navbar search are removed.
-- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a popover under the button on tablet, a full-width panel under the navbar with a backdrop on mobile. The icon turns into X while open; it closes via X, Escape, outside tap or choosing an item, and focus returns to the button. The footer holds no links.
+- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a panel covering the page from under the navbar to the bottom of the screen (tablet and mobile alike), with large links (24px text, 64px rows). The page behind can't scroll while it is open. The icon turns into X while open; it closes via X, Escape or choosing an item, and focus returns to the button. The footer holds no links.
 - Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
 - Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
 - Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.

@@ -1,20 +1,41 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { CancelSolidIcon, ListSolidIcon } from "lite-icons-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { CancelIcon, CancelSolidIcon, ListIcon, ListSolidIcon } from "lite-icons-react";
 import { SUPPORT_URL } from "@/app/_utils/site";
 import styles from "./NavMenu.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 interface NavMenuProps {
   onOpenChangelog: () => void;
 }
 
-/** Hamburger menu for ≤768px: Changelog and Support. */
+/**
+ * Hamburger menu for ≤768px: Changelog and Support in a panel that covers the page under the
+ * navbar. The page behind can't scroll while it is open.
+ */
 export function NavMenu({ onOpenChangelog }: NavMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+
+  // Lock the page (body is the scroller) and start the panel right under the navbar, wherever
+  // the page was scrolled to.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const header = containerRef.current?.closest("header");
+    if (menuRef.current) menuRef.current.style.top = `${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px`;
+    const { documentElement, body } = document;
+    const previous = [documentElement.style.overflow, body.style.overflow];
+    documentElement.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      documentElement.style.overflow = previous[0];
+      body.style.overflow = previous[1];
+    };
+  }, [isOpen]);
 
   const close = (returnFocus = true) => {
     setIsOpen(false);
@@ -52,10 +73,16 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
         aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}
       >
-        {isOpen ? <CancelSolidIcon /> : <ListSolidIcon />}
+        {isOpen ? <StateIcon stroke={CancelIcon} solid={CancelSolidIcon} /> : <StateIcon stroke={ListIcon} solid={ListSolidIcon} />}
       </button>
-      {isOpen && <div className={styles.backdrop} aria-hidden="true" onClick={() => close(false)} />}
-      <nav id={menuId} className={styles.menu} data-open={isOpen} aria-label="Site" hidden={!isOpen}>
+      <nav
+        id={menuId}
+        className={styles.menu}
+        data-open={isOpen}
+        aria-label="Site"
+        ref={menuRef}
+        hidden={!isOpen}
+      >
         <button
           type="button"
           className={styles.item}

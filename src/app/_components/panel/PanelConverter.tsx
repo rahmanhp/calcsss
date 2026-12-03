@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalSolidIcon, BackspaceSolidIcon, ChevronDownSolidIcon } from "lite-icons-react";
+import { ArrowsChangeHorizontalIcon, ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalIcon, ArrowsChangeVerticalSolidIcon, BackspaceIcon, BackspaceSolidIcon, ChevronDownIcon, ChevronDownSolidIcon } from "lite-icons-react";
 import {
   convertCurrency,
   fetchLatestRates,
@@ -25,6 +25,7 @@ import {
 import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelConverter.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 type Side = "from" | "to";
 
@@ -75,7 +76,7 @@ function ValueField({ side, isActive, value, options, selected, selectLabel, onA
               </option>
             ))}
           </select>
-          <ChevronDownSolidIcon className={styles.selectIcon} aria-hidden="true" />
+          <StateIcon stroke={ChevronDownIcon} solid={ChevronDownSolidIcon} className={styles.selectIcon} />
         </label>
       </div>
       <button
@@ -105,7 +106,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
       <KeyCalculator keyBinding="8" onClick={() => onKey("8")}>8</KeyCalculator>
       <KeyCalculator keyBinding="9" onClick={() => onKey("9")}>9</KeyCalculator>
       <KeyCalculator variant="function" aria-label="Backspace" keyBinding="Backspace" onClick={() => onKey("Backspace")}>
-        <BackspaceSolidIcon />
+        <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
       </KeyCalculator>
       <KeyCalculator keyBinding="4" onClick={() => onKey("4")}>4</KeyCalculator>
       <KeyCalculator keyBinding="5" onClick={() => onKey("5")}>5</KeyCalculator>
@@ -125,7 +126,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
         keyBinding={["ArrowUp", "ArrowDown"]}
         onClick={onSwitchField}
       >
-        <ArrowsChangeVerticalSolidIcon />
+        <StateIcon stroke={ArrowsChangeVerticalIcon} solid={ArrowsChangeVerticalSolidIcon} />
       </KeyCalculator>
     </div>
   );
@@ -149,7 +150,7 @@ function ConverterLayout({ header, fromField, toField, onSwapUnits, swapLabel, h
       {fromField}
       <div className={styles.swapDivider}>
         <TooltipTrigger label={swapLabel}>
-          <ButtonIcon icon={<ArrowsChangeHorizontalSolidIcon />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
+          <ButtonIcon icon={<StateIcon stroke={ArrowsChangeHorizontalIcon} solid={ArrowsChangeHorizontalSolidIcon} />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
         </TooltipTrigger>
       </div>
       {toField}

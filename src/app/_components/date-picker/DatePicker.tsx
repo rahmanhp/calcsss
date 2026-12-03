@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDownSolidIcon, ChevronLeftSolidIcon, ChevronRightSolidIcon } from "lite-icons-react";
+import { ChevronDownIcon, ChevronDownSolidIcon, ChevronLeftIcon, ChevronLeftSolidIcon, ChevronRightIcon, ChevronRightSolidIcon } from "lite-icons-react";
 import {
   addToDate,
   daysInMonth,
@@ -17,6 +17,7 @@ import {
   weekdayIndex,
 } from "@/app/_utils/dateCalculation";
 import styles from "./DatePicker.module.css";
+import { StateIcon } from "@/app/_components/icon";
 
 const WEEKDAY_LABELS = [
   { short: "Mo", long: "Monday" },
@@ -172,28 +173,31 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
         <button
           type="button"
           className={`${styles.titleButton} pressable`}
+          data-hit-area
           aria-label={isDaysView ? `${formatMonthYear(shown.year, shown.month)}, choose a month` : `${shown.year}, back to days`}
           onClick={() => (isDaysView ? openMonths() : openDays(shown.month))}
         >
           <span aria-live="polite">{isDaysView ? formatMonthYear(shown.year, shown.month) : shown.year}</span>
-          <ChevronDownSolidIcon className={styles.titleIcon} aria-hidden="true" />
+          <StateIcon stroke={ChevronDownIcon} solid={ChevronDownSolidIcon} className={styles.titleIcon} />
         </button>
         <div className={styles.nav}>
           <button
             type="button"
             className={`${styles.navButton} pressable`}
+            data-hit-area
             aria-label={`Previous ${unit}`}
             onClick={() => (isDaysView ? showMonth(-1) : showYear(-1))}
           >
-            <ChevronLeftSolidIcon aria-hidden="true" />
+            <StateIcon stroke={ChevronLeftIcon} solid={ChevronLeftSolidIcon} />
           </button>
           <button
             type="button"
             className={`${styles.navButton} pressable`}
+            data-hit-area
             aria-label={`Next ${unit}`}
             onClick={() => (isDaysView ? showMonth(1) : showYear(1))}
           >
-            <ChevronRightSolidIcon aria-hidden="true" />
+            <StateIcon stroke={ChevronRightIcon} solid={ChevronRightSolidIcon} />
           </button>
         </div>
       </div>

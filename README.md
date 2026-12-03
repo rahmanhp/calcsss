@@ -30,6 +30,8 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Copy to clipboard** — copy the current result or any history entry.
 - **Dark mode** — a single dark theme since 2.0.0.
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
+- **Fullscreen** — press `F` (or the button in the panel header) to hide everything but the calculator and history and fill the screen height, like a calculator app; `F` or `Esc` leaves it. Works on iPhone too, without the browser's fullscreen.
+- **Touch-friendly icons** — Stroke icons at rest, Solid when hovered, pressed or selected, with at least a 44×44px tap area on touch screens.
 - **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ.
 - **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; below 1024px (tablet & mobile) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 

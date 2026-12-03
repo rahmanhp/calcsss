@@ -14,7 +14,7 @@
 }
 
 .screenTop {
-  min-height: 32px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,6 +79,12 @@
   letter-spacing: 0.08em;
 }
 
+/* ( ) plus the five memory keys, all the same width. */
+.utilityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+}
+
 .memoryRow {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -118,5 +124,66 @@
 @media (max-width: 425px) {
   .screen {
     min-height: 164px;
+  }
+}
+
+/* ( ) is an operator, not a memory key: brighter and a little larger. */
+.bracketKey {
+  color: var(--color-text-neutral-secondary);
+  font-size: 14px;
+}
+
+/* Fullscreen (Calculator sets data-fullscreen): the panel is one screen tall. The display takes the
+   spare space; the keys grow with it up to a limit and shrink to a minimum on short screens. */
+:global([data-fullscreen="true"]) .panelCalculator {
+  flex: 1;
+  min-height: 0;
+}
+
+:global([data-fullscreen="true"]) .screen {
+  flex: 1 1 0;
+  min-height: auto;
+}
+
+/* Each keypad has a fixed row count, so its height is set from the key size limits: as tall as
+   --key-max rows allow, shrinking (never below --key-min rows) when the screen is short. The rows
+   share that height, so keys can never overlap the keys above them. */
+:global([data-fullscreen="true"]) .grid {
+  --rows: 5;
+  --key-min: 44px;
+  --key-max: 88px;
+  flex: 0 1 auto;
+  height: calc(var(--rows) * var(--key-max) + (var(--rows) - 1) * 8px);
+  min-height: calc(var(--rows) * var(--key-min) + (var(--rows) - 1) * 8px);
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+
+:global([data-fullscreen="true"]) .scientificGrid {
+  --rows: 4;
+  --key-min: 36px;
+  --key-max: 60px;
+}
+
+:global([data-fullscreen="true"]) .grid > * {
+  height: auto;
+}
+
+/* Short screens (iPhone Safari keeps its toolbars, small laptops): tighter spacing and smaller minimums so
+   Scientific still fits. */
+@media (max-height: 800px) {
+  :global([data-fullscreen="true"]) .panelCalculator {
+    gap: 8px;
+  }
+
+  :global([data-fullscreen="true"]) .screen {
+    padding: 8px 12px;
+  }
+
+  :global([data-fullscreen="true"]) .grid {
+    --key-min: 36px;
+  }
+
+  :global([data-fullscreen="true"]) .scientificGrid {
+    --key-min: 26px;
   }
 }

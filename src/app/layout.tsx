@@ -43,6 +43,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets fullscreen use the whole iPhone screen; the layout keeps clear of it with safe-area insets.
+  viewportFit: "cover",
   colorScheme: "dark",
   themeColor: "#000000",
 };

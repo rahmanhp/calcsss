@@ -35,11 +35,16 @@
 }
 
 .panelHeader {
-  min-height: 32px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 4px;
 }
 
 .modeHeader {
@@ -116,5 +121,77 @@
   .panel {
     padding: 16px;
     gap: 12px;
+  }
+}
+
+/* Fullscreen: like a calculator app, the layout is exactly one screen tall (the stage in AppShell
+   is 100dvh) and never scrolls. The panel fills the height; inside it the display takes the spare
+   space and the keys grow up to a limit (PanelCalculator / PanelConverter). Insets keep it clear of
+   the iPhone notch and home bar. */
+.calculator[data-fullscreen="true"] {
+  height: 100%;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+}
+
+.calculator[data-fullscreen="true"] .railColumn {
+  align-items: stretch;
+}
+
+.calculator[data-fullscreen="true"] .calculatorColumn {
+  width: clamp(456px, 36vw, 560px);
+  min-height: 0;
+  align-self: stretch;
+}
+
+.calculator[data-fullscreen="true"] .panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.calculator[data-fullscreen="true"] .historyColumn {
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .calculator[data-fullscreen="true"] {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+    align-items: center;
+  }
+
+  .calculator[data-fullscreen="true"] .calculatorColumn {
+    width: 100%;
+    max-width: 480px;
+    flex: 1;
+  }
+}
+
+/* Short screens in fullscreen (iPhone Safari keeps its toolbars): tighter spacing so every mode fits. */
+@media (max-height: 800px) {
+  .calculator[data-fullscreen="true"] {
+    gap: 8px;
+  }
+
+  .calculator[data-fullscreen="true"] .panel {
+    padding: 12px;
+    gap: 8px;
+  }
+}
+
+@media (max-height: 800px) and (max-width: 1023px) {
+  .calculator[data-fullscreen="true"] {
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .calculator[data-fullscreen="true"] .railColumn > * {
+    padding: 4px;
   }
 }
