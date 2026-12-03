@@ -40,14 +40,14 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - Both input methods write to the same expression.
 
 ### 4.1b Keypad (2.0.0)
-- One smart `( )` key: it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
-- **Backspace (2.1.0)**: one wide key spanning all four columns, right above the `C ( ) % ÷` row, in Standard and Scientific (in Scientific it sits between the function keys and that row). It has the compact key height, the function-key style and a centered ⌫ icon, is disabled while the expression is empty, and keeps the Backspace keyboard shortcut. It replaces the 2.0.0 icon button in the display; Copy stays in the display. CE is on the Delete key.
+- One smart `( )` key, at the start of the memory row (`( ) MC MR M+ M− MS`, all the same width, with a 44×44 tap area on touch screens): it closes a bracket when one is open and the expression can be closed there, otherwise it opens one. `(` and `)` on the keyboard still work separately.
+- **Backspace (2.1.0)**: the first key of the top keypad row, `⌫ C % ÷`, in Standard and Scientific. It is a regular key (same size as C) in the function-key style with a 24px ⌫ icon, is disabled while the expression is empty, and keeps the Backspace keyboard shortcut. It replaces the 2.0.0 icon button in the display; Copy stays in the display. CE is on the Delete key.
 - Scientific keys sit in four compact rows above the main grid: `sin cos tan π` / `ln log √ x²` / `xʸ e n! EXP` / `INV DEG 1/x Ans`. `x³` is removed (use `xʸ`).
 - The display shows status chips: `DEG`/`RAD` and `INV` in Scientific, `M` with the stored value when memory is not empty.
 
 ### 4.1c Fullscreen (2.1.0)
 - A fullscreen toggle sits in the panel header (next to the history button below 1024px), with the `F` shortcut. It is a toggle button (`aria-pressed`), its tooltip reads "Fullscreen · F" / "Exit fullscreen · F".
-- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. The calculator and history are scaled to fit the screen: up to 1.6× on any screen, and from 1024px up also down (to 0.6×) so a tall mode like Scientific fits without scrolling. Below 1024px it never shrinks and the page scrolls instead.
+- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. Like a calculator app, the layout is exactly one screen tall (`100dvh`) and does not scroll: the panel fills the height, the display takes the spare space and the keys grow with it up to a limit (88px) or shrink to a minimum (44px, 36px for Scientific's function keys) on short screens. Convert and Currency keep their fields and let the keypad fill the rest. From 1024px up the rail, calculator and history are all screen height; below 1024px the history peek bar is hidden and history opens from the header button. Padding respects the iPhone safe areas (`viewport-fit=cover`). Only a screen too short for the smallest keys (e.g. Scientific at 375×667) falls back to scrolling inside the calculator.
 - History follows the normal layout: side panel from 1024px up, bottom sheet below.
 - It uses the browser's Fullscreen API on the whole page when available; where it isn't (iPhone Safari) or the request is refused, the in-page mode alone applies. Leaving the browser's fullscreen (Esc, browser UI) also leaves the mode.
 - Leave with the same button, `F` or `Esc`. In fullscreen, `Esc` only leaves fullscreen and does not clear the expression. `F` and `Esc` are ignored while typing in a field or while a dialog is open.
@@ -93,7 +93,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
 - **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.
-- **Fullscreen (2.1.0)**: history stays a side panel from 1024px up (scaled with the calculator) and a bottom sheet below.
+- **Fullscreen (2.1.0)**: history stays a side panel from 1024px up (screen height, next to the calculator) and a bottom sheet below, opened from the header button.
 - **Empty state**: "No calculations yet" with a short explanation; a search or filter with no results shows "No matches".
 - **Data structure & limit**: each entry stores `expression`, `result`, `id`, `timestamp` and `pinned`; capped at the 25 most recent entries, newest first.
 - **Display format**: relative time (e.g. "5 minutes ago") with full timestamp available; entries can be reused to repopulate the active expression.
@@ -104,7 +104,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.9 Navbar, version & changelog
 - Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support. Send Feedback and the navbar search are removed.
-- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a popover under the button on tablet, a full-width panel under the navbar with a backdrop on mobile. The icon turns into X while open; it closes via X, Escape, outside tap or choosing an item, and focus returns to the button. The footer holds no links.
+- **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a panel covering the page from under the navbar to the bottom of the screen (tablet and mobile alike), with large links (24px text, 64px rows). The page behind can't scroll while it is open. The icon turns into X while open; it closes via X, Escape or choosing an item, and focus returns to the button. The footer holds no links.
 - Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
 - Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
 - Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.

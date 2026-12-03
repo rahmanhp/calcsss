@@ -54,19 +54,27 @@ test("F toggles fullscreen and Esc leaves it without clearing", async ({ page, i
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 });
 
-test("fullscreen scales the calculator to fit the screen on desktop", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Mobile keeps its size and scrolls");
-  for (const path of ["/", "/scientific-calculator"]) {
+test("fullscreen fills the screen height without scrolling, in every mode", async ({ page, isMobile }) => {
+  for (const path of ["/", "/scientific-calculator", "/unit-converter", "/currency-converter", "/date-calculator"]) {
     await openApp(page, path);
     await page.getByRole("button", { name: "Fullscreen" }).click();
     const panel = page.getByRole("tabpanel");
     await expect(panel).toBeVisible();
-    const box = await panel.boundingBox();
     const viewport = page.viewportSize();
+    const box = await panel.boundingBox();
     expect(box && viewport).toBeTruthy();
     if (!box || !viewport) return;
+    // The panel reaches down to the bottom padding, and nothing on the page scrolls.
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    expect(viewport.height - (box.y + box.height)).toBeLessThanOrEqual(32);
+    const overflow = await page.evaluate(() => {
+      const stage = document.getElementById("calculator-panel")?.closest("main")?.firstElementChild;
+      return [document.documentElement, document.body, stage].map((node) => (node ? node.scrollHeight - node.clientHeight : 0));
+    });
+    expect(Math.max(...overflow)).toBeLessThanOrEqual(0);
+    // Mobile opens history from the header button; the peek bar is gone.
+    if (isMobile) await expect(page.getByRole("button", { name: /^History/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Fullscreen" }).click();
   }
 });

@@ -245,3 +245,21 @@
     animation: none;
   }
 }
+
+/* Fullscreen (Calculator sets data-fullscreen): the fields keep their size and the keypad fills the
+   rest of the screen-tall panel, its keys growing up to a limit. */
+:global([data-fullscreen="true"]) .panelConverter {
+  flex: 1;
+  min-height: 0;
+}
+
+:global([data-fullscreen="true"]) .keypad {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-auto-rows: minmax(48px, 88px);
+  align-content: end;
+}
+
+:global([data-fullscreen="true"]) .keypad > * {
+  height: auto;
+}

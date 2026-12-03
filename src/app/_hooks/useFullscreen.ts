@@ -27,9 +27,9 @@ async function exitBrowserFullscreen(): Promise<void> {
 }
 
 /**
- * Fullscreen mode: the page hides everything but the calculator and history and scales them
- * to the screen. It also asks the browser for real fullscreen where it can; where it can't
- * (iPhone Safari) or the request is refused, the in-page mode alone still applies.
+ * Fullscreen mode: the page hides everything but the calculator and history, which fill the
+ * screen height like a calculator app. It also asks the browser for real fullscreen where it
+ * can; where it can't (iPhone Safari) or the request is refused, the in-page mode alone applies.
  * F toggles it, Esc leaves it.
  */
 export function useFullscreen() {

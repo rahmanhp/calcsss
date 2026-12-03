@@ -68,28 +68,32 @@ test("the history sheet closes with Escape", async ({ page, isMobile }) => {
   await expect(page.getByRole("dialog", { name: "History" })).toBeHidden();
 });
 
-test("Backspace is one wide key right above C, in Standard and Scientific", async ({ page, isMobile }) => {
+test("Backspace sits next to C and ( ) next to the memory keys, in Standard and Scientific", async ({ page, isMobile }) => {
   for (const path of ["/", "/scientific-calculator"]) {
     await openApp(page, path);
     const panel = page.getByRole("tabpanel");
     const backspace = panel.getByRole("button", { name: "Backspace", exact: true });
     await expect(backspace).toBeDisabled();
 
-    const [backspaceBox, clearBox, divideBox] = await Promise.all([
+    const [backspaceBox, clearBox, brackets, memoryClear] = await Promise.all([
       backspace.boundingBox(),
       panel.getByRole("button", { name: "C", exact: true }).boundingBox(),
-      panel.getByRole("button", { name: "÷", exact: true }).boundingBox(),
+      panel.getByRole("button", { name: "Parentheses" }).boundingBox(),
+      panel.getByRole("button", { name: "Memory clear" }).boundingBox(),
     ]);
-    expect(backspaceBox && clearBox && divideBox).toBeTruthy();
-    if (!backspaceBox || !clearBox || !divideBox) return;
-    // Spans C … ÷ and sits on the row right above them.
-    expect(Math.abs(backspaceBox.x - clearBox.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(backspaceBox.x + backspaceBox.width - (divideBox.x + divideBox.width))).toBeLessThanOrEqual(1);
-    expect(backspaceBox.y).toBeLessThan(clearBox.y);
-    expect(clearBox.y - (backspaceBox.y + backspaceBox.height)).toBeLessThanOrEqual(12);
+    expect(backspaceBox && clearBox && brackets && memoryClear).toBeTruthy();
+    if (!backspaceBox || !clearBox || !brackets || !memoryClear) return;
+    // ⌫ C % ÷: same row and the same size as C.
+    expect(Math.abs(backspaceBox.y - clearBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(backspaceBox.height - clearBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(backspaceBox.width - clearBox.width)).toBeLessThanOrEqual(1);
+    expect(backspaceBox.x).toBeLessThan(clearBox.x);
+    // ( ) MC MR M+ M− MS.
+    expect(Math.abs(brackets.y - memoryClear.y)).toBeLessThanOrEqual(1);
+    expect(brackets.x).toBeLessThan(memoryClear.x);
   }
 
-  await pressKeys(page, ["1", "2", "Backspace", "3", "="]);
+  await pressKeys(page, ["Parentheses", "1", "2", "Backspace", "3", "Parentheses", "="]);
   const history = await openHistory(page, isMobile);
   await expect(history.getByRole("button", { name: "Reuse this result" }).first()).toHaveText("13");
 });

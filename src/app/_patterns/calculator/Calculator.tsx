@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import {
   ClockCounterClockwiseIcon,
   ClockCounterClockwiseSolidIcon,
@@ -53,13 +53,6 @@ const INVERSE_FUNCTION_MAP: Record<string, string> = {
   log: "pow10",
 };
 const PANEL_ID = "calculator-panel";
-/**
- * Fullscreen scale limits. Desktop/laptop shrinks a tall mode (Scientific) to fit the screen;
- * tablet/mobile never shrinks and scrolls instead, so keys stay big enough to tap.
- */
-const MAX_FULLSCREEN_SCALE = 1.6;
-const MIN_FULLSCREEN_SCALE_WIDE = 0.6;
-
 /** What "=" would return for the current expression, or null while it is incomplete. */
 function getLivePreview(tokens: CalcToken[], angleMode: AngleMode): string | null {
   const hasOperation = tokens.some((token) => token.type !== "number" && token.type !== "constant");
@@ -83,36 +76,6 @@ interface CalculatorProps {
   isPageRevealed?: boolean;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
-}
-
-/** In fullscreen, how much the calculator (natural size) can grow or shrink to fit the screen. */
-function useFullscreenScale(isFullscreen: boolean, isNarrowViewport: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!isFullscreen || !node) {
-      setScale(1);
-      return;
-    }
-    // offsetWidth/offsetHeight ignore the transform, so they stay the natural size.
-    const update = () => {
-      const fit = Math.min(window.innerWidth / node.offsetWidth, window.innerHeight / node.offsetHeight);
-      const minScale = isNarrowViewport ? 1 : MIN_FULLSCREEN_SCALE_WIDE;
-      setScale(Math.min(Math.max(fit, minScale), MAX_FULLSCREEN_SCALE));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [isFullscreen, isNarrowViewport]);
-
-  return { ref, scale };
 }
 
 export default function Calculator({
@@ -155,7 +118,6 @@ export default function Calculator({
   };
   const handleResultExitComplete = () => setResult(null);
   const isNarrowViewport = useIsNarrowViewport();
-  const { ref: calculatorRef, scale: fullscreenScale } = useFullscreenScale(isFullscreen, isNarrowViewport);
 
   // Close the history sheet when the viewport grows past the sheet breakpoint, so it
   // doesn't pop open again on the next resize back.
@@ -364,12 +326,7 @@ export default function Calculator({
   }
 
   return (
-    <div
-      ref={calculatorRef}
-      className={styles.calculator}
-      data-fullscreen={isFullscreen}
-      style={isFullscreen ? ({ "--fullscreen-scale": fullscreenScale } as CSSProperties) : undefined}
-    >
+    <div className={styles.calculator} data-fullscreen={isFullscreen}>
       <div className={styles.railColumn}>
         <ModeRail
           mode={mode}
@@ -427,7 +384,7 @@ export default function Calculator({
           </header>
           {modeContent}
         </section>
-        {isNarrowViewport && <HistoryPeek entries={history} onOpen={handleOpenHistory} />}
+        {isNarrowViewport && !isFullscreen && <HistoryPeek entries={history} onOpen={handleOpenHistory} />}
       </div>
       {!isNarrowViewport && (
         <div className={styles.historyColumn}>

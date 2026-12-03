@@ -70,8 +70,8 @@ npx playwright test date-picker --headed  # one file, with a visible browser
 
 ### 1. Calculation (cross-check against unit tests)
 All button behavior is already covered by the unit tests above. This manual check is only a sanity check on the rendered output (not re-deriving the logic):
-- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (wide key above `C ( ) % ÷`, disabled when empty, plus the Backspace key), %, ±
-- [ ] Smart `( )` key: opens a bracket, closes it once there is something to close; `(` / `)` keys still work
+- [ ] Standard mode: basic operations (+, −, ×, ÷), C, CE (Delete key), Backspace (first key of `⌫ C % ÷`, same size as C, disabled when empty, plus the Backspace key), %, ±
+- [ ] Smart `( )` key (start of the memory row): opens a bracket, closes it once there is something to close; `(` / `)` keys still work
 - [ ] Scientific mode: x², x^y, n!, √, 1/x, EXP (x³ is gone)
 - [ ] Memory: MS stores a value → MR recalls it → MC clears it (MR/MC disabled while memory is empty)
 - [ ] Ans appears after `=`, can be reused in a new expression
@@ -85,14 +85,14 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
 - [ ] Icons (2.1.0): Stroke at rest and disabled; Solid on hover (mouse), while pressed, and when selected/on/open (selected mode, pinned entry, INV, open menu, fullscreen on); the search field and empty state stay Stroke; a pinned history entry shows a brand-colored pin
 - [ ] Icon sizes (2.1.0): icons read clearly at every width; on a touch device every icon control is easy to hit (44×44px tap area)
-- [ ] Fullscreen (2.1.0): the panel-header button and `F` turn it on; navbar, guide and footer disappear; calculator and history grow to fit at 1440/1024 (Scientific fits without scrolling); history is a side panel from 1024px up and a bottom sheet below; the same button, `F` or `Esc` leaves it and `Esc` does not clear the expression; on iPhone Safari it works without the browser's fullscreen
+- [ ] Fullscreen (2.1.0): the panel-header button and `F` turn it on; navbar, guide and footer disappear; the calculator fills the screen height in every mode with no page scroll (display takes the spare space, keys grow); rail, calculator and history are screen height from 1024px up; below 1024px the history peek bar is gone and history opens from the header button as a bottom sheet; on iPhone nothing sits under the notch or home bar; the same button, `F` or `Esc` leaves it and `Esc` does not clear the expression; on iPhone Safari it works without the browser's fullscreen
 
 ### 1b. Navigation & chrome (2.0.0)
 - [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode
 - [ ] Release badge shows `vX.Y.Z • D Mon YYYY` from `package.json` / `CHANGELOG.md`; tooltip says "Released today / yesterday / N days ago" on hover and keyboard focus only
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
-- [ ] ≤768px: hamburger opens the menu (Changelog, Support), icon turns into X, closes via X / Escape / outside tap / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
+- [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
 - [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
 - [ ] Horizontal rail (<1024px) shows the brand indicator under the selected mode
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
@@ -130,7 +130,7 @@ Physical device or DevTools device emulation:
 - [ ] Tapping calculator buttons is responsive, no delay/ghost click
 - [ ] Press-and-hold doesn't get stuck in the `pressed` state (Pointer Events)
 - [ ] Dragging the History bottom sheet down past ~96px closes it; a shorter drag snaps back
-- [ ] The wide Backspace key and small icon buttons (copy, pin, date picker arrows, steppers) are easy to tap without hitting a neighbour
+- [ ] The Backspace key, the `( )` / memory keys and small icon buttons (copy, pin, date picker arrows, steppers) are easy to tap without hitting a neighbour
 
 ### 5. Responsive visual
 No-overflow and the history layout per width are covered by `layout.spec.ts`; this list is for what the e2e suite cannot feel.

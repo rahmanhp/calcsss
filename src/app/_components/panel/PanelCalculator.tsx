@@ -144,23 +144,35 @@ export function PanelCalculator({
           <span>≈ {showPreview ? formatResultString(preview) : ""}</span>
         </p>
       </div>
-      <div className={styles.memoryRow} role="group" aria-label="Memory">
-        {MEMORY_KEYS.map((key) => (
-          <button
-            key={key.value}
-            type="button"
-            className={`${styles.memoryKey} pressable`}
-            data-hit-area
-            aria-label={key.label}
-            disabled={key.needsMemory && memory === 0}
-            onClick={() => onInput(key.value)}
-          >
-            {key.value}
-          </button>
-        ))}
+      <div className={styles.utilityRow}>
+        <button
+          type="button"
+          className={`${styles.memoryKey} ${styles.bracketKey} pressable`}
+          data-hit-area
+          aria-label="Parentheses"
+          title="Brackets: opens one, or closes the open one"
+          onClick={() => onInput("()")}
+        >
+          ( )
+        </button>
+        <div className={styles.memoryRow} role="group" aria-label="Memory">
+          {MEMORY_KEYS.map((key) => (
+            <button
+              key={key.value}
+              type="button"
+              className={`${styles.memoryKey} pressable`}
+              data-hit-area
+              aria-label={key.label}
+              disabled={key.needsMemory && memory === 0}
+              onClick={() => onInput(key.value)}
+            >
+              {key.value}
+            </button>
+          ))}
+        </div>
       </div>
       {isScientific && (
-        <div className={styles.grid}>
+        <div className={`${styles.grid} ${styles.scientificGrid}`}>
           <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arcsine" : "Sine"} onClick={() => onInput("sin")}>{invMode ? "sin⁻¹" : "sin"}</KeyCalculator>
           <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arccosine" : "Cosine"} onClick={() => onInput("cos")}>{invMode ? "cos⁻¹" : "cos"}</KeyCalculator>
           <KeyCalculator size="compact" variant="function" aria-label={invMode ? "Arctangent" : "Tangent"} onClick={() => onInput("tan")}>{invMode ? "tan⁻¹" : "tan"}</KeyCalculator>
@@ -181,11 +193,9 @@ export function PanelCalculator({
       )}
       <div className={styles.grid}>
         <KeyCalculator
-          size="compact"
           variant="function"
-          wide
           aria-label="Backspace"
-          title="Backspace (⌫)"
+          title="Backspace"
           disabled={!hasInput}
           keyBinding="Backspace"
           onClick={() => onInput("Backspace")}
@@ -193,7 +203,6 @@ export function PanelCalculator({
           <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
         </KeyCalculator>
         <KeyCalculator variant="function" aria-label="C" title="Clear (Esc)" keyBinding="Escape" onClick={() => onInput("C")}>C</KeyCalculator>
-        <KeyCalculator variant="function" aria-label="Parentheses" onClick={() => onInput("()")}>( )</KeyCalculator>
         <KeyCalculator variant="function" aria-label="Percent" keyBinding="%" onClick={() => onInput("%")}>%</KeyCalculator>
         <KeyCalculator variant="operator" aria-label="÷" keyBinding="/" onClick={() => onInput("÷")}>÷</KeyCalculator>
         <KeyCalculator keyBinding="7" onClick={() => onInput("7")}>7</KeyCalculator>

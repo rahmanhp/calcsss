@@ -108,3 +108,8 @@
     line-height: 52px;
   }
 }
+
+/* Fullscreen on a short screen: the display gives up its spare lines before the keys shrink further. */
+:global([data-fullscreen="true"]) .display {
+  min-height: 72px;
+}

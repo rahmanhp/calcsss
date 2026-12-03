@@ -67,7 +67,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
   N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
   removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
-  (`NavMenu`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+  (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
@@ -78,11 +78,13 @@ checklist, SEO notes and archived notes: [docs/](docs).
   (`[data-icon]`, add `data-icon-host` to a non-button host). Decorative icons (search field, empty state) stay plain
   Stroke; a pinned history item uses the brand color. Icon buttons are 44px (large) / 36px (small) with 24/20px icons;
   add `data-hit-area` to any control under 44px so touch screens get a 44×44 tap area.
-- Backspace (2.1.0): one wide `KeyCalculator` (`wide`, compact, function variant) spanning the 4 columns right above
-  `C ( ) % ÷` in Standard and Scientific; disabled when empty; Copy stays in the display.
+- Backspace (2.1.0): a regular function `KeyCalculator` first in the `⌫ C % ÷` row in Standard and Scientific; disabled when
+  empty; Copy stays in the display. The smart `( )` key starts the memory row (`( ) MC MR M+ M− MS`).
 - Fullscreen (2.1.0): `useFullscreen` (Fullscreen API on `<html>` plus an in-page fallback for iPhone Safari) lives in
   `AppShell`; it hides Navbar, guide (kept in the HTML, `hidden`) and Footer. `F` toggles, `Esc` leaves (capture phase,
-  so it doesn't clear). `Calculator` scales itself to fit (`useFullscreenScale`: up to 1.6×, down to 0.6× only from 1024px up).
+  so it doesn't clear). The stage is `100dvh` and the layout fills it like a calculator app (no transform scale, no page
+  scroll): the panel fills the height, the display takes the spare space, keypad rows are `minmax()` (styled from the panels'
+  modules via `:global([data-fullscreen="true"])`); HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
   `sitemap.ts` when adding a route (details in `docs/SEO.md`).

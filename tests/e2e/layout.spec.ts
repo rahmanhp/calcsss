@@ -47,3 +47,32 @@ test("icon buttons have at least a 44×44 tap area on touch screens", async ({ p
     expect(tooSmall, `${path}: ${JSON.stringify(tooSmall)}`).toEqual([]);
   }
 });
+
+test("the mobile menu covers the page, locks scrolling and closes", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The menu only exists at 768px and below");
+  await openApp(page, "/");
+  const toggle = page.getByRole("button", { name: "Open menu" });
+  await toggle.click();
+  const menu = page.getByRole("navigation", { name: "Site" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Support" })).toBeVisible();
+
+  // The panel runs from under the navbar to the bottom of the screen, and the page can't scroll.
+  const viewport = page.viewportSize();
+  const box = await menu.boundingBox();
+  expect(box && viewport).toBeTruthy();
+  if (!box || !viewport) return;
+  expect(Math.round(box.y + box.height)).toBe(viewport.height);
+  await page.mouse.wheel(0, 600);
+  expect(await page.evaluate(() => document.body.scrollTop + document.documentElement.scrollTop)).toBe(0);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe("hidden");
+
+  // Choosing an item closes it too.
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await menu.getByRole("button", { name: "Changelog" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Changelog" })).toBeVisible();
+});

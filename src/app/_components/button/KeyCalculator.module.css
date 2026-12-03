@@ -23,10 +23,6 @@
   font-size: 18px;
 }
 
-.key[data-wide] {
-  grid-column: 1 / -1;
-}
-
 .key svg {
   width: 24px;
   height: 24px;
