@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.1](https://github.com/rahmanhp/calcsss/compare/v2.1.0...v2.1.1) (2026-12-03)
+
+### Bug Fixes
+
+* Fullscreen now sits in the middle of the screen on tablets and phones
+* On tall screens, fullscreen keeps the calculator's proportions and sits centred instead of stretching
+* The menu on small screens closes when the window gets wider, so the page never stays stuck
+* Typing while the menu is open no longer changes the calculation behind it
+
 ## [2.1.0](https://github.com/rahmanhp/calcsss/compare/v2.0.2...v2.1.0) (2026-12-03)
 
 ### Features
