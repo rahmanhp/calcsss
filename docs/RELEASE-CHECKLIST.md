@@ -25,7 +25,7 @@ Earlier releases: [`docs/history/`](history).
 ## 2. Checks on `dev`
 
 - [ ] CI is green on the latest `dev` push (check job and e2e job)
-- [ ] Locally: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
+- [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 - [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
 
@@ -35,12 +35,12 @@ Earlier releases: [`docs/history/`](history).
       summed up in one line)
 - [ ] `node deploy.js preview` shows the intended version (pass a target if not)
 - [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
-      branch and tag yourself instead of running `release` again (a second run bumps the version again)
-- [ ] Tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`)
+      branch yourself instead of running `release` again (a second run bumps the version again)
 
 ## 4. Deploy
 
 - [ ] `node deploy.js deploy` (or `npm run deploy`)
 - [ ] `dev`, `staging` and `main` have the same content
 - [ ] Vercel production deployment is READY
+- [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`)
 - [ ] Production: release badge shows the new version and date, changelog opens, every route loads

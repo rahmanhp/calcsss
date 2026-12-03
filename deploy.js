@@ -72,7 +72,8 @@ if (action === "build") {
   const proceed = (message) => {
     commitAndRun(message, () => {
       run(`npx commit-and-tag-version${releaseAsFlag}`);
-      run("git push --follow-tags origin dev");
+      // Cloud sessions can't push tags: the "Tag releases" workflow tags the release commit once `main` is pushed.
+      run("git push origin dev");
     });
   };
 

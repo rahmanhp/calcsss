@@ -14,6 +14,9 @@ checklist, SEO notes and archived notes: [docs/](docs).
 
 ## Working rules
 
+- Development happens only in Claude Code cloud sessions (Rahman's local clone is for reading only): never hand
+  Rahman commands to run on a local machine; work around anything the sandbox can't do (tags come from the
+  "Tag releases" workflow).
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
