@@ -130,6 +130,8 @@
    the iPhone notch and home bar. */
 .calculator[data-fullscreen="true"] {
   height: 100%;
+  /* Centres it in the stage when it stops growing (tall desktop screens); collapses to 0 when it overflows. */
+  margin-block: auto;
   padding:
     max(24px, env(safe-area-inset-top))
     max(24px, env(safe-area-inset-right))
@@ -156,6 +158,14 @@
   min-height: 0;
 }
 
+/* Desktop/laptop on a tall screen: past ~960px the panel would stretch into a tall, narrow slab with a
+   huge display, so the layout stops growing and sits centred in the screen (AppShell centres it). */
+@media (min-width: 1024px) {
+  .calculator[data-fullscreen="true"] {
+    max-height: 960px;
+  }
+}
+
 @media (max-width: 1023px) {
   .calculator[data-fullscreen="true"] {
     padding:
@@ -170,6 +180,8 @@
     width: 100%;
     max-width: 480px;
     flex: 1;
+    /* The desktop rule above stretches the column; in this single column that would pin it left. */
+    align-self: center;
   }
 }
 

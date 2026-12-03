@@ -109,3 +109,30 @@ test("fullscreen keys never overlap or spill out of the panel on a short phone s
     await page.getByRole("button", { name: "Fullscreen" }).click();
   }
 });
+
+test("fullscreen keeps the calculator centred below 1024px", async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 744 });
+  await openApp(page, "/");
+  await page.getByRole("button", { name: "Fullscreen" }).click();
+  const box = await page.getByRole("tabpanel").boundingBox();
+  expect(box).toBeTruthy();
+  if (!box) return;
+  const left = box.x;
+  const right = 1023 - (box.x + box.width);
+  expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+});
+
+test("fullscreen stops growing on a tall desktop screen and sits in the middle", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Desktop layout");
+  await page.setViewportSize({ width: 1341, height: 1439 });
+  await openApp(page, "/");
+  await page.getByRole("button", { name: "Fullscreen" }).click();
+  const box = await page.getByRole("tabpanel").boundingBox();
+  expect(box).toBeTruthy();
+  if (!box) return;
+  // 960px layout minus its 24px padding top and bottom.
+  expect(box.height).toBeLessThanOrEqual(913);
+  const top = box.y;
+  const bottom = 1439 - (box.y + box.height);
+  expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1);
+});

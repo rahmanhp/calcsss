@@ -15,7 +15,10 @@ Earlier releases: [`docs/history/`](history).
 ## 1. Scope
 
 - [ ] Every change for this version is on `dev` and listed below
-  - …
+  - Fullscreen: calculator centred below 1024px; on tall desktop screens the layout stops at 960px and is centred
+  - Hamburger menu: closes when the screen grows past 768px (the page no longer stays locked); typing while it is
+    open no longer reaches the calculator
+  - E2E for all of the above
   - 2.1.0 checklist archived in `docs/history/`
 - [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 

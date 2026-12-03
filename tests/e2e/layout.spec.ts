@@ -76,3 +76,25 @@ test("the mobile menu covers the page, locks scrolling and closes", async ({ pag
   await expect(menu).toBeHidden();
   await expect(page.getByRole("dialog", { name: "Changelog" })).toBeVisible();
 });
+
+test("the mobile menu keeps typing away from the calculator and closes when the screen gets wider", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 800 });
+  await openApp(page, "/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("navigation", { name: "Site" });
+  await expect(menu).toBeVisible();
+
+  // Typing behind the menu would change the calculator unseen.
+  await page.keyboard.type("12");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Backspace", exact: true })).toBeDisabled();
+
+  // Past 768px the menu is gone, so it must not leave the page locked.
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe("hidden");
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(menu).toBeHidden();
+});

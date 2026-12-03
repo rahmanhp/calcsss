@@ -10,6 +10,9 @@ interface NavMenuProps {
   onOpenChangelog: () => void;
 }
 
+/** Where the hamburger menu shows; keep in sync with NavMenu.module.css and the navbar links. */
+const MENU_QUERY = "(max-width: 768px)";
+
 /**
  * Hamburger menu for ≤768px: Changelog and Support in a panel that covers the page under the
  * navbar. The page behind can't scroll while it is open.
@@ -45,7 +48,12 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // The menu covers the calculator: keep typing from reaching it unseen. Default actions
+      // (Tab, Enter on a link) still happen.
+      if (event.key !== "Escape") {
+        event.stopPropagation();
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       setIsOpen(false);
@@ -54,11 +62,19 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
     const handlePointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
+    // The menu only exists up to 768px: past that CSS hides it, so close it too, or the page
+    // would stay locked with nothing on screen to unlock it.
+    const menuQuery = window.matchMedia(MENU_QUERY);
+    const handleViewportChange = () => {
+      if (!menuQuery.matches) setIsOpen(false);
+    };
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     window.addEventListener("pointerdown", handlePointerDown);
+    menuQuery.addEventListener("change", handleViewportChange);
     return () => {
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
       window.removeEventListener("pointerdown", handlePointerDown);
+      menuQuery.removeEventListener("change", handleViewportChange);
     };
   }, [isOpen]);
 
