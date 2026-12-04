@@ -115,19 +115,33 @@ export function filterHistory(
 }
 
 /** Section label for an entry: "Today", "Yesterday" or a date like "28 Nov 2026". */
-export function getHistoryDayLabel(timestamp: number, now: number = Date.now()): string {
-  if (isSameLocalDay(timestamp, now)) return "Today";
+export interface HistoryLocale {
+  /** BCP 47 tag; English keeps the hand-written formats. */
+  intl: string;
+  today: string;
+  yesterday: string;
+  justNow: string;
+}
+
+const ENGLISH: HistoryLocale = { intl: "en-US", today: "Today", yesterday: "Yesterday", justNow: "just now" };
+
+export function getHistoryDayLabel(timestamp: number, now: number = Date.now(), locale: HistoryLocale = ENGLISH): string {
+  if (isSameLocalDay(timestamp, now)) return locale.today;
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (isSameLocalDay(timestamp, yesterday.getTime())) return "Yesterday";
+  if (isSameLocalDay(timestamp, yesterday.getTime())) return locale.yesterday;
   const date = new Date(timestamp);
+  if (!locale.intl.startsWith("en")) {
+    return new Intl.DateTimeFormat(locale.intl, { day: "numeric", month: "short", year: "numeric" }).format(date);
+  }
   return `${date.getDate()} ${MONTH_NAMES_FULL[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
 }
 
-export function formatRelativeTime(timestamp: number, now: number = Date.now()): string {
+export function formatRelativeTime(timestamp: number, now: number = Date.now(), locale: HistoryLocale = ENGLISH): string {
   const diffSeconds = Math.max(0, Math.floor((now - timestamp) / 1000));
 
-  if (diffSeconds < 10) return "just now";
+  if (diffSeconds < 10) return locale.justNow;
+  if (!locale.intl.startsWith("en")) return formatRelativeIntl(diffSeconds, locale.intl);
   if (diffSeconds < 60) return `${diffSeconds} seconds ago`;
 
   const diffMinutes = Math.floor(diffSeconds / 60);
@@ -154,8 +168,26 @@ const MONTH_NAMES_FULL = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-export function formatFullTimestamp(timestamp: number): string {
+/** Same steps as the English version, worded by Intl.RelativeTimeFormat. */
+function formatRelativeIntl(diffSeconds: number, intl: string): string {
+  const rtf = new Intl.RelativeTimeFormat(intl, { numeric: "always" });
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  const diffHours = Math.floor(diffMinutes / 60);
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffSeconds < 60) return rtf.format(-diffSeconds, "second");
+  if (diffMinutes < 60) return rtf.format(-diffMinutes, "minute");
+  if (diffHours < 24) return rtf.format(-diffHours, "hour");
+  if (diffDays < 7) return rtf.format(-diffDays, "day");
+  if (diffDays < 35) return rtf.format(-Math.floor(diffDays / 7), "week");
+  if (Math.floor(diffDays / 30) < 12) return rtf.format(-Math.floor(diffDays / 30), "month");
+  return rtf.format(-Math.floor(diffDays / 365), "year");
+}
+
+export function formatFullTimestamp(timestamp: number, intl?: string): string {
   const date = new Date(timestamp);
+  if (intl && !intl.startsWith("en")) {
+    return new Intl.DateTimeFormat(intl, { dateStyle: "long", timeStyle: "short" }).format(date);
+  }
   const month = MONTH_NAMES_FULL[date.getMonth()];
   const day = date.getDate();
   const year = date.getFullYear();

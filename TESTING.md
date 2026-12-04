@@ -28,8 +28,10 @@ CI runs lint, typecheck, unit tests, build and end-to-end tests on every push an
 | Unit conversion (8 categories, temperature offsets) | `src/app/_utils/__tests__/unitConversion.test.ts` |
 | Converter keypad input (digits, `00`, `.`, `±`, backspace, digit cap) | `src/app/_utils/__tests__/numberInput.test.ts` |
 | Currency: rate cache freshness, Frankfurter fetch, cross rates | `src/app/_utils/__tests__/currency.test.ts` |
+| Crypto: Coinbase parsing, 5-minute cache, coin ↔ fiat rates, 8 decimals | `src/app/_utils/__tests__/crypto.test.ts` |
+| Languages: locale paths, `format`/`plural`, every locale has the same message keys, placeholders and guide structure, `hreflang` | `src/app/_i18n/__tests__/i18n.test.ts` |
 | Date difference / add & subtract (month-end clamping), calendar weeks | `src/app/_utils/__tests__/dateCalculation.test.ts` |
-| Date picker: Monday-first grid, keyboard navigation, month list, popover close and focus return | `src/app/_components/date-picker/__tests__/DatePicker.test.tsx` |
+| Date picker: Monday-first grid, keyboard navigation, month and year lists, popover close and focus return | `src/app/_components/date-picker/__tests__/DatePicker.test.tsx` |
 | Release badge date, "Released N days ago", changelog categories | `src/app/_utils/__tests__/changelog.test.ts` |
 
 Run:
@@ -42,17 +44,18 @@ npm run test:watch
 ## End-to-end tests (Playwright) — `tests/e2e`
 
 Run against the production build in two projects: **desktop** (Chrome, 1440×900) and **mobile** (Pixel 7).
-The clock is fixed to 2 Dec 2026 and Frankfurter is mocked (`tests/e2e/helpers.ts`), so results never depend
+The clock is fixed to 2 Dec 2026 and Frankfurter and Coinbase are mocked (`tests/e2e/helpers.ts`), so results never depend
 on the day or the network.
 
 | File | What it covers |
 |---|---|
 | `pages.spec.ts` | Every route opens its mode with a title, one H1, canonical link and JSON-LD, no page errors; mode rail and `Alt+N` change the route; robots, sitemap, manifest; real 404 |
-| `calculator.spec.ts` | Keypad and keyboard input; history saved, kept after reload, searched, pinned, filtered and cleared; mobile history sheet (reuse closes it, Escape) |
-| `converters.spec.ts` | Unit conversion as you type, swap, negative temperatures; currency with cached rates and "Rates as of" date |
-| `date-picker.spec.ts` | Picking a date (popover on desktop, sheet on mobile), focus return, keyboard navigation, month list, Today |
-| `layout.spec.ts` | At 1440, 1024, 900, 768 and 375px on every route: no horizontal scroll, history panel vs. sheet, rail orientation |
-| `a11y.spec.ts` | axe WCAG 2.1 A/AA on every route, and with the date picker and history sheet open |
+| `calculator.spec.ts` | Keypad and keyboard input; history saved, kept after reload, searched, pinned, filtered and cleared; mobile history sheet (reuse closes it, Escape); a long result shrinks to one line without growing the display; `=` frame by frame (paused clock): the expression starts at its old size, the result fades in, display height and keys never move; Backspace on a result frame by frame (result out first, expression back down, also mid-`=`) |
+| `converters.spec.ts` | Unit conversion as you type, swap, negative temperatures; currency with cached rates and "Rates as of" date; Crypto chip with coin prices |
+| `date-picker.spec.ts` | Picking a date (popover on desktop, sheet on mobile), focus return, keyboard navigation, month and year lists, Today |
+| `layout.spec.ts` | At 1440, 1024, 900, 768 and 375px on every route: no horizontal scroll, history panel vs. sheet, rail orientation; the navbar stays at the top while the page scrolls |
+| `i18n.spec.ts` | A translated page's `lang`, title, H1, canonical and `hreflang`; `/en` redirect; calculator and German dates under `/de`; language menu (desktop) and NavMenu list (mobile) keep the mode; translated 404; sitemap alternates |
+| `a11y.spec.ts` | axe WCAG 2.1 A/AA on every route, on translated pages (id, ja, hi, ru), and with the date picker and history sheet open |
 
 `a11y.spec.ts` keeps a short `KNOWN_ISSUES` list of violations waiting for a design decision. Anything else
 fails the test; remove an entry once it is fixed.
@@ -77,12 +80,15 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Ans appears after `=`, can be reused in a new expression
 - [ ] Deg/Rad: `sin(90)` in Deg = `1`, gives a different result after switching to Rad
 - [ ] INV: button labels change (`sin`→`sin⁻¹`, etc.), inverse function is applied on evaluation
+- [ ] Long result (2.2.0): `99999999 × 99999999 =` stays on one line and the keys don't move at 1440/1024/900/768/375 and in fullscreen; very long values switch to scientific notation; after `=` the expression moves up and shrinks, then the result rises in, on a phone too; off with reduced motion; typing right after `=` leaves nothing half-faded; Backspace on a result: the result sinks out, then the expression comes back down to edit, with no overlap; C, a new digit or an operator after a result: the result sinks out the same way
+- [ ] Sticky navbar (2.2.0): stays at the top while scrolling with the page blurred behind it; the border shows only after scrolling; the hamburger menu still opens under it
 - [ ] Live preview (2.0.0): `LIVE ≈ value` appears only for a valid expression, disappears after `=`, and is never saved to history
 - [ ] Convert: each category converts both ways, swap exchanges units and values, Temperature handles negatives
 - [ ] Currency: Frankfurter rates load at most once a day, the hint shows the API rate date ("Rates as of …"), offline falls back to saved rates labelled with their date
+- [ ] Crypto (2.2.0, on the Vercel preview — Coinbase is blocked in the sandbox): Fiat | Crypto chips switch lists; BTC → USD shows a live price; swap works; the choice is remembered after reload; offline uses the last prices
 - [ ] Date — Difference: `1 Jan 2026 → 2 Dec 2026` = 11 months, 1 day (335 days); "Today" fills the current date
 - [ ] Date — Add / Subtract: `2 Dec 2026 + 90 days` = Tue, 2 Mar 2027; month-end dates clamp correctly (31 Jan + 1 month = 28 Feb)
-- [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
+- [ ] Date picker: popover under the field at 1440/1024, bottom sheet at 900/768/375 with day cells spread evenly; weeks start on Monday; month title → month list → year list (12 years, previous/next page) → back to days; Today pill; arrows, PageUp/PageDown, Home/End, Enter and Escape (focus returns to the field); a click outside closes the popover
 - [ ] Icons (2.1.0): Stroke at rest and disabled; Solid on hover (mouse), while pressed, and when selected/on/open (selected mode, pinned entry, INV, open menu, fullscreen on); the search field and empty state stay Stroke; a pinned history entry shows a brand-colored pin
 - [ ] Icon sizes (2.1.0): icons read clearly at every width; on a touch device every icon control is easy to hit (44×44px tap area)
 - [ ] Fullscreen (2.1.0): the panel-header button and `F` turn it on; navbar, guide and footer disappear; the calculator fills the screen height in every mode with no page scroll (display takes the spare space, keys grow); rail, calculator and history are screen height from 1024px up; at every width the layout is at most 960px tall and centred on taller screens (desktop, tablet in portrait), phones keep the full height; the calculator stays centred at 1023px and below; below 1024px the history peek bar is gone and history opens from the header button as a bottom sheet; on iPhone (Safari with toolbars) every mode fits without overlapping keys and nothing sits under the notch or home bar; the same button, `F` or `Esc` leaves it and `Esc` does not clear the expression; on iPhone Safari it works without the browser's fullscreen
@@ -94,9 +100,15 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
 - [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
 - [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
-- [ ] Horizontal rail (<1024px) shows the brand indicator under the selected mode
+- [ ] Rail (vertical and horizontal) marks the selected mode with its tinted background and solid icon only, no orange bar
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
 - [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools
+
+### 1c. Languages (2.2.0)
+- [ ] Globe button (`EN`) opens the menu of ten languages written in their own script; picking one keeps the mode (`/currency-converter` → `/ja/currency-converter`); Escape closes it and focus returns; on ≤768px the list sits in the hamburger menu
+- [ ] Every language at 1440, 1024, 900, 768 and 375: no text cut off or overlapping (long German/Russian labels, the date fields, the segmented control), Chinese/Japanese/Hindi glyphs render in a proper font
+- [ ] Interface, guide, FAQ, page title and 404 are translated; numbers stay `1,234.5`; dates and "N minutes ago" follow the language; the changelog shows the English-only note
+- [ ] `/en` and `/en/date-calculator` redirect to the unprefixed URL; no redirect based on the browser language
 
 ### 1c. SEO (2.0.0)
 - [ ] View source of each mode page: own `<title>`, description, canonical, one `<h1>`, two `application/ld+json` scripts
@@ -108,7 +120,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `PanelHistory.tsx`).
 - [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
 - [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
-- [ ] Switching between any of the 5 modes → panel content transition is smooth, the rail indicator moves without jumping
+- [ ] Switching between any of the 5 modes → panel content transition is smooth, the selected rail item changes without jumping
 - [ ] Opening/closing the History bottom sheet (<1024px) → slides up/down, backdrop fades, no lag
 - [ ] Starting a new expression after a result (digit, Ans, MR, reusing history) → the previous result leaves the display, nothing stays overlapped
 - [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)

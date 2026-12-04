@@ -22,7 +22,7 @@ A web-based calculator built as a personal playground project to sharpen coding 
 
 - **Five modes** — Standard, Scientific, Convert, Currency and Date, switched from the mode rail (`Alt+1`…`Alt+5`).
 - **Standard & Scientific** — shared core parser/evaluator, scientific mode adds trigonometric, logarithmic, and other advanced operations.
-- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates from [Frankfurter](https://frankfurter.dev) cached offline, and date difference / add & subtract with a Monday-first calendar picker (popover on desktop, bottom sheet on tablet/phone).
+- **Convert, Currency & Date** — unit conversion by category, currency conversion with daily reference rates from [Frankfurter](https://frankfurter.dev) cached offline plus crypto prices (Fiat | Crypto chips), and date difference / add & subtract with a Monday-first calendar picker with month and year lists (popover on desktop, bottom sheet on tablet/phone).
 - **Evaluation with live preview** — the display shows the raw expression while typing with a dimmed `≈` preview; the result is committed only after `=`.
 - **Calculation history** — saved to LocalStorage, capped at the 25 most recent entries (pinned entries stay), searchable, filterable, and reusable back into the active expression.
 - **Release badge** — the current version and release date sit next to the logo, with a "Released today / yesterday / N days ago" tooltip and a changelog dialog.
@@ -32,7 +32,8 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Full keyboard support** — every button on the calculator has an equivalent keyboard binding.
 - **Fullscreen** — press `F` (or the button in the panel header) to hide everything but the calculator and history and fill the screen height, like a calculator app; `F` or `Esc` leaves it. Works on iPhone too, without the browser's fullscreen.
 - **Touch-friendly icons** — Stroke icons at rest, Solid when hovered, pressed or selected, with at least a 44×44px tap area on touch screens.
-- **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ.
+- **Ten languages** — English, Bahasa Indonesia, 简体中文, हिन्दी, Español, Français, Português, Русский, 日本語 and Deutsch, each under its own URL (`/id/…`, `/ja/…`), switched from the language menu.
+- **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ, in every language with `hreflang` links.
 - **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; below 1024px (tablet & mobile) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
 
 ## Getting Started
@@ -70,14 +71,16 @@ Every push and pull request to `dev`, `staging` or `main` runs lint, type checki
 
 ```
 src/app/
-  (app)/         # Mode pages (/, /scientific-calculator, …) sharing one layout that keeps the calculator mounted
+  [locale]/      # Root layout per language, 404, and (app)/ mode pages sharing one layout that keeps the calculator mounted
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
-  _content/      # SEO copy per mode and metadata / JSON-LD builders
+  _content/      # Guide/SEO copy per mode and language (locales/), metadata / JSON-LD builders
+  _i18n/         # Languages, URL helpers, translated interface strings, useI18n()
   _foundations/  # Design tokens: raw color palette, typography
   _hooks/        # Shared hooks (pressed state, keyboard shortcuts, breakpoints)
   _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
   _templates/    # App shell
   _utils/        # Core logic: expression engine, input, history, memory, units, currency, dates
+src/proxy.ts     # Maps unprefixed URLs to English and /en/… back to them
 tests/e2e/       # Playwright end-to-end and accessibility tests
 docs/            # Release checklist, SEO notes, archived notes
 ```

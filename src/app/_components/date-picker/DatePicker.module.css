@@ -39,7 +39,7 @@
   transition: transform 150ms ease-in-out;
 }
 
-.datePicker[data-view="months"] .titleIcon {
+.datePicker:not([data-view="days"]) .titleIcon {
   transform: rotate(180deg);
 }
 
@@ -139,6 +139,14 @@
 
 .month {
   font-family: var(--font-sans);
+}
+
+.year {
+  font-family: var(--font-mono);
+}
+
+.year:disabled {
+  visibility: hidden;
 }
 
 .footer {

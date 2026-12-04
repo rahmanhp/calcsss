@@ -4,7 +4,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CancelIcon, CancelSolidIcon, ListIcon, ListSolidIcon } from "lite-icons-react";
 import { SUPPORT_URL } from "@/app/_utils/site";
 import styles from "./NavMenu.module.css";
+import { useLanguageLinks } from "./LanguageMenu";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 interface NavMenuProps {
   onOpenChangelog: () => void;
@@ -18,6 +20,8 @@ const MENU_QUERY = "(max-width: 768px)";
  * navbar. The page behind can't scroll while it is open.
  */
 export function NavMenu({ onOpenChangelog }: NavMenuProps) {
+  const { m } = useI18n();
+  const languageLinks = useLanguageLinks();
   const [isOpen, setIsOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -84,7 +88,7 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
         ref={buttonRef}
         type="button"
         className={`${styles.toggle} pressable`}
-        aria-label={isOpen ? "Close menu" : "Open menu"}
+        aria-label={isOpen ? m.nav.closeMenu : m.nav.openMenu}
         aria-expanded={isOpen}
         aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}
@@ -95,7 +99,7 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
         id={menuId}
         className={styles.menu}
         data-open={isOpen}
-        aria-label="Site"
+        aria-label={m.nav.site}
         ref={menuRef}
         hidden={!isOpen}
       >
@@ -108,11 +112,30 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
             onOpenChangelog();
           }}
         >
-          Changelog
+          {m.nav.changelog}
         </button>
         <a className={styles.item} href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => close(false)}>
-          Support
+          {m.nav.support}
         </a>
+        <section className={styles.languages} aria-labelledby={`${menuId}-languages`}>
+          <h2 id={`${menuId}-languages`} className={styles.languagesTitle}>{m.nav.language}</h2>
+          <ul className={styles.languageList}>
+            {languageLinks.map((link) => (
+              <li key={link.code}>
+                <a
+                  className={styles.language}
+                  href={link.href}
+                  hrefLang={link.code}
+                  lang={link.code}
+                  aria-current={link.isCurrent ? "true" : undefined}
+                  onClick={() => close(false)}
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </nav>
     </div>
   );

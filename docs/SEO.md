@@ -1,10 +1,11 @@
 # SEO
 
-How Calcsss is set up for search, and what to update when something changes. Copy stays in English.
+How Calcsss is set up for search, and what to update when something changes. Copy is written in English first, then translated into
+the nine other languages.
 
 ## Pages
 
-Every mode has its own route under `src/app/(app)/`, so each one can rank for its own search:
+Every mode has its own route under `src/app/[locale]/(app)/`, so each one can rank for its own search:
 
 | Route | Mode | Aimed at |
 | ----- | ---- | -------- |
@@ -16,21 +17,40 @@ Every mode has its own route under `src/app/(app)/`, so each one can rank for it
 
 The mode comes from the URL, so a shared link always opens the right mode.
 
+## Languages (2.2.0)
+
+English keeps the unprefixed URLs above. Indonesian, Chinese (Simplified), Hindi, Spanish, French, Portuguese,
+Russian, Japanese and German use the same slugs under their code: `/id/unit-converter`, `/ja/date-calculator`, …
+(50 pages in total). Slugs stay English so links and analytics stay comparable.
+
+- `src/proxy.ts` rewrites unprefixed paths to the `en` route and sends `/en/…` to the unprefixed URL (308), so
+  each page has one URL.
+- No redirect from `Accept-Language`: crawlers and people always get the URL they asked for. Visitors switch
+  with the language menu, which links to the same mode in the other language.
+- Every page has `<html lang>` (BCP 47, e.g. `id-ID`), a self-canonical, `hreflang` alternates for all ten
+  languages plus `x-default` (English), and `og:locale` with the other languages as `og:locale:alternate`.
+- JSON-LD carries `inLanguage`; `WebSite` lists every language.
+- Translate copy for the meaning people search for in that language (e.g. "kalkulator ilmiah", "計算機"),
+  not word for word.
+
 ## Where things live
 
 | What | File |
 | ---- | ---- |
-| Title, description, keywords, guide copy, FAQ per mode | `src/app/_content/modeContent.ts` |
+| Title, description, keywords, guide copy, FAQ per mode | `src/app/_content/locales/<code>.ts` (types and `getModeContent` in `modeContent.ts`) |
+| Interface strings (buttons, labels, guide headings) | `src/app/_i18n/messages/<code>.ts` |
+| Languages, URL prefixes, `hreflang` tags | `src/app/_i18n/config.ts` |
 | Metadata (canonical, Open Graph, Twitter) and JSON-LD builders | `src/app/_content/seo.ts` |
 | Site name, URL and author | `src/app/_utils/site.ts` |
-| Site-wide defaults (`metadataBase`, robots, icons) | `src/app/layout.tsx` |
+| Site-wide defaults (`metadataBase`, robots, icons, `<html lang>`) | `src/app/[locale]/layout.tsx` |
 | Sitemap / robots | `src/app/sitemap.ts`, `src/app/robots.ts` |
 | Open Graph image (1200×630, link only, no version) | `public/og-image.png` (Figma: Application page, `og-image`) |
-| 404 page (`noindex`, links to every tool) | `src/app/not-found.tsx` |
+| 404 page (`noindex`, links to every tool, in the URL's language) | `src/app/[locale]/not-found.tsx` |
 
 ## What every page has
 
-- Its own `<title>` (brand included, the layout appends nothing), description, keywords and canonical URL.
+- Its own `<title>` (brand included, the layout appends nothing), description, keywords and canonical URL, in
+  its language, plus `hreflang` alternates.
 - Open Graph and Twitter tags sharing `public/og-image.png`.
 - JSON-LD as one `@graph`: `WebApplication` and `FAQPage` on every page, `WebSite` on `/`, `BreadcrumbList`
   on the sub-pages.
@@ -39,13 +59,23 @@ The mode comes from the URL, so a shared link always opens the right mode.
 
 ## Adding a mode or route
 
-1. Add the mode to `src/app/_utils/modes.ts` and its page under `src/app/(app)/`.
-2. Add its copy to `modeContent.ts`; metadata and JSON-LD come from `seo.ts` automatically.
-3. `sitemap.ts` reads `MODES`, so the new route is listed; check `/sitemap.xml`.
+1. Add the mode to `src/app/_utils/modes.ts` and its page under `src/app/[locale]/(app)/`.
+2. Add its copy to every file in `src/app/_content/locales/` and its name to every `messages` file; the i18n
+   unit test fails until all ten match. Metadata and JSON-LD come from `seo.ts` automatically.
+3. `sitemap.ts` reads `MODES` and `LOCALES`, so the new route is listed in every language; check `/sitemap.xml`.
 4. Add the route to `ROUTES` in `tests/e2e/helpers.ts` so the e2e, layout and accessibility tests cover it.
+
+## Adding a language
+
+1. Add it to `LOCALES` and `LOCALE_DEFINITIONS` in `src/app/_i18n/config.ts` (left-to-right scripts only; RTL
+   needs layout work first).
+2. Add `messages/<code>.ts` and `_content/locales/<code>.ts`, and register them in `messages/index.ts` and
+   `modeContent.ts`.
+3. If Geist lacks the script, add a `--font-script` stack in `src/app/_foundations/index.css`.
 
 ## Checks
 
 - `npm run test:e2e` checks every route for its title, one H1, a canonical link, JSON-LD, the sitemap, robots
-  and a real 404.
+  and a real 404; `tests/e2e/i18n.spec.ts` checks a translated page's `lang`, canonical and `hreflang`, the
+  `/en` redirect, the language switcher and the sitemap's alternates.
 - After a release, spot-check a page in Google's Rich Results Test and the Open Graph preview of a social app.

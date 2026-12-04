@@ -1,3 +1,5 @@
+import { stripLocale } from "@/app/_i18n/config";
+
 export type CalculatorMode = "standard" | "scientific" | "convert" | "currency" | "date";
 
 export interface ModeDefinition {
@@ -21,8 +23,10 @@ export function getModeDefinition(mode: CalculatorMode): ModeDefinition {
   return MODES.find((definition) => definition.id === mode) ?? MODES[0];
 }
 
+/** Works with or without a language prefix: `/id/unit-converter` and `/unit-converter` are both Convert. */
 export function getModeFromPathname(pathname: string | null): CalculatorMode {
-  const normalized = pathname && pathname !== "/" ? pathname.replace(/\/$/, "") : "/";
+  const path = stripLocale(pathname ?? "/");
+  const normalized = path !== "/" ? path.replace(/\/$/, "") : "/";
   return MODES.find((definition) => definition.path === normalized)?.id ?? "standard";
 }
 

@@ -6,6 +6,7 @@ import { MODES, type CalculatorMode } from "@/app/_utils/modes";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./ModeRail.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 const MODE_ICONS: Record<CalculatorMode, ReactNode> = {
   standard: <StateIcon stroke={CalculatorIcon} solid={CalculatorSolidIcon} />,
@@ -23,6 +24,7 @@ interface ModeRailProps {
 }
 
 export function ModeRail({ mode, orientation, panelId, onModeChange }: ModeRailProps) {
+  const { m } = useI18n();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -44,7 +46,7 @@ export function ModeRail({ mode, orientation, panelId, onModeChange }: ModeRailP
     <div
       className={styles.modeRail}
       role="tablist"
-      aria-label="Calculator modes"
+      aria-label={m.modes.rail}
       aria-orientation={orientation}
       data-orientation={orientation}
       onKeyDown={handleKeyDown}
@@ -54,7 +56,7 @@ export function ModeRail({ mode, orientation, panelId, onModeChange }: ModeRailP
         return (
           <TooltipTrigger
             key={definition.id}
-            label={`${definition.label} · Alt ${definition.shortcut}`}
+            label={`${m.modes[definition.id]} · Alt ${definition.shortcut}`}
             position={orientation === "vertical" ? "right" : "bottom"}
           >
             <button
@@ -67,7 +69,7 @@ export function ModeRail({ mode, orientation, panelId, onModeChange }: ModeRailP
               className={`${styles.item} pressable`}
               aria-selected={isSelected}
               aria-controls={panelId}
-              aria-label={definition.label}
+              aria-label={m.modes[definition.id]}
               aria-keyshortcuts={`Alt+${definition.shortcut}`}
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onModeChange(definition.id)}

@@ -1,24 +1,36 @@
 import type { Metadata } from "next";
-import { MODE_CONTENT } from "@/app/_content/modeContent";
+import { getModeContent } from "@/app/_content/modeContent";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_DEFINITIONS, localizePath, type Locale } from "@/app/_i18n/config";
 import { getModeDefinition, type CalculatorMode } from "@/app/_utils/modes";
 import { AUTHOR_NAME, SITE_NAME, SITE_URL } from "@/app/_utils/site";
 
-function absoluteUrl(path: string): string {
-  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+/** Absolute URL of a page in a language: (`/unit-converter`, `id`) → `https://…/id/unit-converter`. */
+export function absoluteUrl(path: string, locale: Locale = DEFAULT_LOCALE): string {
+  const localized = localizePath(path, locale);
+  return localized === "/" ? SITE_URL : `${SITE_URL}${localized}`;
 }
 
-export function buildModeMetadata(mode: CalculatorMode): Metadata {
-  const content = MODE_CONTENT[mode];
+/** hreflang map for a page: every language plus `x-default` (English). */
+export function languageAlternates(path: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of LOCALES) languages[locale] = absoluteUrl(path, locale);
+  languages["x-default"] = absoluteUrl(path, DEFAULT_LOCALE);
+  return languages;
+}
+
+export function buildModeMetadata(mode: CalculatorMode, locale: Locale = DEFAULT_LOCALE): Metadata {
+  const content = getModeContent(locale)[mode];
   const { path } = getModeDefinition(mode);
-  const url = absoluteUrl(path);
+  const url = absoluteUrl(path, locale);
   return {
     title: { absolute: content.title },
     description: content.description,
     keywords: content.keywords,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: {
       type: "website",
-      locale: "en_US",
+      locale: LOCALE_DEFINITIONS[locale].ogLocale,
+      alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => LOCALE_DEFINITIONS[other].ogLocale),
       url,
       siteName: SITE_NAME,
       title: content.title,
@@ -35,10 +47,12 @@ export function buildModeMetadata(mode: CalculatorMode): Metadata {
 }
 
 /** WebApplication + FAQPage (+ BreadcrumbList on sub-pages), as one @graph. */
-export function buildModeJsonLd(mode: CalculatorMode) {
-  const content = MODE_CONTENT[mode];
+export function buildModeJsonLd(mode: CalculatorMode, locale: Locale = DEFAULT_LOCALE) {
+  const content = getModeContent(locale)[mode];
   const { path } = getModeDefinition(mode);
-  const url = absoluteUrl(path);
+  const url = absoluteUrl(path, locale);
+  const home = absoluteUrl("/", locale);
+  const inLanguage = LOCALE_DEFINITIONS[locale].intl;
   const graph: Record<string, unknown>[] = [
     {
       "@type": "WebApplication",
@@ -49,7 +63,7 @@ export function buildModeJsonLd(mode: CalculatorMode) {
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript",
-      inLanguage: "en",
+      inLanguage,
       isAccessibleForFree: true,
       featureList: content.features.items.map((item) => item.name),
       author: { "@type": "Person", name: AUTHOR_NAME },
@@ -72,13 +86,13 @@ export function buildModeJsonLd(mode: CalculatorMode) {
       "@id": `${SITE_URL}#website`,
       name: SITE_NAME,
       url: SITE_URL,
-      inLanguage: "en",
+      inLanguage: LOCALES.map((code) => LOCALE_DEFINITIONS[code].intl),
     });
   } else {
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+        { "@type": "ListItem", position: 1, name: SITE_NAME, item: home },
         { "@type": "ListItem", position: 2, name: content.h1, item: url },
       ],
     });

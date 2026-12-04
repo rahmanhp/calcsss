@@ -58,3 +58,29 @@
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
 }
+
+/*
+ * Geist has no CJK or Devanagari glyphs: name a good system font per script before the generic
+ * fallback, for the mono stack too (a generic monospace spreads these scripts into wide cells).
+ */
+:root:lang(zh) {
+  --font-script: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC';
+}
+
+:root:lang(ja) {
+  --font-script: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP';
+}
+
+:root:lang(hi) {
+  --font-script: 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari';
+}
+
+:root:is(:lang(zh), :lang(ja), :lang(hi)) {
+  --font-sans: 'Geist', var(--font-script), sans-serif;
+  --font-mono: 'Geist Mono', var(--font-script), monospace;
+}
+
+/* Tracking pulls Devanagari letters apart; small caps-style labels keep normal spacing in Hindi. */
+:root:lang(hi) * {
+  letter-spacing: normal;
+}

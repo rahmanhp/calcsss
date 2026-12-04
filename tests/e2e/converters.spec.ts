@@ -36,3 +36,23 @@ test("converts currency with the cached daily rates and shows their date", async
   await expect(panel.getByRole("button", { name: /^To value: 32,?000/ })).toBeVisible();
   await expect(panel.getByText(/Rates as of/)).toContainText("1 Dec 2026");
 });
+
+test("the Crypto chip converts coins with live prices and remembers the choice", async ({ page }) => {
+  await openApp(page, "/currency-converter");
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+  await panel.getByRole("radio", { name: "Crypto" }).click();
+  await expect(panel.getByRole("radio", { name: "Crypto" })).toHaveAttribute("aria-checked", "true");
+  await panel.getByRole("combobox", { name: "From currency" }).selectOption("BTC");
+  await panel.getByRole("combobox", { name: "To currency" }).selectOption("IDR");
+  await panel.getByRole("button", { name: "C", exact: true }).click();
+  await pressKeys(page, ["2"]);
+
+  // 2 BTC → 200,000 USD → 3,200,000,000 IDR with the mocked prices.
+  await expect(panel.getByRole("button", { name: /^To value: 3,200,000,000/ })).toBeVisible();
+  await expect(panel.getByText(/Prices as of/)).toContainText("12:00");
+
+  await page.reload();
+  await expect(panel.getByRole("radio", { name: "Crypto" })).toHaveAttribute("aria-checked", "true");
+  await panel.getByRole("radio", { name: "Fiat" }).click();
+  await expect(panel.getByText(/Rates as of/)).toBeVisible();
+});

@@ -112,6 +112,28 @@ describe("DatePicker", () => {
     expect(day("Thursday, 15 April 2027")).toHaveFocus();
   });
 
+  it("opens a year list from the month list and walks it with the keyboard", () => {
+    render(<DatePicker value="2026-12-15" onSelect={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "December 2026, choose a month" }));
+    fireEvent.click(screen.getByRole("button", { name: "2026, choose a year" }));
+    expect(screen.getByRole("grid", { name: "2016–2027" })).toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { name: "2026" })).toHaveFocus();
+    expect(screen.getByRole("gridcell", { name: "2026" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Pick a year")).toBeInTheDocument();
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(screen.getByRole("grid", { name: "2028–2039" })).toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { name: "2029" })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous 12 years" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous 12 years" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: "2005" }));
+    expect(screen.getByRole("grid", { name: "2005" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("gridcell", { name: "March 2005" }));
+    expect(day("Tuesday, 15 March 2005")).toHaveFocus();
+  });
+
   it("picks today from the footer", () => {
     const onSelect = vi.fn();
     render(<DatePicker value="2025-05-05" onSelect={onSelect} />);

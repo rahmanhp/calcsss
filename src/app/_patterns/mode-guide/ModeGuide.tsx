@@ -1,19 +1,15 @@
 import NextLink from "next/link";
-import { MODE_CONTENT } from "@/app/_content/modeContent";
+import { getModeContent } from "@/app/_content/modeContent";
+import { localizePath, type Locale } from "@/app/_i18n/config";
+import { getMessages } from "@/app/_i18n/messages";
 import { MODES, type CalculatorMode } from "@/app/_utils/modes";
 import styles from "./ModeGuide.module.css";
 
-const TOOL_SUMMARIES: Record<CalculatorMode, string> = {
-  standard: "Everyday math with live preview, percentages and memory.",
-  scientific: "Trigonometry, logarithms, powers, roots and factorials.",
-  convert: "Length, weight, temperature, area, volume, speed, data, time.",
-  currency: "30+ currencies with daily reference rates.",
-  date: "Days between dates, or add and subtract from a date.",
-};
-
 /** Server-rendered guide under the calculator: the page's H1, how-to, reference tables and FAQ. */
-export default function ModeGuide({ mode }: { mode: CalculatorMode }) {
-  const content = MODE_CONTENT[mode];
+export default function ModeGuide({ mode, locale }: { mode: CalculatorMode; locale: Locale }) {
+  const contents = getModeContent(locale);
+  const content = contents[mode];
+  const { guide } = getMessages(locale);
 
   return (
     <article className={styles.guide} aria-labelledby="guide-title">
@@ -76,7 +72,7 @@ export default function ModeGuide({ mode }: { mode: CalculatorMode }) {
 
       {content.shortcuts && content.shortcuts.length > 0 && (
         <section className={styles.section} aria-labelledby="guide-shortcuts">
-          <h2 id="guide-shortcuts" className={styles.h2}>Keyboard shortcuts</h2>
+          <h2 id="guide-shortcuts" className={styles.h2}>{guide.shortcuts}</h2>
           <ul className={styles.shortcuts}>
             {content.shortcuts.map((shortcut) => (
               <li key={shortcut.keys}>
@@ -89,7 +85,7 @@ export default function ModeGuide({ mode }: { mode: CalculatorMode }) {
       )}
 
       <section className={styles.section} aria-labelledby="guide-faq">
-        <h2 id="guide-faq" className={styles.h2}>Frequently asked questions</h2>
+        <h2 id="guide-faq" className={styles.h2}>{guide.faq}</h2>
         <div className={styles.faqs}>
           {content.faqs.map((faq) => (
             <details key={faq.question} className={styles.faq}>
@@ -103,13 +99,13 @@ export default function ModeGuide({ mode }: { mode: CalculatorMode }) {
       </section>
 
       <nav className={styles.section} aria-labelledby="guide-tools">
-        <h2 id="guide-tools" className={styles.h2}>More free tools in Calcsss</h2>
+        <h2 id="guide-tools" className={styles.h2}>{guide.moreTools}</h2>
         <ul className={styles.tools}>
           {MODES.filter((definition) => definition.id !== mode).map((definition) => (
             <li key={definition.id}>
-              <NextLink href={definition.path} className={styles.tool} scroll>
-                <span className={styles.toolName}>{MODE_CONTENT[definition.id].h1}</span>
-                <span className={styles.toolText}>{TOOL_SUMMARIES[definition.id]}</span>
+              <NextLink href={localizePath(definition.path, locale)} className={styles.tool} scroll>
+                <span className={styles.toolName}>{contents[definition.id].h1}</span>
+                <span className={styles.toolText}>{guide.summaries[definition.id]}</span>
               </NextLink>
             </li>
           ))}

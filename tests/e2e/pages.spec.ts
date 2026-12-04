@@ -49,4 +49,6 @@ test("robots.txt, sitemap and manifest are served", async ({ request }) => {
 test("an unknown URL shows the 404 page", async ({ page }) => {
   const response = await page.goto("/does-not-exist");
   expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
 });

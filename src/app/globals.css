@@ -102,6 +102,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   overflow-y: auto;
+  /* In-page links (skip link, guide anchors) land below the sticky navbar. */
+  scroll-padding-top: 88px;
+}
+
+@media (max-width: 768px) {
+  body {
+    scroll-padding-top: 72px;
+  }
 }
 
 main {

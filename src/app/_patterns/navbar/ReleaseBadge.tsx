@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { formatReleasedAgo, formatShortDate } from "@/app/_utils/changelog";
+import { daysSinceRelease, formatShortDate } from "@/app/_utils/changelog";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./ReleaseBadge.module.css";
+import { useI18n } from "@/app/_i18n";
 
 interface ReleaseBadgeProps {
   version: string;
@@ -13,18 +14,24 @@ interface ReleaseBadgeProps {
 
 /** `v2.0.0 · 2 Dec 2026` — the relative tooltip is computed on hover, in the visitor's time zone. */
 export function ReleaseBadge({ version, isoDate, onOpenChangelog }: ReleaseBadgeProps) {
-  const [tooltip, setTooltip] = useState("Open the changelog");
+  const { m, intl, format, plural } = useI18n();
+  const [releasedAgo, setReleasedAgo] = useState<string | null>(null);
   const refreshTooltip = () => {
-    if (isoDate) setTooltip(formatReleasedAgo(isoDate));
+    if (!isoDate) return;
+    const days = daysSinceRelease(isoDate);
+    setReleasedAgo(
+      days === 0 ? m.release.releasedToday : days === 1 ? m.release.releasedYesterday : plural(m.release.releasedDaysAgo, days)
+    );
   };
+  const shortDate = isoDate ? formatShortDate(isoDate, intl) : null;
 
   return (
-    <TooltipTrigger label={tooltip} position="bottom">
+    <TooltipTrigger label={releasedAgo ?? m.release.openChangelog} position="bottom">
       <button
         type="button"
         className={`${styles.releaseBadge} pressable`}
         // The name starts with the visible text (WCAG 2.5.3 Label in Name).
-        aria-label={`v${version}${isoDate ? ` ${formatShortDate(isoDate)}` : ""}, open the changelog`}
+        aria-label={format(m.release.badgeLabel, { version, date: shortDate ?? "" }).replace(/ +,/, ",")}
         aria-haspopup="dialog"
         onMouseEnter={refreshTooltip}
         onFocus={refreshTooltip}
@@ -35,7 +42,7 @@ export function ReleaseBadge({ version, isoDate, onOpenChangelog }: ReleaseBadge
         {isoDate && (
           <>
             <span className={styles.separator} aria-hidden="true">·</span>
-            <time className={styles.date} dateTime={isoDate}>{formatShortDate(isoDate)}</time>
+            <time className={styles.date} dateTime={isoDate}>{shortDate}</time>
           </>
         )}
       </button>
