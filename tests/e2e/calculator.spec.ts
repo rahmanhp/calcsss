@@ -107,3 +107,32 @@ test("the Backspace key on the keyboard still deletes", async ({ page, isMobile 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "History" }).getByRole("button", { name: "Reuse this result" })).toHaveText("46");
 });
+
+test("a long result shrinks to one line without growing the display", async ({ page }) => {
+  // No fixed clock here: GSAP's ticker reads the clock, and the row animation has to finish.
+  await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.goto("/");
+  await page.getByRole("tablist", { name: "Calculator modes" }).waitFor();
+  const panel = page.getByRole("tabpanel", { name: "Standard" });
+  // The keys stay where they are inside the panel (clicking may scroll the page): the display does not grow.
+  const equals = panel.getByRole("button", { name: "=", exact: true });
+  const keysOffset = () =>
+    equals.evaluate((node) => node.getBoundingClientRect().y - node.closest("[role='tabpanel']")!.getBoundingClientRect().y);
+  await pressKeys(page, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "×", "9", "8", "7", "6", "5", "4", "3", "2", "1"]);
+  const keysTop = await keysOffset();
+  await equals.click();
+  const result = panel.locator("[aria-live='polite']");
+  await expect(result).toBeVisible();
+  const fit = await result.evaluate((node) => ({
+    overflow: node.scrollWidth - node.clientWidth,
+    lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+    height: node.getBoundingClientRect().height,
+    opacity: getComputedStyle(node).opacity,
+  }));
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.height).toBeLessThanOrEqual(fit.lineHeight);
+  expect(await keysOffset()).toBe(keysTop);
+  // The full value is still there for screen readers and in history.
+  await expect(result).toContainText(/121,932,631,112,635,2\d\d/);
+  await expect.poll(() => result.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+});

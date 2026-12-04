@@ -69,8 +69,14 @@ checklist, SEO notes and archived notes: [docs/](docs).
   shortcuts pause while any `<dialog>` is open.
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
   N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
-  removed; search lives only in History. On ≤768px the links collapse into a hamburger menu
+  removed; search lives only in History. Since 2.2.0 the navbar is sticky: the blur sits on `::before` (a
+  `backdrop-filter` on the header itself would trap `NavMenu`'s fixed panel), `.appShell` has `flex-shrink: 0` so
+  sticky lasts the whole page, and a sentinel + IntersectionObserver sets `data-scrolled` for the border. On ≤768px the links collapse into a hamburger menu
   (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`, keys kept from the calculator, closes past 768px); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
+- Result (2.2.0): one line, never taller than the line height. `DisplayCalculator` measures the mono character width
+  and sets `--result-scale` (min 24px); `fitResultText` drops decimals, then switches to exponent form; the full value
+  stays in a visually hidden span. The `=` motion uses `RESULT_MOTION_DURATION`/`RESULT_MOTION_EASE` (`_utils/motion.ts`)
+  and runs on touch, off with `usePrefersReducedMotion`. E2e that check GSAP motion can't use `openApp`'s fixed clock.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,

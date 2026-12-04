@@ -1,17 +1,53 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
 import { useIsMobileOrTabletDevice } from "@/app/_hooks/useIsMobileOrTabletDevice";
-import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
+import { usePrefersReducedMotion } from "@/app/_hooks/usePrefersReducedMotion";
+import { fitResultText, formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
-import { MOTION_DURATION } from "@/app/_utils/motion";
+import { MOTION_DURATION, RESULT_MOTION_DURATION, RESULT_MOTION_EASE } from "@/app/_utils/motion";
 import styles from "./DisplayCalculator.module.css";
 import { useI18n } from "@/app/_i18n";
 
 gsap.registerPlugin(Flip);
+
+/** The smallest the result shrinks to before it switches to fewer decimals or scientific notation. */
+const MIN_RESULT_SIZE = 24;
+
+const charWidthCache = new Map<string, number>();
+
+/** Width of one character of a monospace font at 1px, measured once per font stack. */
+function measureCharWidth(fontFamily: string): number {
+  const cached = charWidthCache.get(fontFamily);
+  if (cached) return cached;
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return 0.6;
+  context.font = `400 100px ${fontFamily}`;
+  const width = context.measureText("0").width / 100 || 0.6;
+  if (document.fonts?.status === "loaded") charWidthCache.set(fontFamily, width);
+  return width;
+}
+
+/**
+ * Jumps any running token animation in the row to its end before the next one starts. Fast typing otherwise
+ * captures a half-faded token as the starting point of the next animation and leaves it stuck half-visible.
+ * Exit tweens are left alone: their onComplete swaps the tokens.
+ */
+function finishRowTweens(node: HTMLElement) {
+  gsap
+    .getTweensOf([node, ...Array.from(node.querySelectorAll("*"))])
+    .filter((tween) => tween.data !== "exit")
+    .forEach((tween) => tween.progress(1));
+}
+
+interface ResultFit {
+  source: string;
+  text: string;
+  scale: number;
+}
 
 function pickEditableCharTarget(tokenNode: Element | null | undefined, text: string): Element | null | undefined {
   if (!tokenNode) return tokenNode;
@@ -58,6 +94,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   forwardedRef
 ) {
   const isMobileOrTablet = useIsMobileOrTabletDevice();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -90,6 +127,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
     prevClearSignalRef.current = clearSignal;
 
     const node = rowRef.current;
+    if (node) finishRowTweens(node);
 
     if (isClearTriggered && node && displayTokens.length > 0) {
       if (isMobileOrTablet) {
@@ -116,6 +154,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           opacity: 0,
           duration: MOTION_DURATION,
           ease: "none",
+          data: "exit",
           onComplete: () => {
             flushSync(() => setDisplayTokens(tokens));
             gsap.set(exitTarget, { clearProps: "x,opacity" });
@@ -158,6 +197,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
           opacity: 0,
           duration: MOTION_DURATION,
           ease: "none",
+          data: "exit",
           onComplete: () => {
             flushSync(() => setDisplayTokens(tokens));
             gsap.set(wrapperTargets, { clearProps: "x,opacity" });
@@ -234,7 +274,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
       <div
         ref={rowRef}
         className={`${styles.row} ${variantClassName}`}
-        style={{ "--row-transition-duration": `${isMobileOrTablet ? 0 : MOTION_DURATION}s` } as React.CSSProperties}
+        style={{ "--row-transition-duration": `${prefersReducedMotion ? 0 : RESULT_MOTION_DURATION}s` } as React.CSSProperties}
       >
         {tokensToDisplayTokens(displayTokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
@@ -258,6 +298,8 @@ export function DisplayCalculator({
   onResultExitComplete,
 }: DisplayCalculatorProps) {
   const isMobileOrTablet = useIsMobileOrTabletDevice();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const displayRef = useRef<HTMLDivElement>(null);
   const rowWrapperRef = useRef<HTMLDivElement>(null);
   const { m } = useI18n();
   const resultRef = useRef<HTMLSpanElement>(null);
@@ -268,6 +310,7 @@ export function DisplayCalculator({
   const exitTweenRef = useRef<gsap.core.Tween | null>(null);
   const onResultExitCompleteRef = useRef(onResultExitComplete);
   const [displayResult, setDisplayResult] = useState(result);
+  const [fit, setFit] = useState<ResultFit | null>(null);
 
   useLayoutEffect(() => {
     onResultExitCompleteRef.current = onResultExitComplete;
@@ -295,15 +338,15 @@ export function DisplayCalculator({
     if (!node) return;
 
     const currentTop = node.offsetTop;
-    if (!isMobileOrTablet && prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
+    if (!prefersReducedMotion && prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
       const delta = prevRowTopRef.current - currentTop;
       gsap.set(node, { y: delta });
       requestAnimationFrame(() => {
-        gsap.to(node, { y: 0, duration: MOTION_DURATION, ease: "none" });
+        gsap.to(node, { y: 0, duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE });
       });
     }
     prevRowTopRef.current = currentTop;
-  }, [result, isMobileOrTablet]);
+  }, [result, prefersReducedMotion]);
 
   useLayoutEffect(() => {
     const resyncRowTop = () => {
@@ -348,22 +391,62 @@ export function DisplayCalculator({
     });
   }, [resultExitSignal, result, isMobileOrTablet]);
 
+  // Sizes the result to the display it is in (screen width, fullscreen, rotation) before it is painted, so the
+  // entering animation already runs at the final size and the display keeps one line height.
+  const updateFit = useCallback(() => {
+    const node = resultRef.current;
+    const display = displayRef.current;
+    if (!node || !display || displayResult === null) return;
+    const style = getComputedStyle(node);
+    const baseSize = parseFloat(style.getPropertyValue("--result-size")) || 56;
+    const available = display.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
+    if (available <= 0) return;
+    const charWidth = measureCharWidth(style.fontFamily);
+    const text =
+      displayResult === "Error"
+        ? m.common.error
+        : fitResultText(displayResult, Math.max(4, Math.floor(available / (charWidth * MIN_RESULT_SIZE))));
+    const scale = Math.min(1, available / (text.length * charWidth * baseSize));
+    setFit((previous) =>
+      previous && previous.source === displayResult && previous.text === text && Math.abs(previous.scale - scale) < 0.001
+        ? previous
+        : { source: displayResult, text, scale }
+    );
+  }, [displayResult, m.common.error]);
+
+  useLayoutEffect(() => {
+    updateFit();
+  }, [updateFit]);
+
+  useEffect(() => {
+    const display = displayRef.current;
+    if (!display) return;
+    const observer = new ResizeObserver(() => updateFit());
+    observer.observe(display);
+    document.fonts?.ready.then(() => updateFit());
+    return () => observer.disconnect();
+  }, [updateFit]);
+
   useLayoutEffect(() => {
     const isNewResult = displayResult !== null && displayResult !== prevResultRef.current;
     prevResultRef.current = displayResult;
-    if (!isNewResult || isMobileOrTablet) return;
+    if (!isNewResult || prefersReducedMotion) return;
 
     const node = resultRef.current;
     if (!node) return;
     gsap.fromTo(
       node,
-      { x: 12, opacity: 0 },
-      { x: 0, opacity: 1, duration: MOTION_DURATION, ease: "none" }
+      { x: 16, opacity: 0 },
+      { x: 0, opacity: 1, duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE }
     );
-  }, [displayResult, isMobileOrTablet]);
+  }, [displayResult, prefersReducedMotion]);
+
+  const fullResultText =
+    displayResult === null ? "" : displayResult === "Error" ? m.common.error : formatResultString(displayResult);
+  const resultText = fit?.source === displayResult ? fit.text : fullResultText;
 
   return (
-    <div className={styles.display}>
+    <div ref={displayRef} className={styles.display}>
       <ExpressionRow
         ref={rowWrapperRef}
         tokens={tokens}
@@ -376,10 +459,19 @@ export function DisplayCalculator({
         <span
           ref={resultRef}
           className={result === null ? `${styles.result} ${styles.resultExiting}` : styles.result}
+          style={{ "--result-scale": fit?.source === displayResult ? fit.scale : 1 } as React.CSSProperties}
           aria-live="polite"
           aria-atomic="true"
         >
-          {displayResult === "Error" ? m.common.error : formatResultString(displayResult)}
+          {resultText === fullResultText ? (
+            fullResultText
+          ) : (
+            <>
+              <span aria-hidden="true">{resultText}</span>
+              {/* Screen readers get the full value when the display shows it shortened. */}
+              <span className="visually-hidden">{fullResultText}</span>
+            </>
+          )}
         </span>
       )}
     </div>

@@ -1,5 +1,6 @@
 .navbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 50;
   width: 100%;
   height: 72px;
@@ -9,7 +10,39 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  border-bottom: 1px solid transparent;
   background: var(--color-bg-neutral);
+  transition: border-color 150ms ease-in-out;
+}
+
+/*
+ * Frosted background on a pseudo-element: a backdrop-filter on the header itself would become the containing
+ * block of NavMenu's fixed panel and squeeze it into the navbar.
+ */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar {
+    background: transparent;
+  }
+
+  .navbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(0 0 0 / 72%);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+    pointer-events: none;
+  }
+}
+
+/* Once the page scrolls, a hairline separates the navbar from the content passing under it. */
+.navbar[data-scrolled="true"] {
+  border-bottom-color: var(--color-border-neutral-tertiary);
+}
+
+.sentinel {
+  height: 0;
 }
 
 .brand {

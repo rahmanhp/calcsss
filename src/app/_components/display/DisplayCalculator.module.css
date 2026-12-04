@@ -62,15 +62,19 @@
   line-height: 28px;
 }
 
+/* One line at any width: the size scales down to fit the display (`--result-scale`, set from DisplayCalculator),
+   and the line height stays put so the display never grows. */
 .result {
+  --result-size: 56px;
   max-width: 100%;
   padding: 0 4px;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
   font-weight: 400;
-  font-size: 56px;
+  font-size: calc(var(--result-size) * var(--result-scale, 1));
   line-height: 64px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
   text-align: right;
 }
 
@@ -104,7 +108,7 @@
   }
 
   .result {
-    font-size: 44px;
+    --result-size: 44px;
     line-height: 52px;
   }
 }

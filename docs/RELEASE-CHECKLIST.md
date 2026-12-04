@@ -20,6 +20,9 @@ Earlier releases: [`docs/history/`](history).
   - Currency: Fiat | Crypto chips, ten coins priced from Coinbase (5-minute cache)
   - Ten languages under URL prefixes (en unprefixed), language menu in navbar and NavMenu, translated UI,
     guide, metadata, JSON-LD, `hreflang`, sitemap and 404
+  - Sticky navbar with a blurred backdrop and a border once scrolled
+  - Result after `=`: one line that shrinks to fit (scientific notation when needed), display height fixed,
+    slide-in animation on touch devices too, none with reduced motion
   - Check on the Vercel preview: crypto prices load (Coinbase is blocked in the sandbox), `/en` redirect,
     language switch on a real phone
 - [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman

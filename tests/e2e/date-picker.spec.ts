@@ -55,6 +55,8 @@ test("the year list jumps to a far-off year", async ({ page }) => {
 
   await picker.getByRole("button", { name: "December 2026, choose a month" }).click();
   await picker.getByRole("button", { name: "2026, choose a year" }).click();
+  await expect(picker.getByRole("grid", { name: "2016–2027" })).toBeVisible();
+  await picker.getByRole("button", { name: "Next 12 years" }).click();
   await picker.getByRole("gridcell", { name: "2031" }).click();
   await picker.getByRole("gridcell", { name: "March 2031" }).click();
   await expect(picker.getByRole("grid", { name: "March 2031" })).toBeVisible();

@@ -98,3 +98,15 @@ test("the mobile menu keeps typing away from the calculator and closes when the 
   await page.setViewportSize({ width: 600, height: 800 });
   await expect(menu).toBeHidden();
 });
+
+test("the navbar stays at the top while the page scrolls", async ({ page }) => {
+  await openApp(page, "/scientific-calculator");
+  const navbar = page.locator("header").first();
+  await expect(navbar).toHaveAttribute("data-scrolled", "false");
+
+  await page.mouse.move(100, 400);
+  await page.mouse.wheel(0, 2500);
+  await expect(navbar).toHaveAttribute("data-scrolled", "true");
+  await expect.poll(async () => (await navbar.boundingBox())!.y).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+});

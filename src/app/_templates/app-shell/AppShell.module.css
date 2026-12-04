@@ -1,5 +1,7 @@
 .appShell {
   min-height: 100%;
+  /* Grows with the page instead of shrinking to the body's height, so the sticky navbar sticks all the way down. */
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   /* viewport-fit=cover: keep the page clear of the notch in landscape. Fullscreen pads itself. */
