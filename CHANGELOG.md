@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.2.0](https://github.com/rahmanhp/calcsss/compare/v2.1.1...v2.2.0) (2026-12-04)
+
+### Features
+
+* Calcsss now speaks ten languages: English, Bahasa Indonesia, 中文, हिन्दी, Español, Français, Português, Русский, 日本語 and Deutsch. Pick yours from the language menu in the top bar (or the menu on phones), and each language has its own link
+* Crypto in Currency: switch between Fiat and Crypto to convert Bitcoin, Ethereum and eight other top coins, with prices that refresh every few minutes
+* Pick a year in the calendar: tap the month title, then the year, to jump far ahead or back in a few taps
+* The top bar now stays in view while you scroll, over a soft blur, so Changelog, Support and the language menu are always one tap away
+
+### Improvements
+
+* A smoother =: the calculation glides up into place and the answer rises in below it, on phones and tablets too. Backspace right after an answer plays it backwards, so you can fix the calculation straight away
+* Answers always fit on one line: long ones shrink to fit your screen, and very long ones switch to short scientific notation, while history keeps the full value
+* A cleaner mode bar: the orange marker is gone, and the selected mode is shown by its highlighted icon
+
+### Bug Fixes
+
+* Typing fast no longer leaves a digit or operator half-faded in the display
+* Long dates in the Date mode now wrap neatly instead of running off the edge
+
 ## [2.1.1](https://github.com/rahmanhp/calcsss/compare/v2.1.0...v2.1.1) (2026-12-03)
 
 ### Bug Fixes
