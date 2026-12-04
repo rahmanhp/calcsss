@@ -8,7 +8,13 @@ import { useIsMobileOrTabletDevice } from "@/app/_hooks/useIsMobileOrTabletDevic
 import { usePrefersReducedMotion } from "@/app/_hooks/usePrefersReducedMotion";
 import { fitResultText, formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
-import { MOTION_DURATION, RESULT_MOTION_DURATION, RESULT_MOTION_EASE } from "@/app/_utils/motion";
+import {
+  MOTION_DURATION,
+  RESULT_MOTION_DELAY,
+  RESULT_MOTION_DURATION,
+  RESULT_MOTION_EASE,
+  RESULT_MOTION_OFFSET,
+} from "@/app/_utils/motion";
 import styles from "./DisplayCalculator.module.css";
 import { useI18n } from "@/app/_i18n";
 
@@ -47,6 +53,20 @@ interface ResultFit {
   source: string;
   text: string;
   scale: number;
+}
+
+/** Where the expression row sits in the display, read from layout (transforms don't change it). */
+interface RowSnapshot {
+  top: number;
+  height: number;
+  fontSize: number;
+  color: string;
+}
+
+function measureRow(wrapper: HTMLElement): RowSnapshot {
+  const row = wrapper.lastElementChild as HTMLElement | null;
+  const style = getComputedStyle(row ?? wrapper);
+  return { top: wrapper.offsetTop, height: wrapper.offsetHeight, fontSize: parseFloat(style.fontSize), color: style.color };
 }
 
 function pickEditableCharTarget(tokenNode: Element | null | undefined, text: string): Element | null | undefined {
@@ -94,7 +114,6 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   forwardedRef
 ) {
   const isMobileOrTablet = useIsMobileOrTabletDevice();
-  const prefersReducedMotion = usePrefersReducedMotion();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -271,11 +290,7 @@ const ExpressionRow = forwardRef<HTMLDivElement, ExpressionRowProps>(function Ex
   return (
     <div ref={wrapperRef} className={styles.rowWrapper}>
       {isOverflowing && <div className={styles.gradient} />}
-      <div
-        ref={rowRef}
-        className={`${styles.row} ${variantClassName}`}
-        style={{ "--row-transition-duration": `${prefersReducedMotion ? 0 : RESULT_MOTION_DURATION}s` } as React.CSSProperties}
-      >
+      <div ref={rowRef} className={`${styles.row} ${variantClassName}`}>
         {tokensToDisplayTokens(displayTokens).map((token, index) => (
           <span key={index} className={token.type === "operator" ? styles.operator : styles.value}>
             {token.text.split("").map((char, charIndex) => (
@@ -303,8 +318,9 @@ export function DisplayCalculator({
   const rowWrapperRef = useRef<HTMLDivElement>(null);
   const { m } = useI18n();
   const resultRef = useRef<HTMLSpanElement>(null);
-  const prevRowTopRef = useRef<number | null>(null);
-  const prevResultRef = useRef<string | null>(null);
+  const rowSnapshotRef = useRef<RowSnapshot | null>(null);
+  const shownResultRef = useRef<string | null>(null);
+  const resultTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const prevResultExitSignalRef = useRef(resultExitSignal);
   const prevResultPropRef = useRef(result);
   const exitTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -330,33 +346,86 @@ export function DisplayCalculator({
   useEffect(() => {
     return () => {
       exitTweenRef.current?.kill();
+      resultTimelineRef.current?.kill();
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const node = rowWrapperRef.current;
-    if (!node) return;
+  /** Jumps the `=` timeline to its end (cleaning up its inline styles) so the next change starts from rest. */
+  const finishResultTimeline = useCallback(() => {
+    const timeline = resultTimelineRef.current;
+    if (!timeline) return;
+    timeline.progress(1);
+    timeline.kill();
+    resultTimelineRef.current = null;
+  }, []);
 
-    const currentTop = node.offsetTop;
-    if (!prefersReducedMotion && prevRowTopRef.current !== null && prevRowTopRef.current !== currentTop) {
-      const delta = prevRowTopRef.current - currentTop;
-      gsap.set(node, { y: delta });
-      requestAnimationFrame(() => {
-        gsap.to(node, { y: 0, duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE });
-      });
+  // `=` as one FLIP timeline. React has already laid the display out in its final state (expression on the small
+  // history line, result below it, display height unchanged); the timeline starts every moving part from where it
+  // was and plays back to that layout using only transform, opacity and colour, so nothing can push the keys:
+  //   1. the expression moves up and shrinks from its old size into the history line;
+  //   2. the result rises in just after it.
+  // Runs after every render: it compares with the row snapshot taken after the previous render.
+  useLayoutEffect(() => {
+    const wrapper = rowWrapperRef.current;
+    if (!wrapper) return;
+    // `result` is set but the result line isn't mounted yet: wait for the render that adds it.
+    if (result !== null && displayResult === null) return;
+
+    const shown = result !== null ? displayResult : null;
+    const isNewResult = shown !== null && shown !== shownResultRef.current;
+    shownResultRef.current = shown;
+    if (shown === null) finishResultTimeline();
+
+    const previous = rowSnapshotRef.current;
+    const current = measureRow(wrapper);
+    rowSnapshotRef.current = current;
+    if (!isNewResult || prefersReducedMotion) return;
+
+    finishResultTimeline();
+    const row = wrapper.lastElementChild as HTMLElement | null;
+    const resultNode = resultRef.current;
+    const timeline = gsap.timeline({
+      defaults: { duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE },
+      onComplete: () => {
+        gsap.set(wrapper, { clearProps: "transform,transformOrigin" });
+        if (row) gsap.set(row, { clearProps: "color" });
+        if (resultNode) gsap.set(resultNode, { clearProps: "transform,opacity" });
+        resultTimelineRef.current = null;
+      },
+    });
+
+    const isRowShrinking = !!previous && previous.fontSize > 0 && previous.fontSize !== current.fontSize;
+    if (isRowShrinking) {
+      const fromY = previous.top + previous.height / 2 - (current.top + current.height / 2);
+      timeline.fromTo(
+        wrapper,
+        { y: fromY, scale: previous.fontSize / current.fontSize, transformOrigin: "100% 50%" },
+        { y: 0, scale: 1 },
+        0
+      );
+      if (row) timeline.fromTo(row, { color: previous.color }, { color: current.color }, 0);
     }
-    prevRowTopRef.current = currentTop;
-  }, [result, prefersReducedMotion]);
+    if (resultNode) {
+      timeline.fromTo(
+        resultNode,
+        { y: RESULT_MOTION_OFFSET, opacity: 0 },
+        { y: 0, opacity: 1 },
+        isRowShrinking ? RESULT_MOTION_DELAY : 0
+      );
+    }
+    resultTimelineRef.current = timeline;
+  });
 
-  useLayoutEffect(() => {
-    const resyncRowTop = () => {
-      const node = rowWrapperRef.current;
-      if (!node) return;
-      prevRowTopRef.current = node.offsetTop;
-    };
-
-    window.addEventListener("resize", resyncRowTop);
-    return () => window.removeEventListener("resize", resyncRowTop);
+  // A resize, rotation or fullscreen change moves the row without a render: keep the snapshot current for the next `=`.
+  useEffect(() => {
+    const display = displayRef.current;
+    if (!display) return;
+    const observer = new ResizeObserver(() => {
+      const wrapper = rowWrapperRef.current;
+      if (wrapper && !resultTimelineRef.current) rowSnapshotRef.current = measureRow(wrapper);
+    });
+    observer.observe(display);
+    return () => observer.disconnect();
   }, []);
 
   // The previous result leaves the display either when the parent explicitly signals it
@@ -370,6 +439,7 @@ export function DisplayCalculator({
     prevResultPropRef.current = result;
     if (!isSignalTriggered && !isResultCleared) return;
     if (exitTweenRef.current) return;
+    finishResultTimeline();
 
     const finishExit = () => {
       exitTweenRef.current = null;
@@ -389,7 +459,7 @@ export function DisplayCalculator({
       ease: "none",
       onComplete: finishExit,
     });
-  }, [resultExitSignal, result, isMobileOrTablet]);
+  }, [resultExitSignal, result, isMobileOrTablet, finishResultTimeline]);
 
   // Sizes the result to the display it is in (screen width, fullscreen, rotation) before it is painted, so the
   // entering animation already runs at the final size and the display keeps one line height.
@@ -399,7 +469,8 @@ export function DisplayCalculator({
     if (!node || !display || displayResult === null) return;
     const style = getComputedStyle(node);
     const baseSize = parseFloat(style.getPropertyValue("--result-size")) || 56;
-    const available = display.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
+    // Keeps clear of the 16px fade on the display's left edge, which is there for an overflowing expression.
+    const available = display.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 16;
     if (available <= 0) return;
     const charWidth = measureCharWidth(style.fontFamily);
     const text =
@@ -426,20 +497,6 @@ export function DisplayCalculator({
     document.fonts?.ready.then(() => updateFit());
     return () => observer.disconnect();
   }, [updateFit]);
-
-  useLayoutEffect(() => {
-    const isNewResult = displayResult !== null && displayResult !== prevResultRef.current;
-    prevResultRef.current = displayResult;
-    if (!isNewResult || prefersReducedMotion) return;
-
-    const node = resultRef.current;
-    if (!node) return;
-    gsap.fromTo(
-      node,
-      { x: 16, opacity: 0 },
-      { x: 0, opacity: 1, duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE }
-    );
-  }, [displayResult, prefersReducedMotion]);
 
   const fullResultText =
     displayResult === null ? "" : displayResult === "Error" ? m.common.error : formatResultString(displayResult);

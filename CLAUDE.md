@@ -75,8 +75,11 @@ checklist, SEO notes and archived notes: [docs/](docs).
   (`NavMenu`: a panel covering the page under the navbar, large links, page scroll locked on `html` and `body`, keys kept from the calculator, closes past 768px); the footer holds no links and never shows the version. Version/date come from `package.json` and `CHANGELOG.md`, never hard-coded.
 - Result (2.2.0): one line, never taller than the line height. `DisplayCalculator` measures the mono character width
   and sets `--result-scale` (min 24px); `fitResultText` drops decimals, then switches to exponent form; the full value
-  stays in a visually hidden span. The `=` motion uses `RESULT_MOTION_DURATION`/`RESULT_MOTION_EASE` (`_utils/motion.ts`)
-  and runs on touch, off with `usePrefersReducedMotion`. E2e that check GSAP motion can't use `openApp`'s fixed clock.
+  stays in a visually hidden span. The `=` motion is one FLIP timeline in `DisplayCalculator`:
+  layout jumps to the final state, then the row (snapshot from the previous render: top, height, font size, color) is
+  scaled/translated back from its old place and the result rises in after `RESULT_MOTION_DELAY` (`_utils/motion.ts`).
+  Transform/opacity/color only (no font-size transitions); any change mid-motion calls `finishResultTimeline`. Runs
+  on touch, off with `usePrefersReducedMotion`. E2e that check GSAP motion can't use `openApp`'s fixed clock.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,

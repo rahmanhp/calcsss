@@ -41,9 +41,6 @@
   overflow: hidden;
   white-space: nowrap;
   text-align: right;
-  transition:
-    color var(--row-transition-duration, 0.05s) linear,
-    font-size var(--row-transition-duration, 0.05s) linear;
 }
 
 .rowActive {

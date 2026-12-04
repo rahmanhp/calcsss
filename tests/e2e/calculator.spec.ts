@@ -136,3 +136,54 @@ test("a long result shrinks to one line without growing the display", async ({ p
   await expect(result).toContainText(/121,932,631,112,635,2\d\d/);
   await expect.poll(() => result.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 });
+
+test("= moves the expression up and brings the result in without moving the keys", async ({ page }) => {
+  // A paused clock steps GSAP one frame at a time (openApp's fixed clock would freeze it).
+  await page.clock.install();
+  await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.goto("/");
+  await page.getByRole("tablist", { name: "Calculator modes" }).waitFor();
+  const panel = page.getByRole("tabpanel", { name: "Standard" });
+  for (const key of ["1", "2", "+", "8"]) {
+    await panel.getByRole("button", { name: key, exact: true }).click();
+    await page.clock.runFor(300);
+  }
+  const equals = panel.getByRole("button", { name: "=", exact: true });
+  await equals.hover();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  const frame = () =>
+    page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>("[class*='rowWrapper']")!;
+      const result = document.querySelector<HTMLElement>("[aria-live='polite']");
+      const display = row.parentElement!;
+      const keys = document.querySelector("[role='tabpanel'] [class*='grid']")!;
+      return {
+        scale: new DOMMatrix(getComputedStyle(row).transform).a,
+        resultOpacity: result ? Number(getComputedStyle(result).opacity) : 1,
+        displayHeight: display.getBoundingClientRect().height,
+        keysOffset: keys.getBoundingClientRect().y - display.getBoundingClientRect().y,
+      };
+    });
+  await equals.click();
+
+  const frames = [];
+  for (let i = 0; i < 30; i++) {
+    frames.push(await frame());
+    await page.clock.runFor(16);
+  }
+  const [first, last] = [frames[0], frames[frames.length - 1]];
+  // Starts where the expression was (larger), ends at rest; the result fades in after it.
+  expect(first.scale).toBeGreaterThan(1.4);
+  expect(first.resultOpacity).toBe(0);
+  expect(last).toMatchObject({ scale: 1, resultOpacity: 1 });
+  // Every frame: the display keeps its height and the keys stay put.
+  for (const step of frames) {
+    expect(step.displayHeight).toBe(first.displayHeight);
+    expect(step.keysOffset).toBe(first.keysOffset);
+  }
+  // The expression only shrinks and the result only brightens: no jumps back.
+  for (let i = 1; i < frames.length; i++) {
+    expect(frames[i].scale).toBeLessThanOrEqual(frames[i - 1].scale);
+    expect(frames[i].resultOpacity).toBeGreaterThanOrEqual(frames[i - 1].resultOpacity);
+  }
+});
