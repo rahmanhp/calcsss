@@ -61,7 +61,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   the calculator on desktop/laptop, horizontal bar above it on tablet/mobile. The panel header
   shows the selected mode name and its `Alt N` shortcut, replacing v1's labelled mode tabs. Each mode has its own route
   (`/`, `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) under
-  `src/app/(app)/`; the mode comes from the URL, not LocalStorage.
+  `src/app/[locale]/(app)/`; the mode comes from the URL, not LocalStorage.
 - Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
   is always visible and matches the calculator's height. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail (since 2.2.0 no indicator bar at any width: the selected mode is the tinted background + solid brand icon),
   `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
@@ -74,7 +74,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
-  non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks.
+  non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks. Since 2.2.0
+  the title cycles days → months → years (a 12-year page) so far-off years are a few taps away.
 - Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
   Stroke at rest and disabled, Solid on hover/pressed/selected/on/open — use `<StateIcon stroke={XIcon} solid={XSolidIcon} />`
   (`src/app/_components/icon/`) as a direct child of the control; the swap is pure CSS in `globals.css`
@@ -90,10 +91,21 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `--key-min`/`--key-max` with `1fr` rows, so keys can't overlap (styled from the panels' modules via `:global([data-fullscreen="true"])`;
   `max-height: 800px` tightens spacing for iPhone Safari); at every width it stops at 960px tall and is centred (`margin-block: auto`; tall desktops and tablets in portrait, phones never reach it); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
-  guide under the calculator (`ModeGuide`) is server-rendered. Keep copy in English and update
-  `sitemap.ts` when adding a route (details in `docs/SEO.md`).
+  guide under the calculator (`ModeGuide`) is server-rendered. Write English copy first, then every translation;
+  update `sitemap.ts` when adding a route (details in `docs/SEO.md`).
+- Languages (2.2.0): ten locales in `src/app/_i18n/config.ts` (en, id, zh, hi, es, fr, pt, ru, ja, de). English
+  keeps unprefixed URLs; the others live under `/<code>/…`. One root layout at `src/app/[locale]/layout.tsx` sets
+  `<html lang>`; `src/proxy.ts` rewrites unprefixed paths to `/en/…` and 308-redirects `/en/…` to the unprefixed
+  path. No redirect from the browser language: the language changes only through `LanguageMenu` (navbar) or the
+  language list in `NavMenu`. UI strings live in `src/app/_i18n/messages/` (typed by the English `Messages`, read
+  with `useI18n()`: `m`, `format`, `plural`), guide content in `src/app/_content/locales/`; a unit test checks every
+  locale has the same keys, placeholders and guide structure. Numbers keep the en-US format in every language;
+  dates and relative times use the locale. The changelog stays English (other languages show a note). zh, ja and
+  hi get a system script font via `--font-script` (Geist has no such glyphs).
 - Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
-  at most daily; show the API's rate date ("Rates as of …"), not the fetch time.
+  at most daily; show the API's rate date ("Rates as of …"), not the fetch time. Crypto (2.2.0): Fiat | Crypto
+  chips above the fields; ten coins priced from Coinbase's public `exchange-rates` endpoint (no key), cached as
+  `calcsss-crypto-rates` for 5 minutes; coins keep 8 decimals.
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
   Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a

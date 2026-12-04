@@ -25,7 +25,7 @@ Since 2.0.0 Calcsss has five modes, switched from the mode rail:
 - **Standard** — basic operations (add, subtract, multiply, divide, percentage, etc.)
 - **Scientific** — advanced operations (sin, cos, tan, log, ln, √, x², xʸ, π, e, etc.)
 - **Convert** — unit conversion by category (Length, Weight, Temperature, Area, Volume, Speed, Data, Time)
-- **Currency** — currency conversion with daily reference rates
+- **Currency** — currency conversion with daily reference rates, plus crypto prices (2.2.0)
 - **Date** — difference between two dates, and adding/subtracting years, months and days to a date
 
 Core logic (parser/evaluator) is shared between Standard and Scientific; Scientific adds operations on top of the same core. Convert, Currency and Date have their own pure utilities (unit table, rate conversion, date math) so each can be unit-tested in isolation.
@@ -80,11 +80,12 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - Same layout as Convert; the pickers list currencies by code and name (e.g. `USD · US Dollar`). The default pair is USD → IDR and the last pair is remembered.
 - Rates come from [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev/v1`): free, no API key, official reference rates published once per working day. They are fetched client-side (no backend), cached in LocalStorage, and refetched at most once a day.
 - The hint shows the rate and the rate date returned by the API (`date` field), e.g. "Rates as of 1 Dec 2026" — never the time the app fetched it. Offline, the last saved rates are used and labelled with their date.
+- **Crypto (2.2.0)**: Fiat | Crypto chips above the fields (same chips as Convert's categories). Crypto lists ten major coins (BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA, TRX) on one side and any fiat currency on the other; swap works both ways. Prices come from Coinbase's public `exchange-rates` endpoint (no API key), fetched client-side, cached in LocalStorage for 5 minutes and used offline with their time shown. Coin amounts keep up to 8 decimals.
 
 ### 4.6 Date
 - A segmented control switches between **Difference** and **Add / Subtract**.
 - Difference: From and To dates (calendar date picker + "Today" shortcut); the result shows years/months/days plus total days and weeks.
-- **Date picker (2.0.0)**: the app's own calendar (no native `<input type="date">`). It opens as a popover under the field from 1024px up and in a `BottomSheet` below that, where the day cells stretch to fill the sheet. Weeks start on Monday and always show six rows; the month title switches to a month list (Days/Months views). The footer holds a "Today" pill and today's date. Keyboard: arrows move by day/week, PageUp/PageDown by month (Shift for a year), Home/End to the start/end of the week, Enter picks, Escape closes and returns focus to the field.
+- **Date picker (2.0.0)**: the app's own calendar (no native `<input type="date">`). It opens as a popover under the field from 1024px up and in a `BottomSheet` below that, where the day cells stretch to fill the sheet. Weeks start on Monday and always show six rows; the title switches to a month list, then to a 12-year page (Days/Months/Years views, the year view since 2.2.0), so a far-off year takes a few taps. The footer holds a "Today" pill and today's date. Keyboard: arrows move by day/week, PageUp/PageDown by month (Shift for a year), Home/End to the start/end of the week, Enter picks, Escape closes and returns focus to the field.
 - Add / Subtract: a start date, an Add/Subtract switch and Years/Months/Days steppers; the result shows the resulting date with weekday.
 
 ### 4.7 History
@@ -105,19 +106,28 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 ### 4.9 Navbar, version & changelog
 - Navbar: logo, then the release badge `v2.0.0 • 2 Dec 2026` (version and release date, `<time dateTime>`); on the right, Changelog and Support. Send Feedback and the navbar search are removed.
 - **Hamburger menu (≤768px)**: on tablet and mobile the links collapse into a hamburger button (`aria-expanded`, `aria-controls`) that opens a menu with Changelog and Support — a panel covering the page from under the navbar to the bottom of the screen (tablet and mobile alike), with large links (24px text, 64px rows). The page behind can't scroll and keyboard input doesn't reach the calculator while it is open; it also closes when the screen grows past 768px. The icon turns into X while open; it closes via X, Escape or choosing an item, and focus returns to the button. The footer holds no links.
-- Hovering or focusing the release badge shows a tooltip with the relative release time in English: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
+- **Language menu (2.2.0)**: a globe button with the current language code (e.g. `ID`) opens a menu of the ten languages, each written in its own language; on ≤768px the list sits in the hamburger menu. Picking one opens the same mode in that language.
+- Hovering or focusing the release badge shows a tooltip with the relative release time in the current language: "Released today", "Released yesterday", "Released 3 days ago", … Clicking it opens the changelog.
 - Version and date come from `package.json` and the latest `CHANGELOG.md` entry — never hard-coded.
-- Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile.
+- Changelog dialog (revamped): a timeline of releases, the newest marked "Latest", grouped New / Changed / Fixed in user-facing language; a centered modal on desktop, a bottom sheet on mobile. Entries stay in English; other languages show a short note saying so.
 - The v1 update-notice card, the single-page notice and the snackbar are removed; the release badge and changelog replace the update notice.
 
 ### 4.10 SEO & content (2.0.0)
 - Every mode page has its own title, description, keywords, canonical URL, Open Graph and Twitter tags, aimed at searches like "online calculator", "scientific calculator", "unit converter", "currency converter" and "date calculator".
 - Structured data (JSON-LD): `WebApplication` and `FAQPage` on every page, plus `WebSite` on `/` and `BreadcrumbList` on the sub-pages.
-- Under the calculator, each page has a server-rendered guide: an H1, intro, how-to steps, features, reference tables, keyboard shortcuts, an FAQ (`<details>`) and links to the other tools. The copy lives in `src/app/_content/modeContent.ts`.
-- `sitemap.xml` lists all five pages; unknown URLs return a real 404 page (noindex) with links to every tool.
+- Under the calculator, each page has a server-rendered guide: an H1, intro, how-to steps, features, reference tables, keyboard shortcuts, an FAQ (`<details>`) and links to the other tools. The copy lives in `src/app/_content/locales/`.
+- `sitemap.xml` lists every page in every language with `hreflang` alternates; unknown URLs return a real 404 page (noindex) with links to every tool.
+
+### 4.10b Languages (2.2.0)
+- Ten languages: English, Bahasa Indonesia, 简体中文, हिन्दी, Español, Français, Português, Русский, 日本語 and Deutsch. Right-to-left languages (e.g. Arabic) are out of scope for now.
+- English keeps the unprefixed URLs; every other language uses the same slugs under its code (`/id/unit-converter`, `/ja/date-calculator`). `/en/…` redirects to the unprefixed URL.
+- No automatic redirect from the browser language: the URL decides the language, and people switch with the language menu.
+- Everything visible is translated: interface, accessible names, guide, FAQ, page titles and descriptions, the 404 page. Each page sets `<html lang>`, a canonical URL and `hreflang` alternates (plus `x-default`).
+- Numbers keep one format in every language (`1,234.5`) so expressions read the same everywhere; dates and relative times follow the language.
+- Chinese, Japanese and Hindi use a system font for their script, since Geist has no such glyphs.
 
 ### 4.11 LocalStorage keys
-- `calcsss-history`, `calcsss-memory` (v1), plus `calcsss-converter` (Convert category and units), `calcsss-currency-pair` and `calcsss-currency-rates` (cached Frankfurter response) since 2.0.0.
+- `calcsss-history`, `calcsss-memory` (v1), plus `calcsss-converter` (Convert category and units), `calcsss-currency-pair`, `calcsss-currency-kind` (Fiat or Crypto, 2.2.0) and `calcsss-currency-rates` (cached Frankfurter response) since 2.0.0, and `calcsss-crypto-rates` (cached Coinbase response) since 2.2.0.
 - Removed v1 keys are cleaned up on load: `calcsss-history-open`, `calcsss-calculator-mode`, `calcsss-theme`, `calcsss-last-seen-version`.
 
 ## 5. Non-Functional / Technical Considerations
@@ -137,7 +147,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 ## 7. Open Questions / To Be Defined
 
 - PWA manifest (installability, icons, theme-color) — shipped in v0.0.3 (`manifest.ts`), no longer open
-- Currency rates provider — decided: Frankfurter (`api.frankfurter.dev/v1`)
+- Currency rates provider — decided: Frankfurter (`api.frankfurter.dev/v1`); crypto prices: Coinbase (2.2.0)
 
 ---
 *This document will continue to be updated as the project progresses.*

@@ -1,6 +1,6 @@
 # Release checklist — next version
 
-Version: **TBD** (agree it with Rahman; `node deploy.js preview` shows what the commits give).
+Version: **2.2.0** (minor: new features; `node deploy.js preview` should show 2.2.0).
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
 Earlier releases: [`docs/history/`](history).
@@ -15,7 +15,13 @@ Earlier releases: [`docs/history/`](history).
 ## 1. Scope
 
 - [ ] Every change for this version is on `dev` and listed below
-  - (none yet)
+  - Mode rail: orange indicator removed at every width (selected = tinted background + solid icon)
+  - Date picker: year list (12-year pages) after the month list
+  - Currency: Fiat | Crypto chips, ten coins priced from Coinbase (5-minute cache)
+  - Ten languages under URL prefixes (en unprefixed), language menu in navbar and NavMenu, translated UI,
+    guide, metadata, JSON-LD, `hreflang`, sitemap and 404
+  - Check on the Vercel preview: crypto prices load (Coinbase is blocked in the sandbox), `/en` redirect,
+    language switch on a real phone
 - [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 
 ## 2. Checks on `dev`
