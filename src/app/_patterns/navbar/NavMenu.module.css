@@ -72,6 +72,49 @@
   }
 }
 
+.languages {
+  padding-top: 24px;
+}
+
+.languagesTitle {
+  margin: 0 0 8px;
+  padding: 0 8px;
+  color: var(--color-text-neutral-tertiary);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.languageList {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+}
+
+.language {
+  min-height: 44px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-key);
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+.language[aria-current="true"] {
+  background: var(--color-fg-neutral-secondary);
+  color: var(--color-text-neutral-primary);
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   .navMenu {
     display: block;

@@ -22,6 +22,7 @@ import { ButtonIcon } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelHistory.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 gsap.registerPlugin(Flip);
 
@@ -38,11 +39,7 @@ interface PanelHistoryProps {
 
 const COPIED_RESET_MS = 3000;
 const RELATIVE_TIME_REFRESH_MS = 1000;
-const FILTERS: { id: HistoryFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "pinned", label: "Pinned" },
-  { id: "today", label: "Today" },
-];
+const FILTERS: HistoryFilter[] = ["all", "pinned", "today"];
 
 interface HistoryEntryRowProps {
   entry: HistoryEntry;
@@ -62,6 +59,8 @@ function getResultLength(formattedResult: string): "long" | "xlong" | undefined 
 }
 
 function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogglePin }: HistoryEntryRowProps) {
+  const { m, intl } = useI18n();
+  const historyLocale = { intl, today: m.common.today, yesterday: m.common.yesterday, justNow: m.history.justNow };
   const { pressableProps: expressionPressableProps } = usePressableProps<HTMLDivElement>();
   const { pressableProps: resultPressableProps } = usePressableProps<HTMLDivElement>();
 
@@ -79,12 +78,12 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
       {dayLabel && <p className={styles.dayLabel}>{dayLabel}</p>}
       <div className={styles.entryBody}>
         <div className={styles.entryValues}>
-          <TooltipTrigger label="Reuse this expression">
+          <TooltipTrigger label={m.history.reuseExpression}>
             <div
               className={`${styles.entryExpression} pressable`}
               role="button"
               tabIndex={0}
-              aria-label="Reuse this expression"
+              aria-label={m.history.reuseExpression}
               onClick={() => onUseValue(entry.expression)}
               onKeyDown={activateOnKey(entry.expression)}
               {...expressionPressableProps}
@@ -98,12 +97,12 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
           </TooltipTrigger>
           <div className={styles.resultRow}>
             <span className={styles.equals} aria-hidden="true">=</span>
-            <TooltipTrigger label="Reuse this result">
+            <TooltipTrigger label={m.history.reuseResult}>
               <div
                 className={`${styles.result} pressable`}
                 role="button"
                 tabIndex={0}
-                aria-label="Reuse this result"
+                aria-label={m.history.reuseResult}
                 onClick={() => onUseValue(entry.result)}
                 onKeyDown={activateOnKey(entry.result)}
                 data-length={getResultLength(formattedResult)}
@@ -116,20 +115,20 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
         </div>
         <div className={styles.entryMeta}>
           <div className={styles.entryActions} data-pinned={entry.pinned === true}>
-            <TooltipTrigger label={isCopied ? "Copied!" : "Copy"}>
+            <TooltipTrigger label={isCopied ? m.common.copiedTooltip : m.common.copy}>
               <ButtonIcon
                 icon={isCopied ? <StateIcon stroke={CheckIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyIcon} solid={CopySolidIcon} />}
-                label={isCopied ? "Copied" : "Copy"}
+                label={isCopied ? m.common.copied : m.common.copy}
                 size="small"
                 disabled={isCopied}
                 onClick={() => onCopy(entry)}
               />
             </TooltipTrigger>
             {onTogglePin && (
-              <TooltipTrigger label={entry.pinned ? "Unpin" : "Pin"}>
+              <TooltipTrigger label={entry.pinned ? m.history.unpin : m.history.pin}>
                 <ButtonIcon
                   icon={<StateIcon stroke={PinIcon} solid={PinSolidIcon} />}
-                  label={entry.pinned ? "Unpin" : "Pin"}
+                  label={entry.pinned ? m.history.unpin : m.history.pin}
                   size="small"
                   active={entry.pinned === true}
                   aria-pressed={entry.pinned === true}
@@ -138,8 +137,8 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
               </TooltipTrigger>
             )}
           </div>
-          <TooltipTrigger label={formatFullTimestamp(entry.timestamp)}>
-            <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp)}</span>
+          <TooltipTrigger label={formatFullTimestamp(entry.timestamp, intl)}>
+            <span className={styles.timestamp}>{formatRelativeTime(entry.timestamp, undefined, historyLocale)}</span>
           </TooltipTrigger>
         </div>
       </div>
@@ -157,6 +156,7 @@ export function PanelHistory({
   onTogglePin,
   onOverflowSettled,
 }: PanelHistoryProps) {
+  const { m, intl, plural } = useI18n();
   const [now, setNow] = useState(() => Date.now());
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -283,26 +283,27 @@ export function PanelHistory({
   };
 
   const visibleEntries = isFiltering ? filterHistory(renderEntries, query, filter) : renderEntries;
-  const dayLabels = visibleEntries.map((entry) => getHistoryDayLabel(entry.timestamp, now));
+  const historyLocale = { intl, today: m.common.today, yesterday: m.common.yesterday, justNow: m.history.justNow };
+  const dayLabels = visibleEntries.map((entry) => getHistoryDayLabel(entry.timestamp, now, historyLocale));
 
   return (
     <section className={styles.panelHistory} aria-labelledby="history-title">
       <div className={styles.header}>
         <div className={styles.titleGroup}>
-          <h2 id="history-title" className={styles.title}>History</h2>
+          <h2 id="history-title" className={styles.title}>{m.history.title}</h2>
           {!isEmpty && (
-            <span className={styles.count} aria-label={`${entries.length} entries`}>
+            <span className={styles.count} aria-label={plural(m.history.entries, entries.length)}>
               {Math.min(entries.length, HISTORY_LIMIT)}
             </span>
           )}
         </div>
         <div className={styles.headerActions}>
-          <TooltipTrigger label={isEmpty ? "Nothing yet to delete" : "Delete all calculations"}>
-            <ButtonIcon icon={<StateIcon stroke={TrashIcon} solid={TrashSolidIcon} />} label="Clear history" size="small" disabled={isEmpty} onClick={onClearHistory} />
+          <TooltipTrigger label={isEmpty ? m.history.nothingToDelete : m.history.deleteAll}>
+            <ButtonIcon icon={<StateIcon stroke={TrashIcon} solid={TrashSolidIcon} />} label={m.history.clear} size="small" disabled={isEmpty} onClick={onClearHistory} />
           </TooltipTrigger>
           {hasCloseButton && (
-            <TooltipTrigger label="Close history">
-              <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label="Close history" size="small" onClick={onClose} />
+            <TooltipTrigger label={m.history.closeHistory}>
+              <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={m.history.closeHistory} size="small" onClick={onClose} />
             </TooltipTrigger>
           )}
         </div>
@@ -311,12 +312,12 @@ export function PanelHistory({
         <div className={styles.tools}>
           <label className={styles.search}>
             <MagnifyingIcon className={styles.searchIcon} aria-hidden="true" />
-            <span className="visually-hidden">Search history</span>
+            <span className="visually-hidden">{m.history.search}</span>
             <input
               ref={searchRef}
               type="search"
               className={styles.searchInput}
-              placeholder="Search expressions or results"
+              placeholder={m.history.searchPlaceholder}
               value={query}
               autoComplete="off"
               enterKeyHint="search"
@@ -331,16 +332,16 @@ export function PanelHistory({
             />
             {!query && <kbd className={styles.searchKbd} aria-hidden="true">/</kbd>}
           </label>
-          <div className={styles.filters} role="group" aria-label="Filter history">
+          <div className={styles.filters} role="group" aria-label={m.history.filter}>
             {FILTERS.map((item) => (
               <button
-                key={item.id}
+                key={item}
                 type="button"
                 className={`${styles.chip} pressable`}
-                aria-pressed={filter === item.id}
-                onClick={() => setFilter(item.id)}
+                aria-pressed={filter === item}
+                onClick={() => setFilter(item)}
               >
-                {item.label}
+                {m.history[item]}
               </button>
             ))}
           </div>
@@ -351,8 +352,8 @@ export function PanelHistory({
           <div ref={swapRef} className={styles.emptyState}>
             <MathIcon className={styles.emptyIcon} aria-hidden="true" />
             <div className={styles.emptyInfo}>
-              <p className={styles.emptyTitle}>No calculations yet</p>
-              <p className={styles.emptyCaption}>Results from Standard and Scientific show up here.</p>
+              <p className={styles.emptyTitle}>{m.history.emptyTitle}</p>
+              <p className={styles.emptyCaption}>{m.history.emptyCaption}</p>
             </div>
           </div>
         ) : (
@@ -360,11 +361,11 @@ export function PanelHistory({
             <div className={styles.contentScroll}>
               {visibleEntries.length === 0 ? (
                 <div className={styles.noMatches} role="status">
-                  <p className={styles.emptyTitle}>{filter === "pinned" && !query ? "No pinned calculations" : "No matches"}</p>
+                  <p className={styles.emptyTitle}>{filter === "pinned" && !query ? m.history.noPinned : m.history.noMatches}</p>
                   <p className={styles.emptyCaption}>
                     {filter === "pinned" && !query
-                      ? "Pin a calculation to keep it past the 25-entry limit."
-                      : "Try another number or clear the filter."}
+                      ? m.history.pinHint
+                      : m.history.noMatchesHint}
                   </p>
                   <button
                     type="button"
@@ -374,7 +375,7 @@ export function PanelHistory({
                       setFilter("all");
                     }}
                   >
-                    Show all
+                    {m.history.showAll}
                   </button>
                 </div>
               ) : (

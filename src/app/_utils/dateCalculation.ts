@@ -97,10 +97,23 @@ export function addToDate(isoDate: string, amount: { years: number; months: numb
   return toIsoDate({ year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() });
 }
 
+/**
+ * Locale-aware formatting: English keeps the hand-written formats below; any other `intl` tag
+ * ("id-ID", "ja-JP", …) uses the browser's Intl data, so month and weekday names come for free.
+ */
+function isEnglish(intl?: string): boolean {
+  return !intl || intl.startsWith("en");
+}
+
+function formatIntl(parts: DateParts, intl: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(intl, { ...options, timeZone: "UTC" }).format(new Date(toUtcMs(parts)));
+}
+
 /** "Wed, 2 Dec 2026" */
-export function formatLongDate(isoDate: string): string {
+export function formatLongDate(isoDate: string, intl?: string): string {
   const parts = parseIsoDate(isoDate);
   if (!parts) return "—";
+  if (!isEnglish(intl)) return formatIntl(parts, intl!, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   const weekday = new Date(toUtcMs(parts)).getUTCDay();
   return `${WEEKDAYS_SHORT[weekday]}, ${parts.day} ${MONTHS_SHORT[parts.month - 1]} ${parts.year}`;
 }
@@ -175,19 +188,35 @@ export function weekdayIndex(isoDate: string): number {
 }
 
 /** "December 2026" */
-export function formatMonthYear(year: number, month: number): string {
+export function formatMonthYear(year: number, month: number, intl?: string): string {
+  if (!isEnglish(intl)) return formatIntl({ year, month, day: 1 }, intl!, { month: "long", year: "numeric" });
   return `${MONTHS_LONG[month - 1]} ${year}`;
 }
 
 /** "Dec" */
-export function formatMonthShort(month: number): string {
+export function formatMonthShort(month: number, intl?: string): string {
+  if (!isEnglish(intl)) return formatIntl({ year: 2000, month, day: 1 }, intl!, { month: "short" });
   return MONTHS_SHORT[month - 1];
 }
 
 /** "Wednesday, 2 December 2026", for screen readers. */
-export function formatFullDate(isoDate: string): string {
+export function formatFullDate(isoDate: string, intl?: string): string {
   const parts = parseIsoDate(isoDate);
   if (!parts) return "";
+  if (!isEnglish(intl)) return formatIntl(parts, intl!, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const weekday = new Date(toUtcMs(parts)).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
   return `${weekday}, ${parts.day} ${MONTHS_LONG[parts.month - 1]} ${parts.year}`;
+}
+
+/** Weekday names, Monday first: short ("Mo" in English, Intl's narrow/short form elsewhere) and long. */
+export function getWeekdayLabels(intl?: string): { short: string; long: string }[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    // 2024-01-01 was a Monday.
+    const parts = { year: 2024, month: 1, day: 1 + index };
+    if (isEnglish(intl)) {
+      const long = formatIntl(parts, "en-US", { weekday: "long" });
+      return { short: long.slice(0, 2), long };
+    }
+    return { short: formatIntl(parts, intl!, { weekday: "short" }), long: formatIntl(parts, intl!, { weekday: "long" }) };
+  });
 }

@@ -82,9 +82,14 @@ export function parseChangelog(raw: string): ChangelogEntry[] {
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-02" → "2 Dec 2026" */
-export function formatShortDate(isoDate: string): string {
+export function formatShortDate(isoDate: string, intl?: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   if (!year || !month || !day) return isoDate;
+  if (intl && !intl.startsWith("en")) {
+    return new Intl.DateTimeFormat(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+      new Date(Date.UTC(year, month - 1, day))
+    );
+  }
   return `${day} ${MONTH_NAMES_SHORT[month - 1]} ${year}`;
 }
 

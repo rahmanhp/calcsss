@@ -36,6 +36,7 @@ import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./PanelConverter.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 type Side = "from" | "to";
 
@@ -72,7 +73,8 @@ interface ValueFieldProps {
 }
 
 function ValueField({ side, isActive, value, options, selected, selectLabel, onActivate, onSelect }: ValueFieldProps) {
-  const label = side === "from" ? "From" : "To";
+  const { m, format } = useI18n();
+  const label = side === "from" ? m.converter.from : m.converter.to;
   return (
     <div className={styles.field} data-active={isActive}>
       <div className={styles.fieldTop}>
@@ -92,7 +94,7 @@ function ValueField({ side, isActive, value, options, selected, selectLabel, onA
       <button
         type="button"
         className={styles.fieldValue}
-        aria-label={`${label} value: ${value}${isActive ? " (typing here)" : ". Type here"}`}
+        aria-label={format(m.converter.fieldValue, { side: label, value }) + (isActive ? m.converter.typingHere : m.converter.typeHere)}
         aria-pressed={isActive}
         onClick={onActivate}
       >
@@ -110,29 +112,30 @@ interface ConverterKeypadProps {
 }
 
 function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeypadProps) {
+  const { m } = useI18n();
   return (
     <div className={styles.keypad}>
       <KeyCalculator keyBinding="7" onClick={() => onKey("7")}>7</KeyCalculator>
       <KeyCalculator keyBinding="8" onClick={() => onKey("8")}>8</KeyCalculator>
       <KeyCalculator keyBinding="9" onClick={() => onKey("9")}>9</KeyCalculator>
-      <KeyCalculator variant="function" aria-label="Backspace" keyBinding="Backspace" onClick={() => onKey("Backspace")}>
+      <KeyCalculator variant="function" aria-label={m.calculator.backspace} keyBinding="Backspace" onClick={() => onKey("Backspace")}>
         <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
       </KeyCalculator>
       <KeyCalculator keyBinding="4" onClick={() => onKey("4")}>4</KeyCalculator>
       <KeyCalculator keyBinding="5" onClick={() => onKey("5")}>5</KeyCalculator>
       <KeyCalculator keyBinding="6" onClick={() => onKey("6")}>6</KeyCalculator>
-      <KeyCalculator variant="function" aria-label="C" title="Clear (Esc)" keyBinding={["Escape", "Delete"]} onClick={() => onKey("C")}>C</KeyCalculator>
+      <KeyCalculator variant="function" aria-label="C" title={m.calculator.clear} keyBinding={["Escape", "Delete"]} onClick={() => onKey("C")}>C</KeyCalculator>
       <KeyCalculator keyBinding="1" onClick={() => onKey("1")}>1</KeyCalculator>
       <KeyCalculator keyBinding="2" onClick={() => onKey("2")}>2</KeyCalculator>
       <KeyCalculator keyBinding="3" onClick={() => onKey("3")}>3</KeyCalculator>
-      <KeyCalculator variant="function" aria-label="±" title="Change sign" disabled={!allowsNegative} keyBinding="-" onClick={() => onKey("±")}>±</KeyCalculator>
-      <KeyCalculator aria-label="Double zero" onClick={() => onKey("00")}>00</KeyCalculator>
+      <KeyCalculator variant="function" aria-label="±" title={m.calculator.changeSign} disabled={!allowsNegative} keyBinding="-" onClick={() => onKey("±")}>±</KeyCalculator>
+      <KeyCalculator aria-label={m.converter.doubleZero} onClick={() => onKey("00")}>00</KeyCalculator>
       <KeyCalculator keyBinding="0" onClick={() => onKey("0")}>0</KeyCalculator>
       <KeyCalculator aria-label="." keyBinding={[".", ","]} onClick={() => onKey(".")}>.</KeyCalculator>
       <KeyCalculator
         variant="function"
-        aria-label="Switch field"
-        title="Type in the other field (↑ / ↓)"
+        aria-label={m.converter.switchField}
+        title={m.converter.switchFieldHint}
         keyBinding={["ArrowUp", "ArrowDown"]}
         onClick={onSwitchField}
       >
@@ -181,6 +184,7 @@ interface StoredConverter {
 }
 
 export function PanelUnitConverter({ initialValue }: { initialValue?: string | null }) {
+  const { m } = useI18n();
   const [stored, setStored] = useState<StoredConverter>(
     () => readJson<StoredConverter>(CONVERTER_STORAGE_KEY) ?? { category: "length", units: {} }
   );
@@ -216,14 +220,15 @@ export function PanelUnitConverter({ initialValue }: { initialValue?: string | n
     setActiveSide((side) => (side === "from" ? "to" : "from"));
   };
 
-  const options = category.units.map((unit) => ({ value: unit.id, label: `${unit.name} · ${unit.symbol}` }));
+  const unitNames: Record<string, string> = m.units.names[category.id];
+  const options = category.units.map((unit) => ({ value: unit.id, label: `${unitNames[unit.id] ?? unit.name} · ${unit.symbol}` }));
   const oneUnit = roundForDisplay(convertUnit(1, fromUnit, toUnit), 6);
   const typedText = formatNumberInput(input);
 
   return (
     <ConverterLayout
       header={
-        <div className={styles.categories} role="radiogroup" aria-label="Unit category">
+        <div className={styles.categories} role="radiogroup" aria-label={m.converter.unitCategory}>
           {UNIT_CATEGORIES.map((item) => (
             <button
               key={item.id}
@@ -233,7 +238,7 @@ export function PanelUnitConverter({ initialValue }: { initialValue?: string | n
               className={`${styles.chip} pressable`}
               onClick={() => handleCategory(item.id)}
             >
-              {item.label}
+              {m.units.categories[item.id]}
             </button>
           ))}
         </div>
@@ -245,7 +250,7 @@ export function PanelUnitConverter({ initialValue }: { initialValue?: string | n
           value={activeSide === "from" ? typedText : formattedConverted}
           options={options}
           selected={fromUnit.id}
-          selectLabel="From unit"
+          selectLabel={m.converter.fromUnit}
           onActivate={() => activeSide !== "from" && handleSwitchField()}
           onSelect={(id) => setPair({ from: id, to: toUnit.id })}
         />
@@ -257,12 +262,12 @@ export function PanelUnitConverter({ initialValue }: { initialValue?: string | n
           value={activeSide === "to" ? typedText : formattedConverted}
           options={options}
           selected={toUnit.id}
-          selectLabel="To unit"
+          selectLabel={m.converter.toUnit}
           onActivate={() => activeSide !== "to" && handleSwitchField()}
           onSelect={(id) => setPair({ from: fromUnit.id, to: id })}
         />
       }
-      swapLabel="Swap units"
+      swapLabel={m.converter.swapUnits}
       onSwapUnits={() => setPair({ from: toUnit.id, to: fromUnit.id })}
       hint={`1 ${fromUnit.symbol} = ${oneUnit} ${toUnit.symbol}`}
       keypad={
@@ -286,10 +291,7 @@ const CURRENCY_KIND_STORAGE_KEY = "calcsss-currency-kind";
 const CRYPTO_PAIR_STORAGE_KEY = "calcsss-crypto-pair";
 const FIAT_CODES = Object.keys(CURRENCY_NAMES);
 
-const CURRENCY_KINDS: { id: CurrencyKind; label: string }[] = [
-  { id: "fiat", label: "Fiat" },
-  { id: "crypto", label: "Crypto" },
-];
+const CURRENCY_KINDS: CurrencyKind[] = ["fiat", "crypto"];
 
 /** Where each kind gets its rates: Frankfurter's daily rates for fiat, Coinbase prices for crypto. */
 const RATE_SOURCES = {
@@ -340,8 +342,15 @@ function fractionDigits(code: string): number {
   return isCryptoCode(code) ? getCryptoFractionDigits(code) : getCurrencyFractionDigits(code);
 }
 
-function currencyName(code: string): string {
-  return CRYPTO_NAMES[code] ?? getCurrencyName(code);
+/** Fiat names in the page's language (Intl), coin names as they are. */
+function currencyName(code: string, intl: string): string {
+  if (CRYPTO_NAMES[code]) return CRYPTO_NAMES[code];
+  if (intl.startsWith("en")) return getCurrencyName(code);
+  try {
+    return new Intl.DisplayNames([intl], { type: "currency" }).of(code) ?? getCurrencyName(code);
+  } catch {
+    return getCurrencyName(code);
+  }
 }
 
 function formatClockTime(timestamp: number): string {
@@ -350,6 +359,7 @@ function formatClockTime(timestamp: number): string {
 }
 
 export function PanelCurrencyConverter({ initialValue }: { initialValue?: string | null }) {
+  const { m, intl, format } = useI18n();
   const [kind, setKindState] = useState<CurrencyKind>(() =>
     readJson<CurrencyKind>(CURRENCY_KIND_STORAGE_KEY) === "crypto" ? "crypto" : "fiat"
   );
@@ -366,7 +376,7 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
     () => (kind === "crypto" ? getCryptoOptionCodes(rates, FIAT_CODES) : getCurrencyCodes(rates)),
     [kind, rates]
   );
-  const options = codes.map((code) => ({ value: code, label: `${code} · ${currencyName(code)}` }));
+  const options = codes.map((code) => ({ value: code, label: `${code} · ${currencyName(code, intl)}` }));
 
   const setPair = (next: Pair) => {
     setPairs((current) => ({ ...current, [kind]: next }));
@@ -396,14 +406,16 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
   if (!rates) {
     hint =
       status === "error"
-        ? `${kind === "crypto" ? "Prices" : "Rates"} unavailable — check your connection.`
+        ? kind === "crypto"
+          ? m.converter.pricesUnavailable
+          : m.converter.ratesUnavailable
         : kind === "crypto"
-          ? "Loading crypto prices…"
-          : "Loading today's rates…";
+          ? m.converter.loadingPrices
+          : m.converter.loadingRates;
   } else {
     const rate = convertCurrency(1, pair.from, pair.to, rates);
     if (rate === null) {
-      hint = "No rate for this pair.";
+      hint = m.converter.noRate;
     } else if (rate < 1) {
       hint = `1 ${pair.to} = ${formatComputedNumber(1 / rate, fractionDigits(pair.from) || 2)} ${pair.from}`;
     } else {
@@ -415,14 +427,16 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
     <p className={styles.meta} data-status={status}>
       {rates &&
         (kind === "crypto" ? (
-          <time dateTime={new Date(rates.fetchedAt).toISOString()}>Prices as of {formatClockTime(rates.fetchedAt)}</time>
+          <time dateTime={new Date(rates.fetchedAt).toISOString()}>
+            {format(m.converter.pricesAsOf, { time: formatClockTime(rates.fetchedAt) })}
+          </time>
         ) : (
-          <time dateTime={rates.date}>Rates as of {formatShortDate(rates.date)}</time>
+          <time dateTime={rates.date}>{format(m.converter.ratesAsOf, { date: formatShortDate(rates.date, intl) })}</time>
         ))}
-      {status === "stale" && <span> · offline</span>}
+      {status === "stale" && <span> · {m.common.offline}</span>}
       {(status === "error" || status === "stale") && (
         <button type="button" className={styles.retry} onClick={retry}>
-          Retry
+          {m.common.retry}
         </button>
       )}
     </p>
@@ -431,17 +445,17 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
   return (
     <ConverterLayout
       header={
-        <div className={styles.categories} role="radiogroup" aria-label="Currency type">
+        <div className={styles.categories} role="radiogroup" aria-label={m.converter.currencyType}>
           {CURRENCY_KINDS.map((item) => (
             <button
-              key={item.id}
+              key={item}
               type="button"
               role="radio"
-              aria-checked={item.id === kind}
+              aria-checked={item === kind}
               className={`${styles.chip} pressable`}
-              onClick={() => handleKind(item.id)}
+              onClick={() => handleKind(item)}
             >
-              {item.label}
+              {m.converter[item]}
             </button>
           ))}
         </div>
@@ -453,7 +467,7 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
           value={activeSide === "from" ? typedText : convertedText}
           options={options}
           selected={pair.from}
-          selectLabel="From currency"
+          selectLabel={m.converter.fromCurrency}
           onActivate={() => activeSide !== "from" && handleSwitchField()}
           onSelect={(code) => setPair({ from: code, to: pair.to })}
         />
@@ -465,12 +479,12 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
           value={activeSide === "to" ? typedText : convertedText}
           options={options}
           selected={pair.to}
-          selectLabel="To currency"
+          selectLabel={m.converter.toCurrency}
           onActivate={() => activeSide !== "to" && handleSwitchField()}
           onSelect={(code) => setPair({ from: pair.from, to: code })}
         />
       }
-      swapLabel="Swap currencies"
+      swapLabel={m.converter.swapCurrencies}
       onSwapUnits={() => setPair({ from: pair.to, to: pair.from })}
       hint={hint}
       meta={meta}

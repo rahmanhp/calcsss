@@ -37,6 +37,7 @@ import { BottomSheet } from "@/app/_components/sheet";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./Calculator.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 /**
  * Keys from earlier versions that nothing reads any more: v0's history-open flag, v1's
@@ -86,6 +87,7 @@ export default function Calculator({
   isFullscreen = false,
   onToggleFullscreen,
 }: CalculatorProps) {
+  const { m, format } = useI18n();
   const [mode, setMode] = useState<CalculatorMode>(modeProp);
   const [previousModeProp, setPreviousModeProp] = useState(modeProp);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
@@ -345,17 +347,17 @@ export default function Calculator({
         >
           <header className={styles.panelHeader}>
             <div className={styles.modeHeader}>
-              <h2 className={styles.modeTitle}>{definition.label}</h2>
-              <kbd className={styles.modeShortcut} aria-label={`Shortcut Alt ${definition.shortcut}`}>
+              <h2 className={styles.modeTitle}>{m.modes[mode]}</h2>
+              <kbd className={styles.modeShortcut} aria-label={format(m.modes.shortcut, { key: definition.shortcut })}>
                 Alt {definition.shortcut}
               </kbd>
             </div>
             <div className={styles.headerActions}>
               {isNarrowViewport && (
-                <TooltipTrigger label="Open history">
+                <TooltipTrigger label={m.modes.openHistory}>
                   <ButtonIcon
                     icon={<StateIcon stroke={ClockCounterClockwiseIcon} solid={ClockCounterClockwiseSolidIcon} />}
-                    label="Open history"
+                    label={m.modes.openHistory}
                     size="small"
                     aria-haspopup="dialog"
                     onClick={handleOpenHistory}
@@ -363,7 +365,7 @@ export default function Calculator({
                 </TooltipTrigger>
               )}
               {onToggleFullscreen && (
-                <TooltipTrigger label={isFullscreen ? "Exit fullscreen · F" : "Fullscreen · F"}>
+                <TooltipTrigger label={isFullscreen ? m.modes.exitFullscreenTooltip : m.modes.fullscreenTooltip}>
                   <ButtonIcon
                     icon={
                       isFullscreen ? (
@@ -372,7 +374,7 @@ export default function Calculator({
                         <StateIcon stroke={FullscreenEnterIcon} solid={FullscreenEnterSolidIcon} />
                       )
                     }
-                    label="Fullscreen"
+                    label={m.modes.fullscreen}
                     size="small"
                     aria-pressed={isFullscreen}
                     aria-keyshortcuts="F"
@@ -392,7 +394,7 @@ export default function Calculator({
         </div>
       )}
       {isNarrowViewport && isHistorySheetOpen && (
-        <BottomSheet title="History" onClose={handleCloseHistorySheet}>
+        <BottomSheet title={m.history.title} onClose={handleCloseHistorySheet}>
           {(requestClose) => (
             <PanelHistory
               {...historyPanelProps}

@@ -12,6 +12,8 @@ import { ListChangelog } from "@/app/_components/list";
 import { Footer } from "@/app/_patterns/footer";
 import { Navbar } from "@/app/_patterns/navbar";
 import styles from "./AppShell.module.css";
+import { localizePath } from "@/app/_i18n";
+import { useI18n } from "@/app/_i18n";
 
 // The calculator reads LocalStorage (history, memory) on first render, so it only renders
 // on the client. The guide under it is server-rendered for search engines.
@@ -27,6 +29,7 @@ interface AppShellProps {
 }
 
 export default function AppShell({ version, releaseDate, changelogEntries, children }: AppShellProps) {
+  const { m, locale } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
   const mode = getModeFromPathname(pathname);
@@ -52,15 +55,15 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
 
   const handleModeChange = useCallback(
     (nextMode: CalculatorMode) => {
-      const { path } = getModeDefinition(nextMode);
+      const path = localizePath(getModeDefinition(nextMode).path, locale);
       if (path !== pathname) router.push(path, { scroll: false });
     },
-    [pathname, router]
+    [locale, pathname, router]
   );
 
   return (
     <div className={styles.appShell} data-fullscreen={isFullscreen}>
-      <a href="#calculator-panel" className={styles.skipLink}>Skip to calculator</a>
+      <a href="#calculator-panel" className={styles.skipLink}>{m.common.skipToCalculator}</a>
       {!isFullscreen && (
         <Navbar version={version} releaseDate={releaseDate} onOpenChangelog={() => setIsDialogOpen(true)} />
       )}
@@ -80,7 +83,8 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
       </main>
       {!isFullscreen && <Footer />}
       {isDialogOpen && (
-        <Dialog title="Changelog" subtitle="What's new in Calcsss" onClose={() => setIsDialogOpen(false)}>
+        <Dialog title={m.nav.changelog} subtitle={m.release.changelogSubtitle} onClose={() => setIsDialogOpen(false)}>
+          {m.release.changelogNote && <p className={styles.changelogNote}>{m.release.changelogNote}</p>}
           <ListChangelog entries={changelogEntries} />
         </Dialog>
       )}

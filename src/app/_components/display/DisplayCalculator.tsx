@@ -9,6 +9,7 @@ import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculat
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { MOTION_DURATION } from "@/app/_utils/motion";
 import styles from "./DisplayCalculator.module.css";
+import { useI18n } from "@/app/_i18n";
 
 gsap.registerPlugin(Flip);
 
@@ -258,6 +259,7 @@ export function DisplayCalculator({
 }: DisplayCalculatorProps) {
   const isMobileOrTablet = useIsMobileOrTabletDevice();
   const rowWrapperRef = useRef<HTMLDivElement>(null);
+  const { m } = useI18n();
   const resultRef = useRef<HTMLSpanElement>(null);
   const prevRowTopRef = useRef<number | null>(null);
   const prevResultRef = useRef<string | null>(null);
@@ -377,7 +379,7 @@ export function DisplayCalculator({
           aria-live="polite"
           aria-atomic="true"
         >
-          {formatResultString(displayResult)}
+          {displayResult === "Error" ? m.common.error : formatResultString(displayResult)}
         </span>
       )}
     </div>

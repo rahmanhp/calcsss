@@ -10,6 +10,7 @@ import {
   formatMonthShort,
   formatMonthYear,
   getCalendarDays,
+  getWeekdayLabels,
   parseIsoDate,
   shiftDays,
   toIsoDate,
@@ -18,16 +19,7 @@ import {
 } from "@/app/_utils/dateCalculation";
 import styles from "./DatePicker.module.css";
 import { StateIcon } from "@/app/_components/icon";
-
-const WEEKDAY_LABELS = [
-  { short: "Mo", long: "Monday" },
-  { short: "Tu", long: "Tuesday" },
-  { short: "We", long: "Wednesday" },
-  { short: "Th", long: "Thursday" },
-  { short: "Fr", long: "Friday" },
-  { short: "Sa", long: "Saturday" },
-  { short: "Su", long: "Sunday" },
-];
+import { useI18n } from "@/app/_i18n";
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 const MONTH_COLUMNS = 3;
 /** The year list shows 12 years (4 rows of 3), starting on a multiple of 12. */
@@ -63,7 +55,9 @@ function dayInMonth(isoDate: string, year: number, month: number): string {
 }
 
 export function DatePicker({ value, onSelect, layout = "popover", autoFocus = false }: DatePickerProps) {
+  const { m, intl, format } = useI18n();
   const today = todayIsoDate();
+  const weekdayLabels = getWeekdayLabels(intl);
   const [view, setView] = useState<CalendarView>("days");
   const [shown, setShown] = useState(() => monthOf(value));
   const [focusedDate, setFocusedDate] = useState(() => (parseIsoDate(value) ? value : today));
@@ -213,14 +207,11 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
 
   const isDaysView = view === "days";
   const isYearsView = view === "years";
-  const unit = isDaysView ? "month" : isYearsView ? "years" : "year";
   const yearRange = `${yearStart}–${yearStart + YEARS_PER_PAGE - 1}`;
-  const title = isDaysView ? formatMonthYear(shown.year, shown.month) : isYearsView ? yearRange : String(shown.year);
-  const titleLabel = isDaysView
-    ? `${title}, choose a month`
-    : isYearsView
-      ? `${yearRange}, back to days`
-      : `${title}, choose a year`;
+  const title = isDaysView ? formatMonthYear(shown.year, shown.month, intl) : isYearsView ? yearRange : String(shown.year);
+  const titleLabel = format(isDaysView ? m.picker.chooseMonth : isYearsView ? m.picker.backToDays : m.picker.chooseYear, { title });
+  const previousLabel = isDaysView ? m.picker.previousMonth : isYearsView ? m.picker.previousYears : m.picker.previousYear;
+  const nextLabel = isDaysView ? m.picker.nextMonth : isYearsView ? m.picker.nextYears : m.picker.nextYear;
   const handleTitle = () => (isDaysView ? openMonths() : isYearsView ? openDays(shown.month) : openYears());
   const handleStep = (direction: -1 | 1) =>
     isDaysView ? showMonth(direction) : isYearsView ? showYearPage(direction) : showYear(direction);
@@ -243,7 +234,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             type="button"
             className={`${styles.navButton} pressable`}
             data-hit-area
-            aria-label={isYearsView ? "Previous 12 years" : `Previous ${unit}`}
+            aria-label={previousLabel}
             onClick={() => handleStep(-1)}
           >
             <StateIcon stroke={ChevronLeftIcon} solid={ChevronLeftSolidIcon} />
@@ -252,7 +243,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             type="button"
             className={`${styles.navButton} pressable`}
             data-hit-area
-            aria-label={isYearsView ? "Next 12 years" : `Next ${unit}`}
+            aria-label={nextLabel}
             onClick={() => handleStep(1)}
           >
             <StateIcon stroke={ChevronRightIcon} solid={ChevronRightSolidIcon} />
@@ -265,11 +256,11 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
           ref={daysGridRef}
           className={styles.daysGrid}
           role="grid"
-          aria-label={formatMonthYear(shown.year, shown.month)}
+          aria-label={formatMonthYear(shown.year, shown.month, intl)}
           onKeyDown={handleDaysKeyDown}
         >
           <div className={styles.week} role="row">
-            {WEEKDAY_LABELS.map((weekday) => (
+            {weekdayLabels.map((weekday) => (
               <span key={weekday.short} className={styles.weekday} role="columnheader" aria-label={weekday.long}>
                 {weekday.short}
               </span>
@@ -288,7 +279,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
                     tabIndex={day.iso === tabStopDate ? 0 : -1}
                     aria-selected={isSelected}
                     aria-current={day.iso === today ? "date" : undefined}
-                    aria-label={formatFullDate(day.iso)}
+                    aria-label={formatFullDate(day.iso, intl)}
                     data-outside={day.isOutside}
                     data-today={day.iso === today}
                     data-iso={day.iso}
@@ -345,12 +336,12 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
                   tabIndex={month === focusedMonth ? 0 : -1}
                   aria-selected={shown.year === selectedMonth.year && month === selectedMonth.month}
                   aria-current={shown.year === todayMonth.year && month === todayMonth.month ? "date" : undefined}
-                  aria-label={formatMonthYear(shown.year, month)}
+                  aria-label={formatMonthYear(shown.year, month, intl)}
                   data-current={shown.year === todayMonth.year && month === todayMonth.month}
                   onClick={() => openDays(month)}
                   onFocus={() => setFocusedMonth(month)}
                 >
-                  {formatMonthShort(month)}
+                  {formatMonthShort(month, intl)}
                 </button>
               ))}
             </div>
@@ -362,12 +353,12 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
         <button
           type="button"
           className={`${styles.todayButton} pressable`}
-          aria-label={`Today, ${formatFullDate(today)}`}
+          aria-label={format(m.picker.todayLabel, { date: formatFullDate(today, intl) })}
           onClick={() => onSelect(today)}
         >
-          Today
+          {m.common.today}
         </button>
-        <span className={styles.hint}>{isDaysView ? formatLongDate(today) : isYearsView ? "Pick a year" : "Pick a month"}</span>
+        <span className={styles.hint}>{isDaysView ? formatLongDate(today, intl) : isYearsView ? m.picker.pickYear : m.picker.pickMonth}</span>
       </div>
     </div>
   );

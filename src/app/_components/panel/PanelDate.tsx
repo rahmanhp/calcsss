@@ -9,15 +9,14 @@ import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import {
   addToDate,
   diffDates,
-  formatDayCount,
-  formatDifference,
   formatFullDate,
   formatLongDate,
-  formatWeeks,
   todayIsoDate,
+  type DateDifference,
 } from "@/app/_utils/dateCalculation";
 import styles from "./PanelDate.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 type DateTab = "difference" | "add";
 type Direction = "add" | "subtract";
@@ -50,18 +49,20 @@ function SegmentedControl<T extends string>({ label, value, options, onChange }:
 
 interface DateFieldProps {
   label: string;
+  /** Names the picker dialog ("From date"). */
+  pickerLabel: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-function DateField({ label, value, onChange }: DateFieldProps) {
+function DateField({ label, pickerLabel, value, onChange }: DateFieldProps) {
+  const { m, intl, format } = useI18n();
   const fieldRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const isNarrowViewport = useIsNarrowViewport();
   const today = todayIsoDate();
   const closePicker = useCallback(() => setIsPickerOpen(false), []);
-  const pickerLabel = /date$/i.test(label) ? label : `${label} date`;
 
   return (
     <div ref={fieldRef} className={styles.dateField} data-active={isPickerOpen}>
@@ -71,21 +72,21 @@ function DateField({ label, value, onChange }: DateFieldProps) {
         className={styles.dateFieldMain}
         aria-haspopup="dialog"
         aria-expanded={isPickerOpen}
-        aria-label={`${label}: ${formatFullDate(value)}. Choose a date`}
+        aria-label={format(m.date.chooseDate, { label, date: formatFullDate(value, intl) })}
         onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
       >
         <span className={styles.fieldLabel}>{label}</span>
-        <span className={styles.dateText}>{formatLongDate(value)}</span>
+        <span className={styles.dateText}>{formatLongDate(value, intl)}</span>
       </button>
       <div className={styles.dateActions}>
         <button
           type="button"
           className={`${styles.todayButton} pressable`}
           disabled={value === today}
-          aria-label={`Set ${label.toLowerCase()} to today`}
+          aria-label={format(m.date.setToday, { label, labelLower: label.toLowerCase() })}
           onClick={() => onChange(today)}
         >
-          Today
+          {m.common.today}
         </button>
         {/* Mouse/touch shortcut to the same picker; keyboard users reach it through the field. */}
         <span className={`${styles.pickerButton} pressable`} data-icon-host data-hit-area aria-hidden="true" onClick={() => triggerRef.current?.click()}>
@@ -108,7 +109,7 @@ function DateField({ label, value, onChange }: DateFieldProps) {
             <div className={styles.sheetPicker}>
               <div className={styles.sheetHeader}>
                 <h2 className={styles.sheetTitle}>{label}</h2>
-                <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={`Close ${pickerLabel.toLowerCase()}`} size="small" onClick={requestClose} />
+                <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={format(m.date.closePicker, { label: pickerLabel, labelLower: pickerLabel.toLowerCase() })} size="small" onClick={requestClose} />
               </div>
               <DatePicker
                 value={value}
@@ -135,6 +136,8 @@ interface StepperProps {
 }
 
 function Stepper({ label, value, max, onChange }: StepperProps) {
+  const { m, format } = useI18n();
+  const unit = { unit: label, unitLower: label.toLowerCase() };
   const inputId = useId();
   const clamp = (next: number) => Math.min(max, Math.max(0, Math.round(next)));
   return (
@@ -145,7 +148,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           type="button"
           className={`${styles.stepButton} pressable`}
           data-hit-area
-          aria-label={`Fewer ${label.toLowerCase()}`}
+          aria-label={format(m.date.fewer, unit)}
           disabled={value <= 0}
           onClick={() => onChange(clamp(value - 1))}
         >
@@ -166,7 +169,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           type="button"
           className={`${styles.stepButton} pressable`}
           data-hit-area
-          aria-label={`More ${label.toLowerCase()}`}
+          aria-label={format(m.date.more, unit)}
           disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}
         >
@@ -178,6 +181,24 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
 }
 
 export function PanelDate() {
+  const { m, intl, format, plural } = useI18n();
+  const dayCount = (count: number) => plural(m.date.day, count);
+  // "47 weeks 6 days"
+  const weeksText = (totalDays: number) => {
+    const weeks = Math.floor(totalDays / 7);
+    const rest = totalDays % 7;
+    if (weeks === 0) return dayCount(rest);
+    return rest === 0 ? plural(m.date.week, weeks) : `${plural(m.date.week, weeks)} ${dayCount(rest)}`;
+  };
+  // "11 months, 1 day"; zero parts are left out.
+  const differenceText = ({ years, months, days }: DateDifference) => {
+    const parts = [
+      years > 0 ? plural(m.date.year, years) : null,
+      months > 0 ? plural(m.date.month, months) : null,
+      days > 0 ? dayCount(days) : null,
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(m.date.listSeparator) : m.date.sameDay;
+  };
   const [tab, setTab] = useState<DateTab>("difference");
   const [fromDate, setFromDate] = useState(() => {
     const today = todayIsoDate();
@@ -198,50 +219,50 @@ export function PanelDate() {
   return (
     <div className={styles.panelDate}>
       <SegmentedControl
-        label="Date calculation"
+        label={m.date.calculation}
         value={tab}
         options={[
-          { value: "difference", label: "Difference" },
-          { value: "add", label: "Add / Subtract" },
+          { value: "difference", label: m.date.difference },
+          { value: "add", label: m.date.addSubtract },
         ]}
         onChange={setTab}
       />
       {tab === "difference" ? (
         <>
-          <DateField label="From" value={fromDate} onChange={setFromDate} />
-          <DateField label="To" value={toDate} onChange={setToDate} />
+          <DateField label={m.date.from} pickerLabel={m.date.fromDate} value={fromDate} onChange={setFromDate} />
+          <DateField label={m.date.to} pickerLabel={m.date.toDate} value={toDate} onChange={setToDate} />
           <output className={styles.resultCard} aria-live="polite">
-            <span className={styles.resultLabel}>Difference{difference?.isNegative ? " (To is before From)" : ""}</span>
-            <span className={styles.resultValue}>{difference ? formatDifference(difference) : "—"}</span>
+            <span className={styles.resultLabel}>{difference?.isNegative ? m.date.toBeforeFrom : m.date.difference}</span>
+            <span className={styles.resultValue}>{difference ? differenceText(difference) : "—"}</span>
             {difference && (
               <span className={styles.resultCaption}>
-                {formatDayCount(difference.totalDays)} · {formatWeeks(difference.totalDays)}
+                {dayCount(difference.totalDays)} · {weeksText(difference.totalDays)}
               </span>
             )}
           </output>
         </>
       ) : (
         <>
-          <DateField label="Start date" value={startDate} onChange={setStartDate} />
+          <DateField label={m.date.startDate} pickerLabel={m.date.startDate} value={startDate} onChange={setStartDate} />
           <SegmentedControl
-            label="Direction"
+            label={m.date.direction}
             value={direction}
             options={[
-              { value: "add", label: "Add" },
-              { value: "subtract", label: "Subtract" },
+              { value: "add", label: m.date.add },
+              { value: "subtract", label: m.date.subtract },
             ]}
             onChange={setDirection}
           />
-          <Stepper label="Years" value={years} max={999} onChange={setYears} />
-          <Stepper label="Months" value={months} max={9999} onChange={setMonths} />
-          <Stepper label="Days" value={days} max={99999} onChange={setDays} />
+          <Stepper label={m.date.years} value={years} max={999} onChange={setYears} />
+          <Stepper label={m.date.months} value={months} max={9999} onChange={setMonths} />
+          <Stepper label={m.date.days} value={days} max={99999} onChange={setDays} />
           <output className={styles.resultCard} aria-live="polite">
-            <span className={styles.resultLabel}>Result</span>
-            <span className={styles.resultValue}>{resultDate ? formatLongDate(resultDate) : "—"}</span>
+            <span className={styles.resultLabel}>{m.date.result}</span>
+            <span className={styles.resultValue}>{resultDate ? formatLongDate(resultDate, intl) : "—"}</span>
             {resultDiff && (
               <span className={styles.resultCaption}>
-                {formatDayCount(resultDiff.totalDays)} {direction === "add" ? "after" : "before"} start ·{" "}
-                {formatWeeks(resultDiff.totalDays)}
+                {format(direction === "add" ? m.date.afterStart : m.date.beforeStart, { days: dayCount(resultDiff.totalDays) })} ·{" "}
+                {weeksText(resultDiff.totalDays)}
               </span>
             )}
           </output>

@@ -5,6 +5,7 @@ import { CancelIcon, CancelSolidIcon } from "lite-icons-react";
 import { ButtonIcon } from "@/app/_components/button";
 import styles from "./Dialog.module.css";
 import { StateIcon } from "@/app/_components/icon";
+import { useI18n } from "@/app/_i18n";
 
 const CLOSE_ANIMATION_MS = 150;
 
@@ -17,6 +18,7 @@ interface DialogProps {
 
 /** Modal dialog: centered on desktop, a bottom sheet on phones. */
 export function Dialog({ title, subtitle, onClose, children }: DialogProps) {
+  const { m, format } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
   const [isClosing, setIsClosing] = useState(false);
@@ -71,7 +73,7 @@ export function Dialog({ title, subtitle, onClose, children }: DialogProps) {
           <h2 id="dialog-title" className={styles.title}>{title}</h2>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
-        <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={`Close ${title}`} size="small" onClick={requestClose} />
+        <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={format(m.common.closeNamed, { name: title })} size="small" onClick={requestClose} />
       </div>
       {/* Long content scrolls, so keyboard users must be able to focus it to scroll (WCAG 2.1.1). */}
       <div className={styles.content} role="region" aria-labelledby="dialog-title" tabIndex={0}>

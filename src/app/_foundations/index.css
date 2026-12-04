@@ -58,3 +58,16 @@
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
 }
+
+/* Geist has no CJK or Devanagari glyphs: name a good system font per script before the generic fallback. */
+:root:lang(zh) {
+  --font-sans: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+:root:lang(ja) {
+  --font-sans: 'Geist', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', sans-serif;
+}
+
+:root:lang(hi) {
+  --font-sans: 'Geist', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
+}
