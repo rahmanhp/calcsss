@@ -38,5 +38,12 @@ Earlier releases: [`docs/history/`](history).
 - [ ] `node deploy.js deploy` (or `npm run deploy`)
 - [ ] `dev`, `staging` and `main` have the same content
 - [ ] Vercel production deployment is READY
-- [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`)
+- [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,
+      re-run the workflow from the cloud session (never ask Rahman to tag)
 - [ ] Production: release badge shows the new version and date, changelog opens, every route loads
+
+## 5. Before a new major (only when the next release bumps the major)
+
+- [ ] Snapshot the last release of the current major in Figma: copy its production screens to the "Archive" page,
+      matching the layout and conventions already there, and detach every component instance
+- [ ] Note the snapshot in `CLAUDE.md` (Figma notes) before the new major's design work starts

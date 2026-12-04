@@ -1,8 +1,9 @@
 # Development
 
 Calcsss is a personal project with a single author, Rahman (`rahmanhp`). Every commit is authored by
-Rahman. Development, releases and deploys run only in Claude Code cloud sessions on GitHub; a local clone is for
-reading only. This file is the developer guide: setup, scripts, checks, branches, release, deploy and
+Rahman. Cloud sessions are the single source of truth: development, releases, deploys and tags run only in
+Claude Code cloud sessions on GitHub. A local clone is made by hand only as documentation during a pause in
+development. This file is the developer guide: setup, scripts, checks, branches, release, deploy and
 troubleshooting. Product requirements live in [PRD.md](PRD.md), tests in [TESTING.md](TESTING.md), and
 release checklists, SEO notes and archived notes in [docs/](docs).
 
@@ -121,7 +122,8 @@ node deploy.js preview [target-version]
   pushes it; the push to `main` triggers Vercel.
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
-  since the newest tag as `vX.Y.Z`. It can also be run by hand from the Actions tab. `main` content always equals `dev` right after a deploy.
+  since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
+  (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand. `main` content always equals `dev` right after a deploy.
 - `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
   that step fails without stopping `deploy`, and the push to `main` deploys through Vercel's Git integration.
 
@@ -154,12 +156,12 @@ rmdir /s /q .next     # Windows
 
 ## Reset version
 
-```
+Runs in a cloud session, only when Rahman asks for it. Remote tags are deleted through the GitHub API, since cloud
+sessions can't push tags:
+
+```bash
 npm version 0.0.0 --no-git-tag-version
-for /f %i in ('git tag') do git push origin --delete %i
-for /f %i in ('git tag') do git tag -d %i
+gh api "repos/rahmanhp/calcsss/git/matching-refs/tags/v" --jq '.[].ref' | xargs -I{} gh api -X DELETE "repos/rahmanhp/calcsss/git/{}"
+git tag | xargs git tag -d
 node deploy.js deploy "chore: reset version to 0.0.0"
 ```
-
-(Windows `cmd` syntax; on macOS / Linux use `git tag | xargs -n1 git push origin --delete` and
-`git tag | xargs git tag -d`.)

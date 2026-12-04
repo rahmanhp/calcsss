@@ -14,9 +14,19 @@ checklist, SEO notes and archived notes: [docs/](docs).
 
 ## Working rules
 
-- Development happens only in Claude Code cloud sessions (Rahman's local clone is for reading only): never hand
-  Rahman commands to run on a local machine; work around anything the sandbox can't do (tags come from the
-  "Tag releases" workflow).
+- Cloud sessions are the single source of truth: development, releases, deploys and tags happen only here. Rahman
+  clones the repo by hand, on his own, only when he knows no development is planned for a while; that clone is
+  documentation, never something to rely on or sync with. Never hand Rahman commands to run on a local machine, and
+  work around anything the sandbox can't do.
+- Git tags are always handled in the cloud: the "Tag releases" workflow tags each release after `deploy`; if it fails
+  or a tag is missing, re-run it from the session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`).
+  Never ask Rahman to create, move or delete a tag.
+- Design snapshot before a major: when the next release is a new major (e.g. v2 → v3, which comes with a design
+  revamp), the last release of the current major (e.g. the final 2.x) gets a snapshot in Figma before the new
+  major's design work starts. Copy that version's production screens to the "Archive" page, following the layout and
+  conventions already there (section naming, placement next to the frozen v1 screens), and detach every component
+  instance so later component changes never alter them. Nobody needs to ask for it: notice the major bump and do it.
+  v0 and v1 are already handled; ignore them.
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
