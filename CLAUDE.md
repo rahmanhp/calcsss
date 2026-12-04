@@ -113,3 +113,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
   starts `MemoryRow`), `ModeHeader` `Fullscreen=Off|On`, the full-panel `NavMenu` and the Fullscreen Enter/Exit icons; icon instances follow the Stroke/Solid state rule. v1 screens are frozen (detached)
   on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
   match the planned code props. Code Connect is not available on the current Figma plan (Pro).
+  2.2.0: `ModeRailItem` Active has no indicator; `DatePicker` adds `View=Years` (12-year page); `PanelCalculator`
+  Currency variants have the Fiat | Crypto `Kind` chips plus `Mode=Currency Crypto`; a "LanguageMenu" section holds
+  `LanguageButton` (Default/Hover/Open, in the Laptop/Desktop navbar), `LanguageOption`, `LanguageMenu` and
+  `NavMenuLanguage` (the language grid in `NavMenu`); the Globe icon is in Iconography. CJK/Hindi names use Noto
+  Sans SC/JP/Devanagari in Figma. New desktop screens: Currency Crypto, Language menu open, Year picker open.
