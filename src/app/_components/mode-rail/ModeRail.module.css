@@ -47,24 +47,3 @@
   background: var(--color-fg-brand-tertiary);
   color: var(--color-icon-brand-primary);
 }
-
-.item[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  border-radius: 2px;
-  background: var(--color-fg-brand-primary);
-}
-
-.modeRail[data-orientation="vertical"] .item[aria-selected="true"]::before {
-  top: 12px;
-  bottom: 12px;
-  left: -9px;
-  width: 3px;
-}
-
-.modeRail[data-orientation="horizontal"] .item[aria-selected="true"]::before {
-  right: 12px;
-  bottom: -9px;
-  left: 12px;
-  height: 3px;
-}

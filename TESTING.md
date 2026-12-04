@@ -94,7 +94,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
 - [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
 - [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
-- [ ] Horizontal rail (<1024px) shows the brand indicator under the selected mode
+- [ ] Rail (vertical and horizontal) marks the selected mode with its tinted background and solid icon only, no orange bar
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
 - [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools
 
@@ -108,7 +108,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 Reference duration: `MOTION_DURATION = 0.05s` (see `DisplayCalculator.tsx` / `PanelHistory.tsx`).
 - [ ] Typing a new digit → token enters smoothly (fade + slide), no flash/jump
 - [ ] Deleting a digit (Backspace/CE/C) → exits smoothly, remaining tokens don't shift oddly
-- [ ] Switching between any of the 5 modes → panel content transition is smooth, the rail indicator moves without jumping
+- [ ] Switching between any of the 5 modes → panel content transition is smooth, the selected rail item changes without jumping
 - [ ] Opening/closing the History bottom sheet (<1024px) → slides up/down, backdrop fades, no lag
 - [ ] Starting a new expression after a result (digit, Ans, MR, reusing history) → the previous result leaves the display, nothing stays overlapped
 - [ ] History overflow (>25 entries) → old entries get trimmed without visual glitches (Flip)

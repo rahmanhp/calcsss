@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { convertCurrency } from "@/app/_utils/currency";
+import {
+  CRYPTO_RATES_KEY,
+  fetchCryptoRates,
+  getCryptoFractionDigits,
+  getCryptoOptionCodes,
+  isCryptoRatesFresh,
+  loadCachedCryptoRates,
+  parseCoinbaseRates,
+} from "@/app/_utils/crypto";
+
+const RESPONSE = {
+  data: { currency: "USD", rates: { BTC: "0.00001", ETH: "0.0004", IDR: "16000", EUR: "0.9", AED: "3.67", XYZ: "abc" } },
+};
+const FETCHED_AT = new Date(2026, 11, 2, 14, 32).getTime();
+
+afterEach(() => {
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+describe("parseCoinbaseRates", () => {
+  it("keeps the listed coins and the given fiat currencies, as numbers", () => {
+    const rates = parseCoinbaseRates(RESPONSE, ["IDR", "EUR"], FETCHED_AT);
+    expect(rates).toEqual({
+      base: "USD",
+      date: "2026-12-02",
+      rates: { BTC: 0.00001, ETH: 0.0004, IDR: 16000, EUR: 0.9, USD: 1 },
+      fetchedAt: FETCHED_AT,
+    });
+  });
+
+  it("converts coins to fiat and to each other through the dollar", () => {
+    const rates = parseCoinbaseRates(RESPONSE, ["IDR", "EUR"], FETCHED_AT);
+    expect(convertCurrency(1, "BTC", "USD", rates)).toBeCloseTo(100_000, 6);
+    expect(convertCurrency(1, "BTC", "IDR", rates)).toBeCloseTo(1_600_000_000, 2);
+    expect(convertCurrency(1, "BTC", "ETH", rates)).toBeCloseTo(40, 9);
+  });
+});
+
+describe("crypto cache", () => {
+  it("is fresh for five minutes only", () => {
+    const rates = parseCoinbaseRates(RESPONSE, [], FETCHED_AT);
+    expect(isCryptoRatesFresh(rates, FETCHED_AT + 4 * 60_000)).toBe(true);
+    expect(isCryptoRatesFresh(rates, FETCHED_AT + 5 * 60_000)).toBe(false);
+    expect(isCryptoRatesFresh(null)).toBe(false);
+  });
+
+  it("stores fetched prices and reads them back", async () => {
+    const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => RESPONSE });
+    const rates = await fetchCryptoRates(["IDR"], fetcher as unknown as typeof fetch);
+    expect(fetcher).toHaveBeenCalledWith("https://api.coinbase.com/v2/exchange-rates?currency=USD");
+    expect(loadCachedCryptoRates()).toEqual(rates);
+    expect(localStorage.getItem(CRYPTO_RATES_KEY)).not.toBeNull();
+  });
+
+  it("throws when the request fails", async () => {
+    const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    await expect(fetchCryptoRates([], fetcher as unknown as typeof fetch)).rejects.toThrow("503");
+  });
+});
+
+describe("options", () => {
+  it("lists coins first, then the fiat currencies that have a price", () => {
+    const rates = parseCoinbaseRates(RESPONSE, ["IDR", "EUR"], FETCHED_AT);
+    expect(getCryptoOptionCodes(rates, ["IDR", "EUR", "USD", "GBP"])).toEqual(["BTC", "ETH", "EUR", "IDR", "USD"]);
+  });
+
+  it("keeps 8 decimals for coins and 4 for stablecoins", () => {
+    expect(getCryptoFractionDigits("BTC")).toBe(8);
+    expect(getCryptoFractionDigits("USDT")).toBe(4);
+  });
+});

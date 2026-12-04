@@ -30,8 +30,16 @@ const WEEKDAY_LABELS = [
 ];
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 const MONTH_COLUMNS = 3;
+/** The year list shows 12 years (4 rows of 3), starting on a multiple of 12. */
+const YEARS_PER_PAGE = 12;
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
 
-type CalendarView = "days" | "months";
+type CalendarView = "days" | "months" | "years";
+
+function yearPageStart(year: number) {
+  return Math.floor(year / YEARS_PER_PAGE) * YEARS_PER_PAGE;
+}
 
 export interface DatePickerProps {
   /** Selected date, YYYY-MM-DD. */
@@ -60,8 +68,10 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
   const [shown, setShown] = useState(() => monthOf(value));
   const [focusedDate, setFocusedDate] = useState(() => (parseIsoDate(value) ? value : today));
   const [focusedMonth, setFocusedMonth] = useState(() => monthOf(value).month);
+  const [focusedYear, setFocusedYear] = useState(() => monthOf(value).year);
   const daysGridRef = useRef<HTMLDivElement>(null);
   const monthsGridRef = useRef<HTMLDivElement>(null);
+  const yearsGridRef = useRef<HTMLDivElement>(null);
   // Set before a state change that should move DOM focus into the grid (keyboard
   // navigation, a view switch, opening); the month arrows leave focus where it is.
   const shouldMoveFocusRef = useRef(autoFocus);
@@ -69,9 +79,9 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
   useEffect(() => {
     if (!shouldMoveFocusRef.current) return;
     shouldMoveFocusRef.current = false;
-    const grid = view === "days" ? daysGridRef.current : monthsGridRef.current;
+    const grid = { days: daysGridRef, months: monthsGridRef, years: yearsGridRef }[view].current;
     grid?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus({ preventScroll: true });
-  }, [view, focusedDate, focusedMonth, shown]);
+  }, [view, focusedDate, focusedMonth, focusedYear, shown]);
 
   // A parent modal <dialog> runs showModal() after this mounts and moves focus to its first
   // button; claim focus again on the next frame so the selected day keeps it.
@@ -104,11 +114,29 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
     setFocusedDate(dayInMonth(focusedDate, next.year, next.month));
   };
 
-  const showYear = (offset: number) => setShown((current) => ({ ...current, year: current.year + offset }));
+  const clampYear = (year: number) => Math.min(MAX_YEAR, Math.max(MIN_YEAR, year));
+  const showYear = (offset: number) => setShown((current) => ({ ...current, year: clampYear(current.year + offset) }));
+  const yearStart = yearPageStart(focusedYear);
+  const years = Array.from({ length: YEARS_PER_PAGE }, (_, index) => yearStart + index);
+  const showYearPage = (offset: number) => setFocusedYear((current) => clampYear(current + offset * YEARS_PER_PAGE));
 
   // Switching views moves focus into the new grid so the arrow keys keep working.
   const openMonths = () => {
     shouldMoveFocusRef.current = true;
+    setFocusedMonth(shown.month);
+    setView("months");
+  };
+
+  const openYears = () => {
+    shouldMoveFocusRef.current = true;
+    setFocusedYear(shown.year);
+    setView("years");
+  };
+
+  // Picking a year goes on to its months, so a date far away takes three taps: year, month, day.
+  const openMonthsOfYear = (year: number) => {
+    shouldMoveFocusRef.current = true;
+    setShown((current) => ({ ...current, year }));
     setFocusedMonth(shown.month);
     setView("months");
   };
@@ -164,8 +192,38 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
     setFocusedMonth(next);
   };
 
+  const handleYearsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -MONTH_COLUMNS,
+      ArrowDown: MONTH_COLUMNS,
+      PageUp: -YEARS_PER_PAGE,
+      PageDown: YEARS_PER_PAGE,
+    };
+    let next = focusedYear;
+    if (event.key in offsets) next = focusedYear + offsets[event.key];
+    else if (event.key === "Home") next = yearStart;
+    else if (event.key === "End") next = yearStart + YEARS_PER_PAGE - 1;
+    else return;
+    event.preventDefault();
+    shouldMoveFocusRef.current = true;
+    setFocusedYear(clampYear(next));
+  };
+
   const isDaysView = view === "days";
-  const unit = isDaysView ? "month" : "year";
+  const isYearsView = view === "years";
+  const unit = isDaysView ? "month" : isYearsView ? "years" : "year";
+  const yearRange = `${yearStart}–${yearStart + YEARS_PER_PAGE - 1}`;
+  const title = isDaysView ? formatMonthYear(shown.year, shown.month) : isYearsView ? yearRange : String(shown.year);
+  const titleLabel = isDaysView
+    ? `${title}, choose a month`
+    : isYearsView
+      ? `${yearRange}, back to days`
+      : `${title}, choose a year`;
+  const handleTitle = () => (isDaysView ? openMonths() : isYearsView ? openDays(shown.month) : openYears());
+  const handleStep = (direction: -1 | 1) =>
+    isDaysView ? showMonth(direction) : isYearsView ? showYearPage(direction) : showYear(direction);
 
   return (
     <div className={styles.datePicker} data-layout={layout} data-view={view}>
@@ -174,10 +232,10 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
           type="button"
           className={`${styles.titleButton} pressable`}
           data-hit-area
-          aria-label={isDaysView ? `${formatMonthYear(shown.year, shown.month)}, choose a month` : `${shown.year}, back to days`}
-          onClick={() => (isDaysView ? openMonths() : openDays(shown.month))}
+          aria-label={titleLabel}
+          onClick={handleTitle}
         >
-          <span aria-live="polite">{isDaysView ? formatMonthYear(shown.year, shown.month) : shown.year}</span>
+          <span aria-live="polite">{title}</span>
           <StateIcon stroke={ChevronDownIcon} solid={ChevronDownSolidIcon} className={styles.titleIcon} />
         </button>
         <div className={styles.nav}>
@@ -185,8 +243,8 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             type="button"
             className={`${styles.navButton} pressable`}
             data-hit-area
-            aria-label={`Previous ${unit}`}
-            onClick={() => (isDaysView ? showMonth(-1) : showYear(-1))}
+            aria-label={isYearsView ? "Previous 12 years" : `Previous ${unit}`}
+            onClick={() => handleStep(-1)}
           >
             <StateIcon stroke={ChevronLeftIcon} solid={ChevronLeftSolidIcon} />
           </button>
@@ -194,8 +252,8 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             type="button"
             className={`${styles.navButton} pressable`}
             data-hit-area
-            aria-label={`Next ${unit}`}
-            onClick={() => (isDaysView ? showMonth(1) : showYear(1))}
+            aria-label={isYearsView ? "Next 12 years" : `Next ${unit}`}
+            onClick={() => handleStep(1)}
           >
             <StateIcon stroke={ChevronRightIcon} solid={ChevronRightSolidIcon} />
           </button>
@@ -244,6 +302,30 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             </div>
           ))}
         </div>
+      ) : isYearsView ? (
+        <div ref={yearsGridRef} className={styles.monthsGrid} role="grid" aria-label={yearRange} onKeyDown={handleYearsKeyDown}>
+          {Array.from({ length: YEARS_PER_PAGE / MONTH_COLUMNS }, (_, rowIndex) => (
+            <div key={rowIndex} className={styles.monthRow} role="row">
+              {years.slice(rowIndex * MONTH_COLUMNS, rowIndex * MONTH_COLUMNS + MONTH_COLUMNS).map((year) => (
+                <button
+                  key={year}
+                  type="button"
+                  role="gridcell"
+                  className={`${styles.month} ${styles.year} pressable`}
+                  tabIndex={year === focusedYear ? 0 : -1}
+                  disabled={year < MIN_YEAR || year > MAX_YEAR}
+                  aria-selected={year === selectedMonth.year}
+                  aria-current={year === todayMonth.year ? "date" : undefined}
+                  data-current={year === todayMonth.year}
+                  onClick={() => openMonthsOfYear(year)}
+                  onFocus={() => setFocusedYear(year)}
+                >
+                  {year}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
       ) : (
         <div
           ref={monthsGridRef}
@@ -285,7 +367,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
         >
           Today
         </button>
-        <span className={styles.hint}>{isDaysView ? formatLongDate(today) : "Pick a month"}</span>
+        <span className={styles.hint}>{isDaysView ? formatLongDate(today) : isYearsView ? "Pick a year" : "Pick a month"}</span>
       </div>
     </div>
   );

@@ -3,7 +3,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowsChangeHorizontalIcon, ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalIcon, ArrowsChangeVerticalSolidIcon, BackspaceIcon, BackspaceSolidIcon, ChevronDownIcon, ChevronDownSolidIcon } from "lite-icons-react";
 import {
+  CRYPTO_NAMES,
+  fetchCryptoRates,
+  getCryptoFractionDigits,
+  getCryptoOptionCodes,
+  isCryptoCode,
+  isCryptoRatesFresh,
+  loadCachedCryptoRates,
+} from "@/app/_utils/crypto";
+import {
   convertCurrency,
+  CURRENCY_NAMES,
   fetchLatestRates,
   getCurrencyCodes,
   getCurrencyFractionDigits,
@@ -269,50 +279,111 @@ export function PanelUnitConverter({ initialValue }: { initialValue?: string | n
 /* ----------------------------------------------------------------- Currency */
 
 type RatesStatus = "loading" | "ready" | "stale" | "error";
+type CurrencyKind = "fiat" | "crypto";
+type Pair = { from: string; to: string };
 
-export function PanelCurrencyConverter({ initialValue }: { initialValue?: string | null }) {
-  const [pair, setPairState] = useState<{ from: string; to: string }>(
-    () => readJson<{ from: string; to: string }>(CURRENCY_PAIR_STORAGE_KEY) ?? { from: "USD", to: "IDR" }
-  );
-  const [rates, setRates] = useState<CurrencyRates | null>(() => loadCachedRates());
-  const [status, setStatus] = useState<RatesStatus>(() => {
-    const cached = loadCachedRates();
-    return isRatesFresh(cached) ? "ready" : "loading";
+const CURRENCY_KIND_STORAGE_KEY = "calcsss-currency-kind";
+const CRYPTO_PAIR_STORAGE_KEY = "calcsss-crypto-pair";
+const FIAT_CODES = Object.keys(CURRENCY_NAMES);
+
+const CURRENCY_KINDS: { id: CurrencyKind; label: string }[] = [
+  { id: "fiat", label: "Fiat" },
+  { id: "crypto", label: "Crypto" },
+];
+
+/** Where each kind gets its rates: Frankfurter's daily rates for fiat, Coinbase prices for crypto. */
+const RATE_SOURCES = {
+  fiat: { load: loadCachedRates, isFresh: isRatesFresh, fetch: () => fetchLatestRates() },
+  crypto: { load: loadCachedCryptoRates, isFresh: isCryptoRatesFresh, fetch: () => fetchCryptoRates(FIAT_CODES) },
+} as const;
+
+/** Cached rates right away, refetched when stale; offline the last copy still converts. */
+function useRates(kind: CurrencyKind) {
+  const source = RATE_SOURCES[kind];
+  const [state, setState] = useState<{ kind: CurrencyKind; rates: CurrencyRates | null; status: RatesStatus }>(() => {
+    const cached = source.load();
+    return { kind, rates: cached, status: source.isFresh(cached) ? "ready" : "loading" };
   });
-  const [activeSide, setActiveSide] = useState<Side>("from");
-  const [input, setInput] = useState(initialValue ?? "1");
   const [retryTick, setRetryTick] = useState(0);
 
+  // Switching kind shows that kind's cached rates straight away (state adjusted during render).
+  if (state.kind !== kind) {
+    const cached = source.load();
+    setState({ kind, rates: cached, status: source.isFresh(cached) ? "ready" : "loading" });
+  }
+
   useEffect(() => {
-    if (isRatesFresh(loadCachedRates())) return;
+    const { load, isFresh, fetch } = RATE_SOURCES[kind];
+    if (isFresh(load())) return;
     let isCancelled = false;
-    fetchLatestRates()
-      .then((latest) => {
-        if (isCancelled) return;
-        setRates(latest);
-        setStatus("ready");
+    fetch()
+      .then((rates) => {
+        if (!isCancelled) setState({ kind, rates, status: "ready" });
       })
       .catch(() => {
-        if (isCancelled) return;
-        setStatus(loadCachedRates() ? "stale" : "error");
+        if (!isCancelled) setState((current) => ({ ...current, status: load() ? "stale" : "error" }));
       });
     return () => {
       isCancelled = true;
     };
-  }, [retryTick]);
+  }, [kind, retryTick]);
 
-  const codes = useMemo(() => getCurrencyCodes(rates), [rates]);
-  const options = codes.map((code) => ({ value: code, label: `${code} · ${getCurrencyName(code)}` }));
+  const retry = () => {
+    setState((current) => ({ ...current, status: "loading" }));
+    setRetryTick((tick) => tick + 1);
+  };
 
-  const setPair = (next: { from: string; to: string }) => {
-    setPairState(next);
-    writeJson(CURRENCY_PAIR_STORAGE_KEY, next);
+  return { rates: state.kind === kind ? state.rates : null, status: state.status, retry };
+}
+
+function fractionDigits(code: string): number {
+  return isCryptoCode(code) ? getCryptoFractionDigits(code) : getCurrencyFractionDigits(code);
+}
+
+function currencyName(code: string): string {
+  return CRYPTO_NAMES[code] ?? getCurrencyName(code);
+}
+
+function formatClockTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+export function PanelCurrencyConverter({ initialValue }: { initialValue?: string | null }) {
+  const [kind, setKindState] = useState<CurrencyKind>(() =>
+    readJson<CurrencyKind>(CURRENCY_KIND_STORAGE_KEY) === "crypto" ? "crypto" : "fiat"
+  );
+  const [pairs, setPairs] = useState<Record<CurrencyKind, Pair>>(() => ({
+    fiat: readJson<Pair>(CURRENCY_PAIR_STORAGE_KEY) ?? { from: "USD", to: "IDR" },
+    crypto: readJson<Pair>(CRYPTO_PAIR_STORAGE_KEY) ?? { from: "BTC", to: "USD" },
+  }));
+  const { rates, status, retry } = useRates(kind);
+  const [activeSide, setActiveSide] = useState<Side>("from");
+  const [input, setInput] = useState(initialValue ?? "1");
+  const pair = pairs[kind];
+
+  const codes = useMemo(
+    () => (kind === "crypto" ? getCryptoOptionCodes(rates, FIAT_CODES) : getCurrencyCodes(rates)),
+    [kind, rates]
+  );
+  const options = codes.map((code) => ({ value: code, label: `${code} · ${currencyName(code)}` }));
+
+  const setPair = (next: Pair) => {
+    setPairs((current) => ({ ...current, [kind]: next }));
+    writeJson(kind === "crypto" ? CRYPTO_PAIR_STORAGE_KEY : CURRENCY_PAIR_STORAGE_KEY, next);
+  };
+
+  const handleKind = (next: CurrencyKind) => {
+    setKindState(next);
+    writeJson(CURRENCY_KIND_STORAGE_KEY, next);
+    setActiveSide("from");
+    setInput("1");
   };
 
   const sourceCode = activeSide === "from" ? pair.from : pair.to;
   const targetCode = activeSide === "from" ? pair.to : pair.from;
   const converted = rates ? convertCurrency(parseNumberInput(input), sourceCode, targetCode, rates) : null;
-  const targetDigits = getCurrencyFractionDigits(targetCode);
+  const targetDigits = fractionDigits(targetCode);
   const convertedText = converted === null ? "—" : formatComputedNumber(converted, targetDigits);
   const typedText = formatNumberInput(input);
 
@@ -323,13 +394,18 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
 
   let hint: string;
   if (!rates) {
-    hint = status === "error" ? "Rates unavailable — check your connection." : "Loading today's rates…";
+    hint =
+      status === "error"
+        ? `${kind === "crypto" ? "Prices" : "Rates"} unavailable — check your connection.`
+        : kind === "crypto"
+          ? "Loading crypto prices…"
+          : "Loading today's rates…";
   } else {
     const rate = convertCurrency(1, pair.from, pair.to, rates);
     if (rate === null) {
       hint = "No rate for this pair.";
     } else if (rate < 1) {
-      hint = `1 ${pair.to} = ${formatComputedNumber(1 / rate, getCurrencyFractionDigits(pair.from) || 2)} ${pair.from}`;
+      hint = `1 ${pair.to} = ${formatComputedNumber(1 / rate, fractionDigits(pair.from) || 2)} ${pair.from}`;
     } else {
       hint = `1 ${pair.from} = ${formatComputedNumber(rate, 4)} ${pair.to}`;
     }
@@ -337,13 +413,15 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
 
   const meta = (
     <p className={styles.meta} data-status={status}>
-      {rates && <time dateTime={rates.date}>Rates as of {formatShortDate(rates.date)}</time>}
+      {rates &&
+        (kind === "crypto" ? (
+          <time dateTime={new Date(rates.fetchedAt).toISOString()}>Prices as of {formatClockTime(rates.fetchedAt)}</time>
+        ) : (
+          <time dateTime={rates.date}>Rates as of {formatShortDate(rates.date)}</time>
+        ))}
       {status === "stale" && <span> · offline</span>}
       {(status === "error" || status === "stale") && (
-        <button type="button" className={styles.retry} onClick={() => {
-          setStatus("loading");
-          setRetryTick((tick) => tick + 1);
-        }}>
+        <button type="button" className={styles.retry} onClick={retry}>
           Retry
         </button>
       )}
@@ -352,6 +430,22 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
 
   return (
     <ConverterLayout
+      header={
+        <div className={styles.categories} role="radiogroup" aria-label="Currency type">
+          {CURRENCY_KINDS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={item.id === kind}
+              className={`${styles.chip} pressable`}
+              onClick={() => handleKind(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      }
       fromField={
         <ValueField
           side="from"

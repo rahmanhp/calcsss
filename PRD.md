@@ -67,7 +67,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 ### 4.3 Mode Switching
 - **Mode rail (2.0.0)**: five icon buttons (Standard, Scientific, Convert, Currency, Date) — a vertical rail left of the calculator on desktop/laptop, a horizontal bar above it on tablet/mobile. It is a `tablist`; arrow keys move between modes and `Alt+1` … `Alt+5` jump to a mode. Each button has a tooltip with the mode name and shortcut.
 - The labelled mode tabs from v1 are gone: the panel header shows the selected mode's name and its shortcut (`Alt N`). Shortcut hints (`Alt N`, the `/` in History search) are hidden only on touch-only devices (`hover: none` and `pointer: coarse`), not by screen width.
-- Below 1024px the rail is a horizontal bar; the selected mode gets the same brand indicator as the vertical rail, under the icon instead of beside it.
+- Below 1024px the rail is a horizontal bar. At every width the selected mode is marked only by its tinted background and solid brand icon (the orange indicator bar was removed in 2.2.0).
 - **URL per mode (2.0.0)**: each mode has its own page — `/` (Standard), `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`. Switching modes updates the URL without a reload (the calculator stays mounted), and the mode always comes from the URL, so links and search results open the right tool. The v1 LocalStorage mode key is removed.
 - Memory keys (MC MR M+ M− MS) and the display apply to Standard and Scientific only.
 

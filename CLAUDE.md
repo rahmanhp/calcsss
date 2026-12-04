@@ -63,7 +63,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   (`/`, `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) under
   `src/app/(app)/`; the mode comes from the URL, not LocalStorage.
 - Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
-  is always visible and matches the calculator's height. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail with the indicator under the active icon,
+  is always visible and matches the calculator's height. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail (since 2.2.0 no indicator bar at any width: the selected mode is the tinted background + solid brand icon),
   `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
   closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
   shortcuts pause while any `<dialog>` is open.
