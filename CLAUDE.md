@@ -78,7 +78,10 @@ checklist, SEO notes and archived notes: [docs/](docs).
   stays in a visually hidden span. The `=` motion is one FLIP timeline in `DisplayCalculator`:
   layout jumps to the final state, then the row (snapshot from the previous render: top, height, font size, color) is
   scaled/translated back from its old place and the result rises in after `RESULT_MOTION_DELAY` (`_utils/motion.ts`).
-  Transform/opacity/color only (no font-size transitions); any change mid-motion calls `finishResultTimeline`. Runs
+  Transform/opacity/color only (no font-size transitions); any change mid-motion calls `finishResultTimeline`. Backspace/CE on a
+  result is the same FLIP backwards (`returnTimelineRef`, only when the row text is unchanged and grows; it starts
+  after `RESULT_MOTION_DELAY` so the result is gone first); every result exit sinks by `RESULT_MOTION_OFFSET`
+  (`RESULT_EXIT_DURATION`). Runs
   on touch, off with `usePrefersReducedMotion`. E2e that check GSAP motion can't use `openApp`'s fixed clock.
 - Shortcut hints (`Alt N` in the panel header, `/` in History search) show at every width and are hidden only on
   touch-only devices (`(hover: none) and (pointer: coarse)`).

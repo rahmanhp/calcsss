@@ -166,7 +166,7 @@ test("= moves the expression up and brings the result in without moving the keys
     });
   await equals.click();
 
-  const frames = [];
+  const frames: Awaited<ReturnType<typeof frame>>[] = [];
   for (let i = 0; i < 30; i++) {
     frames.push(await frame());
     await page.clock.runFor(16);
@@ -186,4 +186,60 @@ test("= moves the expression up and brings the result in without moving the keys
     expect(frames[i].scale).toBeLessThanOrEqual(frames[i - 1].scale);
     expect(frames[i].resultOpacity).toBeGreaterThanOrEqual(frames[i - 1].resultOpacity);
   }
+});
+
+test("Backspace on a result plays = backwards: the result sinks out, then the expression comes back down", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.goto("/");
+  await page.getByRole("tablist", { name: "Calculator modes" }).waitFor();
+  const panel = page.getByRole("tabpanel", { name: "Standard" });
+  for (const key of ["1", "2", "+", "8", "="]) {
+    await panel.getByRole("button", { name: key, exact: true }).click();
+    await page.clock.runFor(500);
+  }
+  const backspace = panel.getByRole("button", { name: "Backspace" });
+  await backspace.hover();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  const frame = () =>
+    page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>("[class*='rowWrapper']")!;
+      const result = document.querySelector<HTMLElement>("[aria-live='polite']");
+      const display = row.parentElement!;
+      const keys = document.querySelector("[role='tabpanel'] [class*='grid']")!;
+      return {
+        scale: new DOMMatrix(getComputedStyle(row).transform).a,
+        resultOpacity: result ? Number(getComputedStyle(result).opacity) : 0,
+        displayHeight: display.getBoundingClientRect().height,
+        keysOffset: keys.getBoundingClientRect().y - display.getBoundingClientRect().y,
+      };
+    });
+  await backspace.click();
+
+  const frames: Awaited<ReturnType<typeof frame>>[] = [];
+  for (let i = 0; i < 25; i++) {
+    frames.push(await frame());
+    await page.clock.runFor(16);
+  }
+  // Starts on the small history line, ends at rest on the active line; the result is gone.
+  expect(frames[0].scale).toBeLessThan(0.7);
+  expect(frames[frames.length - 1]).toMatchObject({ scale: 1, resultOpacity: 0 });
+  for (let i = 1; i < frames.length; i++) {
+    expect(frames[i].displayHeight).toBe(frames[0].displayHeight);
+    expect(frames[i].keysOffset).toBe(frames[0].keysOffset);
+    expect(frames[i].scale).toBeGreaterThanOrEqual(frames[i - 1].scale);
+    expect(frames[i].resultOpacity).toBeLessThanOrEqual(frames[i - 1].resultOpacity);
+  }
+  // The expression only starts growing once the result is nearly gone, so the two never sit on top of each other.
+  const firstMove = frames.findIndex((step) => step.scale > frames[0].scale + 0.01);
+  expect(frames[firstMove].resultOpacity).toBeLessThan(0.15);
+  await expect(panel.locator("[class*='rowWrapper']")).toHaveText("12+8");
+
+  // Backspace in the middle of `=` still lands cleanly on the active line.
+  await panel.getByRole("button", { name: "=", exact: true }).click();
+  await page.clock.runFor(48);
+  await backspace.click();
+  await page.clock.runFor(600);
+  const settled = await frame();
+  expect(settled).toMatchObject({ scale: 1, resultOpacity: 0, displayHeight: frames[0].displayHeight });
 });

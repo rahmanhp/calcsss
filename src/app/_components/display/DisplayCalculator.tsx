@@ -10,10 +10,12 @@ import { fitResultText, formatResultString, tokensToDisplayTokens } from "@/app/
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import {
   MOTION_DURATION,
+  RESULT_EXIT_DURATION,
   RESULT_MOTION_DELAY,
   RESULT_MOTION_DURATION,
   RESULT_MOTION_EASE,
   RESULT_MOTION_OFFSET,
+  RESULT_RETURN_DURATION,
 } from "@/app/_utils/motion";
 import styles from "./DisplayCalculator.module.css";
 import { useI18n } from "@/app/_i18n";
@@ -61,12 +63,19 @@ interface RowSnapshot {
   height: number;
   fontSize: number;
   color: string;
+  text: string;
 }
 
 function measureRow(wrapper: HTMLElement): RowSnapshot {
   const row = wrapper.lastElementChild as HTMLElement | null;
   const style = getComputedStyle(row ?? wrapper);
-  return { top: wrapper.offsetTop, height: wrapper.offsetHeight, fontSize: parseFloat(style.fontSize), color: style.color };
+  return {
+    top: wrapper.offsetTop,
+    height: wrapper.offsetHeight,
+    fontSize: parseFloat(style.fontSize),
+    color: style.color,
+    text: row?.textContent ?? "",
+  };
 }
 
 function pickEditableCharTarget(tokenNode: Element | null | undefined, text: string): Element | null | undefined {
@@ -312,7 +321,6 @@ export function DisplayCalculator({
   resultExitSignal,
   onResultExitComplete,
 }: DisplayCalculatorProps) {
-  const isMobileOrTablet = useIsMobileOrTabletDevice();
   const prefersReducedMotion = usePrefersReducedMotion();
   const displayRef = useRef<HTMLDivElement>(null);
   const rowWrapperRef = useRef<HTMLDivElement>(null);
@@ -321,6 +329,7 @@ export function DisplayCalculator({
   const rowSnapshotRef = useRef<RowSnapshot | null>(null);
   const shownResultRef = useRef<string | null>(null);
   const resultTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const returnTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const prevResultExitSignalRef = useRef(resultExitSignal);
   const prevResultPropRef = useRef(result);
   const exitTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -337,7 +346,7 @@ export function DisplayCalculator({
     if (exitTweenRef.current) {
       exitTweenRef.current.kill();
       exitTweenRef.current = null;
-      if (resultRef.current) gsap.set(resultRef.current, { clearProps: "x,opacity" });
+      if (resultRef.current) gsap.set(resultRef.current, { clearProps: "transform,opacity" });
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- displayResult outlives the result prop so the exit animation can finish before it unmounts.
     setDisplayResult(result);
@@ -347,6 +356,7 @@ export function DisplayCalculator({
     return () => {
       exitTweenRef.current?.kill();
       resultTimelineRef.current?.kill();
+      returnTimelineRef.current?.kill();
     };
   }, []);
 
@@ -359,11 +369,22 @@ export function DisplayCalculator({
     resultTimelineRef.current = null;
   }, []);
 
+  /** Same for the Backspace/CE return of the expression. */
+  const finishReturnTimeline = useCallback(() => {
+    const timeline = returnTimelineRef.current;
+    if (!timeline) return;
+    timeline.progress(1);
+    timeline.kill();
+    returnTimelineRef.current = null;
+  }, []);
+
   // `=` as one FLIP timeline. React has already laid the display out in its final state (expression on the small
   // history line, result below it, display height unchanged); the timeline starts every moving part from where it
   // was and plays back to that layout using only transform, opacity and colour, so nothing can push the keys:
   //   1. the expression moves up and shrinks from its old size into the history line;
   //   2. the result rises in just after it.
+  // Backspace/CE on a result plays it backwards: the same expression moves back down and grows into the active line
+  // once the result has mostly sunk out (the exit effect below): `=` in reverse, the result leaves first. Typing anything else replaces the expression, so it just swaps.
   // Runs after every render: it compares with the row snapshot taken after the previous render.
   useLayoutEffect(() => {
     const wrapper = rowWrapperRef.current;
@@ -372,6 +393,7 @@ export function DisplayCalculator({
     if (result !== null && displayResult === null) return;
 
     const shown = result !== null ? displayResult : null;
+    const wasShown = shownResultRef.current !== null;
     const isNewResult = shown !== null && shown !== shownResultRef.current;
     shownResultRef.current = shown;
     if (shown === null) finishResultTimeline();
@@ -379,10 +401,43 @@ export function DisplayCalculator({
     const previous = rowSnapshotRef.current;
     const current = measureRow(wrapper);
     rowSnapshotRef.current = current;
-    if (!isNewResult || prefersReducedMotion) return;
+    // Any new content or a new result ends a return that is still playing.
+    if (isNewResult || (previous && previous.text !== current.text)) finishReturnTimeline();
+    if (prefersReducedMotion) return;
+
+    const row = wrapper.lastElementChild as HTMLElement | null;
+    const isReturn =
+      wasShown &&
+      shown === null &&
+      !!previous &&
+      current.text !== "" &&
+      previous.text === current.text &&
+      previous.fontSize > 0 &&
+      current.fontSize > previous.fontSize;
+    if (isReturn) {
+      finishReturnTimeline();
+      const fromY = previous.top + previous.height / 2 - (current.top + current.height / 2);
+      const timeline = gsap.timeline({
+        defaults: { duration: RESULT_RETURN_DURATION, ease: RESULT_MOTION_EASE },
+        onComplete: () => {
+          gsap.set(wrapper, { clearProps: "transform,transformOrigin" });
+          if (row) gsap.set(row, { clearProps: "color" });
+          returnTimelineRef.current = null;
+        },
+      });
+      timeline.fromTo(
+        wrapper,
+        { y: fromY, scale: previous.fontSize / current.fontSize, transformOrigin: "100% 50%" },
+        { y: 0, scale: 1 },
+        RESULT_MOTION_DELAY
+      );
+      if (row) timeline.fromTo(row, { color: previous.color }, { color: current.color }, RESULT_MOTION_DELAY);
+      returnTimelineRef.current = timeline;
+      return;
+    }
+    if (!isNewResult) return;
 
     finishResultTimeline();
-    const row = wrapper.lastElementChild as HTMLElement | null;
     const resultNode = resultRef.current;
     const timeline = gsap.timeline({
       defaults: { duration: RESULT_MOTION_DURATION, ease: RESULT_MOTION_EASE },
@@ -422,7 +477,7 @@ export function DisplayCalculator({
     if (!display) return;
     const observer = new ResizeObserver(() => {
       const wrapper = rowWrapperRef.current;
-      if (wrapper && !resultTimelineRef.current) rowSnapshotRef.current = measureRow(wrapper);
+      if (wrapper && !resultTimelineRef.current && !returnTimelineRef.current) rowSnapshotRef.current = measureRow(wrapper);
     });
     observer.observe(display);
     return () => observer.disconnect();
@@ -447,19 +502,22 @@ export function DisplayCalculator({
       onResultExitCompleteRef.current();
     };
 
+    // Every way out of a result (Backspace, C, a new number, an operator) uses the same exit, on touch too: the
+    // result sinks back the way it came in.
     const node = resultRef.current;
-    if (!node || isMobileOrTablet) {
+    if (!node || prefersReducedMotion) {
       finishExit();
       return;
     }
     exitTweenRef.current = gsap.to(node, {
-      x: 12,
+      y: RESULT_MOTION_OFFSET,
       opacity: 0,
-      duration: MOTION_DURATION,
-      ease: "none",
+      duration: RESULT_EXIT_DURATION,
+      // Fades fast at the start, so it is nearly gone before the expression comes back down into its place.
+      ease: RESULT_MOTION_EASE,
       onComplete: finishExit,
     });
-  }, [resultExitSignal, result, isMobileOrTablet, finishResultTimeline]);
+  }, [resultExitSignal, result, prefersReducedMotion, finishResultTimeline]);
 
   // Sizes the result to the display it is in (screen width, fullscreen, rotation) before it is painted, so the
   // entering animation already runs at the final size and the display keeps one line height.
