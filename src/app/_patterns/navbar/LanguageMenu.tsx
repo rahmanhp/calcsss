@@ -61,7 +61,8 @@ export function LanguageMenu() {
         className={`${styles.toggle} pressable`}
         aria-expanded={isOpen}
         aria-controls={listId}
-        aria-label={format(m.nav.chooseLanguage, { name: current.name })}
+        // Starts with the visible code so speech input ("click EN") matches the name (WCAG 2.5.3).
+        aria-label={`${locale.toUpperCase()}, ${format(m.nav.chooseLanguage, { name: current.name })}`}
         onClick={() => setIsOpen((open) => !open)}
       >
         <StateIcon stroke={GlobeIcon} solid={GlobeSolidIcon} />

@@ -40,6 +40,19 @@ for (const { path } of ROUTES) {
   });
 }
 
+// One page per script family the translations add: Latin, CJK, Devanagari and Cyrillic.
+for (const { path, rail } of [
+  { path: "/id/currency-converter", rail: "Mode kalkulator" },
+  { path: "/ja/date-calculator", rail: "電卓モード" },
+  { path: "/hi/unit-converter", rail: "कैलकुलेटर मोड" },
+  { path: "/ru", rail: "Режимы калькулятора" },
+]) {
+  test(`${path} has no new WCAG 2.1 A/AA violations`, async ({ page }) => {
+    await openApp(page, path, rail);
+    expect(await newViolations(page)).toEqual([]);
+  });
+}
+
 test("the date picker and history sheet have no new violations when open", async ({ page, isMobile }) => {
   await openApp(page, "/date-calculator");
   await page.getByRole("button", { name: /^From: .* Choose a date$/ }).click();

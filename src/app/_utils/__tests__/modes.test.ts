@@ -12,6 +12,12 @@ describe("getModeFromPathname", () => {
     expect(getModeFromPathname(null)).toBe("standard");
   });
 
+  it("reads the mode under a language prefix", () => {
+    expect(getModeFromPathname("/id/unit-converter")).toBe("convert");
+    expect(getModeFromPathname("/ja")).toBe("standard");
+    expect(getModeFromPathname("/de/date-calculator")).toBe("date");
+  });
+
   it("gives every mode a unique Alt shortcut", () => {
     expect(new Set(MODES.map((definition) => definition.shortcut)).size).toBe(MODES.length);
   });

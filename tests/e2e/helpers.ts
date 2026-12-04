@@ -25,14 +25,14 @@ export const MOCK_CRYPTO_RATES = {
 };
 
 /** Opens a route with a fixed clock and mocked rates, and waits for the calculator to hydrate. */
-export async function openApp(page: Page, path: string) {
+export async function openApp(page: Page, path: string, railName = "Calculator modes") {
   await page.clock.setFixedTime(TODAY);
   await page.route("https://api.frankfurter.dev/**", (route) => route.fulfill({ json: MOCK_RATES }));
   await page.route("https://api.coinbase.com/**", (route) => route.fulfill({ json: MOCK_CRYPTO_RATES }));
   // Vercel Analytics and Speed Insights only exist on Vercel; keep the console clean locally.
   await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204, body: "" }));
   await page.goto(path);
-  await page.getByRole("tablist", { name: "Calculator modes" }).waitFor();
+  await page.getByRole("tablist", { name: railName }).waitFor();
 }
 
 export async function pressKeys(page: Page, keys: string[]) {

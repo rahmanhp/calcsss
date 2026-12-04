@@ -84,7 +84,9 @@
   font-family: var(--font-mono);
   font-size: 22px;
   line-height: 28px;
-  white-space: nowrap;
+  /* Longer localized dates (fr, ru, de…) wrap instead of running under the Today button. */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .dateActions {
