@@ -41,6 +41,8 @@ Earlier releases: [`docs/history/`](history).
 - [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,
       re-run the workflow from the cloud session (never ask Rahman to tag)
 - [ ] Production: release badge shows the new version and date, changelog opens, every route loads
+- [ ] "IndexNow" workflow run on `main` is green (HTTP 200/202); if it did not run, dispatch it from the cloud
+      session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`)
 
 ## 5. Before a new major (only when the next release bumps the major)
 
