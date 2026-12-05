@@ -146,3 +146,5 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `LanguageButton` (Default/Hover/Open, in the Laptop/Desktop navbar), `LanguageOption`, `LanguageMenu` and
   `NavMenuLanguage` (the language grid in `NavMenu`); the Globe icon is in Iconography. CJK/Hindi names use Noto
   Sans SC/JP/Devanagari in Figma. New desktop screens: Currency Crypto, Language menu open, Year picker open.
+  `Navbar` has `Scrolled=Off|On` (On: black 72% + background blur 16, 1px #3D3D3D bottom border); the `Display`
+  description documents the `=` / Backspace FLIP motion.
