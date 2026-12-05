@@ -44,6 +44,8 @@ Russian, Japanese and German use the same slugs under their code: `/id/unit-conv
 | Site name, URL and author | `src/app/_utils/site.ts` |
 | Site-wide defaults (`metadataBase`, robots, icons, `<html lang>`) | `src/app/[locale]/layout.tsx` |
 | Sitemap / robots | `src/app/sitemap.ts`, `src/app/robots.ts` |
+| Release date (sitemap `lastModified`, release badge) | `CHANGELOG.md` via `src/app/_utils/changelogFile.ts` |
+| IndexNow key / submission | `public/03fd93617de2b89151bf54acf936d41c.txt`, `.github/workflows/indexnow.yml` |
 | Open Graph image (1200×630, link only, no version) | `public/og-image.png` (Figma: Application page, `og-image`) |
 | 404 page (`noindex`, links to every tool, in the URL's language) | `src/app/[locale]/not-found.tsx` |
 
@@ -56,6 +58,33 @@ Russian, Japanese and German use the same slugs under their code: `/id/unit-conv
   on the sub-pages.
 - A server-rendered guide under the calculator (`ModeGuide`): one H1, intro, how-to steps, features, reference
   tables, keyboard shortcuts, FAQ (`<details>`) and links to the other tools.
+
+## Sitemap `lastModified`
+
+Every URL in `/sitemap.xml` carries the live release's date: `getCurrentRelease()` (`changelogFile.ts`) takes the
+version from `package.json` and its date from `CHANGELOG.md`, the same source as the release badge. A build
+without a release keeps the same date, so search engines only see pages as changed when a release ships.
+`changeFrequency` (`daily` for Currency, `monthly` for the rest) and `priority` don't depend on it. If the version
+has no changelog entry, `lastModified` is left out rather than guessed; a unit test fails in that case.
+
+## IndexNow
+
+IndexNow tells Bing, Yandex, Seznam, Naver and the other participating engines that pages changed, so a release
+is crawled within hours instead of waiting for the next visit.
+
+- **Key**: `03fd93617de2b89151bf54acf936d41c`, served as plain text at `https://calcsss.vercel.app/03fd93617de2b89151bf54acf936d41c.txt` from
+  `public/03fd93617de2b89151bf54acf936d41c.txt`. It is public by design (engines fetch it to verify the site), not a secret.
+  `src/proxy.ts` skips files with an extension, so the file is never rewritten to a language route.
+- **When it runs**: `.github/workflows/indexnow.yml` runs on `deployment_status` when Vercel reports a successful
+  Production deployment (previews are skipped), and by hand through `workflow_dispatch`, from the Actions tab or a
+  cloud session: `gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`.
+- **What it does**: checks the key file is live and matches, reads every `<loc>` from the production
+  `/sitemap.xml` (5 modes × 10 languages), and POSTs `host`, `key`, `keyLocation` and `urlList` to
+  `https://api.indexnow.org/indexnow`. HTTP 200 or 202 passes; anything else fails the run so it shows in Actions.
+- **Reusing it in another project**: generate a new 32-character hex key, add `public/<key>.txt` containing only
+  the key, copy the workflow and change `SITE_URL` and `INDEXNOW_KEY` under `env:`, and copy the e2e test that
+  fetches the key file.
+- **Changing the key**: replace the file and the workflow value together (and the key in `tests/e2e/pages.spec.ts`).
 
 ## Adding a mode or route
 
@@ -78,4 +107,7 @@ Russian, Japanese and German use the same slugs under their code: `/id/unit-conv
 - `npm run test:e2e` checks every route for its title, one H1, a canonical link, JSON-LD, the sitemap, robots
   and a real 404; `tests/e2e/i18n.spec.ts` checks a translated page's `lang`, canonical and `hreflang`, the
   `/en` redirect, the language switcher and the sitemap's alternates.
+- `tests/e2e/pages.spec.ts` checks the IndexNow key file is served as plain text; `src/app/__tests__/sitemap.test.ts`
+  checks `lastModified` is the release date on every URL.
+- After a release, check the IndexNow run in Actions is green.
 - After a release, spot-check a page in Google's Rich Results Test and the Open Graph preview of a social app.

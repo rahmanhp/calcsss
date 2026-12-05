@@ -63,3 +63,5 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Setup, scripts, checks before pushing, branches, release/deploy commands, troubleshooting and version reset live in [DEVELOPMENT.md](DEVELOPMENT.md).
 - Release checklist: [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). SEO notes: [docs/SEO.md](docs/SEO.md). Finished notes are archived in `docs/history/`.
 - Calcsss is the reference setup for Rahman's other projects: keep its tooling, CI and docs structure clean enough to copy.
+- Cloud (Claude Code) sessions are the single source of truth for code, releases and Git tags; a local clone is only a documentation copy Rahman makes himself during a pause. Never ask Rahman to run commands locally or to create tags.
+- Before a new major version, the last release of the current major is snapshotted in Figma: its production screens go to the "Archive" page (matching what is already there) with every component detached.

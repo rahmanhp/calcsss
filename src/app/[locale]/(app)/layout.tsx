@@ -1,7 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import packageJson from "../../../../package.json";
-import { parseChangelog } from "@/app/_utils/changelog";
+import { readChangelogEntries, getCurrentRelease } from "@/app/_utils/changelogFile";
 import { AppShell } from "@/app/_templates/app-shell";
 
 /**
@@ -9,15 +6,11 @@ import { AppShell } from "@/app/_templates/app-shell";
  * stays mounted while switching modes; only the guide below it changes per page.
  */
 export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
-  const changelogEntries = parseChangelog(fs.readFileSync(path.join(process.cwd(), "CHANGELOG.md"), "utf-8"));
-  const currentEntry = changelogEntries.find((entry) => entry.version === packageJson.version);
+  const changelogEntries = readChangelogEntries();
+  const release = getCurrentRelease(changelogEntries);
 
   return (
-    <AppShell
-      version={packageJson.version}
-      releaseDate={currentEntry?.isoDate ?? null}
-      changelogEntries={changelogEntries}
-    >
+    <AppShell version={release.version} releaseDate={release.isoDate} changelogEntries={changelogEntries}>
       {children}
     </AppShell>
   );

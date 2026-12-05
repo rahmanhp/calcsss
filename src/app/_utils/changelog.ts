@@ -79,6 +79,14 @@ export function parseChangelog(raw: string): ChangelogEntry[] {
   return entries;
 }
 
+/**
+ * ISO date ("2026-12-04") of the live release: the changelog entry for `version`, or null if it has none.
+ * The release badge and the sitemap's `lastModified` both read this, so they always agree.
+ */
+export function getReleaseDate(entries: ChangelogEntry[], version: string): string | null {
+  return entries.find((entry) => entry.version === version)?.isoDate ?? null;
+}
+
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-02" → "2 Dec 2026" */

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { daysSinceRelease, formatReleasedAgo, formatShortDate, getCategoryTone, parseChangelog } from "@/app/_utils/changelog";
+import {
+  daysSinceRelease,
+  formatReleasedAgo,
+  formatShortDate,
+  getCategoryTone,
+  getReleaseDate,
+  parseChangelog,
+} from "@/app/_utils/changelog";
 
 describe("release date helpers", () => {
   const now = new Date(2026, 11, 2, 18, 0);
@@ -25,5 +32,20 @@ describe("release date helpers", () => {
     expect(getCategoryTone("Bug fixes")).toEqual({ label: "Fixed", tone: "fixed" });
     expect(getCategoryTone("Improvements")).toEqual({ label: "Changed", tone: "changed" });
     expect(getCategoryTone("Under the hood")).toEqual({ label: "Under the hood", tone: "changed" });
+  });
+});
+
+describe("getReleaseDate", () => {
+  const entries = parseChangelog(
+    ["## [2.2.1](https://x) (2026-12-05)", "### Bug Fixes", "* a", "## [2.2.0](https://x) (2026-12-04)", "### Features", "* b"].join("\n")
+  );
+
+  it("returns the date of the given version", () => {
+    expect(getReleaseDate(entries, "2.2.0")).toBe("2026-12-04");
+    expect(getReleaseDate(entries, "2.2.1")).toBe("2026-12-05");
+  });
+
+  it("returns null for a version without an entry, rather than another release's date", () => {
+    expect(getReleaseDate(entries, "9.9.9")).toBeNull();
   });
 });

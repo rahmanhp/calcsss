@@ -14,9 +14,22 @@ checklist, SEO notes and archived notes: [docs/](docs).
 
 ## Working rules
 
-- Development happens only in Claude Code cloud sessions (Rahman's local clone is for reading only): never hand
-  Rahman commands to run on a local machine; work around anything the sandbox can't do (tags come from the
-  "Tag releases" workflow).
+- Cloud sessions are the single source of truth: development, releases, deploys and tags happen only here. Rahman
+  clones the repo by hand, on his own, only when he knows no development is planned for a while; that clone is
+  documentation, never something to rely on or sync with. Never hand Rahman commands to run on a local machine, and
+  work around anything the sandbox can't do.
+- Git tags are always handled in the cloud: the "Tag releases" workflow tags each release after `deploy`; if it fails
+  or a tag is missing, re-run it from the session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`).
+  Never ask Rahman to create, move or delete a tag.
+- Design snapshot before a major: when the next release is a new major (e.g. v2 → v3, which comes with a design
+  revamp), the last release of the current major (e.g. the final 2.x) gets a snapshot in Figma before the new
+  major's design work starts. Copy that version's production screens to the "Archive" page, following the layout and
+  conventions already there (section naming, placement next to the frozen v1 screens), and detach every component
+  instance so later component changes never alter them. Nobody needs to ask for it: notice the major bump and do it.
+  v0 and v1 are already handled; ignore them.
+- Figma stays in sync on its own: when a minor or patch release changes the UI, update the current major's screens
+  ("Application") and components ("Design System") to match production without being asked. A new major's design
+  revamp (e.g. v3) starts only when Rahman asks for it.
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
@@ -104,7 +117,10 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `max-height: 800px` tightens spacing for iPhone Safari); at every width it stops at 960px tall and is centred (`margin-block: auto`; tall desktops and tablets in portrait, phones never reach it); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Write English copy first, then every translation;
-  update `sitemap.ts` when adding a route (details in `docs/SEO.md`).
+  update `sitemap.ts` when adding a route (details in `docs/SEO.md`). The sitemap's `lastModified` is the live
+  release's date from `CHANGELOG.md` (`getCurrentRelease` in `_utils/changelogFile.ts`, shared with the release badge).
+  IndexNow: the public key file in `public/<key>.txt` and `.github/workflows/indexnow.yml` (on a successful Vercel
+  Production `deployment_status`, or `workflow_dispatch`) submit every sitemap URL to api.indexnow.org.
 - Languages (2.2.0): ten locales in `src/app/_i18n/config.ts` (en, id, zh, hi, es, fr, pt, ru, ja, de). English
   keeps unprefixed URLs; the others live under `/<code>/…`. One root layout at `src/app/[locale]/layout.tsx` sets
   `<html lang>`; `src/proxy.ts` rewrites unprefixed paths to `/en/…` and 308-redirects `/en/…` to the unprefixed
@@ -130,3 +146,5 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `LanguageButton` (Default/Hover/Open, in the Laptop/Desktop navbar), `LanguageOption`, `LanguageMenu` and
   `NavMenuLanguage` (the language grid in `NavMenu`); the Globe icon is in Iconography. CJK/Hindi names use Noto
   Sans SC/JP/Devanagari in Figma. New desktop screens: Currency Crypto, Language menu open, Year picker open.
+  `Navbar` has `Scrolled=Off|On` (On: black 72% + background blur 16, 1px #3D3D3D bottom border); the `Display`
+  description documents the `=` / Backspace FLIP motion.

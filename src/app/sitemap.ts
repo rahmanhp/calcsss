@@ -1,15 +1,21 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, languageAlternates } from "@/app/_content/seo";
 import { LOCALES } from "@/app/_i18n/config";
+import { getCurrentRelease } from "@/app/_utils/changelogFile";
 import { MODES } from "@/app/_utils/modes";
 
-/** Every mode in every language, each listing its translations (hreflang) for search engines. */
+/**
+ * Every mode in every language, each listing its translations (hreflang) for search engines.
+ * `lastModified` is the live release's date from CHANGELOG.md (the same date as the release badge), so pages only
+ * look changed when a release ships, not on every build.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  const { isoDate } = getCurrentRelease();
+  const lastModified = isoDate ? new Date(`${isoDate}T00:00:00Z`) : undefined;
   return MODES.flatMap((definition) =>
     LOCALES.map((locale) => ({
       url: absoluteUrl(definition.path, locale),
-      lastModified,
+      ...(lastModified && { lastModified }),
       changeFrequency: definition.id === "currency" ? ("daily" as const) : ("monthly" as const),
       priority: definition.path === "/" ? (locale === "en" ? 1 : 0.9) : 0.8,
       alternates: { languages: languageAlternates(definition.path) },
