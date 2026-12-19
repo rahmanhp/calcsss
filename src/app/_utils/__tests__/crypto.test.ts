@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { convertCurrency } from "@/app/_utils/currency";
 import {
+  CRYPTO_CODES,
   CRYPTO_RATES_KEY,
   fetchCryptoRates,
   getCryptoFractionDigits,
@@ -37,6 +38,14 @@ describe("parseCoinbaseRates", () => {
     expect(convertCurrency(1, "BTC", "USD", rates)).toBeCloseTo(100_000, 6);
     expect(convertCurrency(1, "BTC", "IDR", rates)).toBeCloseTo(1_600_000_000, 2);
     expect(convertCurrency(1, "BTC", "ETH", rates)).toBeCloseTo(40, 9);
+  });
+});
+
+describe("CRYPTO_CODES", () => {
+  it("lists ten coins, with LINK in place of TRX (Coinbase no longer prices TRX)", () => {
+    expect(CRYPTO_CODES).toHaveLength(10);
+    expect(CRYPTO_CODES).toContain("LINK");
+    expect(CRYPTO_CODES).not.toContain("TRX");
   });
 });
 
