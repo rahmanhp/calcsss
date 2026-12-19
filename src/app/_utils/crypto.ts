@@ -9,7 +9,11 @@ export const COINBASE_RATES_API = "https://api.coinbase.com/v2/exchange-rates?cu
 export const CRYPTO_RATES_KEY = "calcsss-crypto-rates";
 export const CRYPTO_RATES_MAX_AGE_MS = 5 * 60 * 1000;
 
-/** The most-traded coins, in market-cap order; the select lists them before fiat currencies. */
+/**
+ * Popular coins Coinbase prices, roughly in market-cap order; the select lists them before fiat
+ * currencies. Only list a coin that Coinbase's exchange-rates response includes (TRX was dropped
+ * there in December 2026, so LINK took its place).
+ */
 export const CRYPTO_NAMES: Record<string, string> = {
   BTC: "Bitcoin",
   ETH: "Ethereum",
@@ -20,7 +24,7 @@ export const CRYPTO_NAMES: Record<string, string> = {
   USDC: "USD Coin",
   DOGE: "Dogecoin",
   ADA: "Cardano",
-  TRX: "TRON",
+  LINK: "Chainlink",
 };
 
 export const CRYPTO_CODES = Object.keys(CRYPTO_NAMES);

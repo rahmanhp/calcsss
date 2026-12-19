@@ -236,7 +236,7 @@ export const pt: ModeContentSet = {
     intro: [
       "Converta entre mais de 30 moedas com as cotações de referência oficiais do dia. Digite um valor e o resultado convertido se atualiza na hora; a linha abaixo dos campos mostra a cotação de uma unidade e a data em que foi publicada.",
       "As cotações vêm do Frankfurter, um serviço gratuito e de código aberto que republica as taxas de referência do Banco Central Europeu e de outros bancos centrais. Elas são atualizadas uma vez por dia útil, ficam salvas no seu navegador e são buscadas no máximo uma vez por dia — offline, o Calcsss continua usando as últimas cotações salvas e avisa a idade delas.",
-      "Troque o seletor acima dos campos para Cripto para ver o preço das dez maiores criptomoedas — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano e TRON — em qualquer moeda disponível, ou entre elas. Os preços de cripto vêm da Coinbase e são atualizados a cada poucos minutos.",
+      "Troque o seletor acima dos campos para Cripto para ver o preço de dez criptomoedas populares — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano e Chainlink — em qualquer moeda disponível, ou entre elas. Os preços de cripto vêm da Coinbase e são atualizados a cada poucos minutos.",
     ],
     steps: {
       title: "Como converter moedas",
@@ -254,7 +254,7 @@ export const pt: ModeContentSet = {
       items: [
         { name: "Cotações de referência diárias", text: "Publicadas a cada dia útil por volta das 16:00 CET; fins de semana e feriados mantêm as do último dia útil." },
         { name: "Mais de 30 moedas", text: "Moedas principais e da Ásia-Pacífico, incluindo USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR e AUD." },
-        { name: "Preços de cripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA e TRX da Coinbase, atualizados no máximo a cada 5 minutos." },
+        { name: "Preços de cripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA e LINK da Coinbase, atualizados no máximo a cada 5 minutos." },
         { name: "Funciona offline", text: "As últimas cotações ficam salvas no navegador, com a data." },
         { name: "Arredondamento sensato", text: "Rupia, iene, won, florim e coroa islandesa aparecem sem casas decimais; as demais moedas, com duas." },
         { name: "Privado", text: "Os valores nunca saem do seu dispositivo — só a tabela pública de cotações é baixada." },
@@ -308,7 +308,7 @@ export const pt: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

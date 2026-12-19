@@ -12,6 +12,8 @@ for (const { path, mode } of ROUTES) {
     await expect(page.getByRole("tabpanel", { name: mode })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    // iOS names the Home Screen icon from this tag, not from the long page title.
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Calcsss");
     await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
     expect(errors).toEqual([]);
   });
@@ -43,7 +45,9 @@ test("robots.txt, sitemap and manifest are served", async ({ request }) => {
   const xml = await sitemap.text();
   for (const { path } of ROUTES.filter((route) => route.path !== "/")) expect(xml).toContain(path);
 
-  expect((await request.get("/manifest.webmanifest")).ok()).toBe(true);
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.ok()).toBe(true);
+  expect(await manifest.json()).toMatchObject({ short_name: "Calcsss" });
 });
 
 test("an unknown URL shows the 404 page", async ({ page }) => {
