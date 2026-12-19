@@ -56,3 +56,17 @@ test("the Crypto chip converts coins with live prices and remembers the choice",
   await panel.getByRole("radio", { name: "Fiat" }).click();
   await expect(panel.getByText(/Rates as of/)).toBeVisible();
 });
+
+test("a saved crypto pair with a coin that is no longer offered falls back to BTC → USD", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("calcsss-currency-kind", JSON.stringify("crypto"));
+    localStorage.setItem("calcsss-crypto-pair", JSON.stringify({ from: "TRX", to: "USD" }));
+  });
+  await openApp(page, "/currency-converter");
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+
+  await expect(panel.getByRole("combobox", { name: "From currency" })).toHaveValue("BTC");
+  await expect(panel.getByRole("combobox", { name: "To currency" })).toHaveValue("USD");
+  await expect(panel.getByText("1 BTC = 100,000 USD")).toBeVisible();
+  await expect(panel.getByText("No rate for this pair.")).toHaveCount(0);
+});

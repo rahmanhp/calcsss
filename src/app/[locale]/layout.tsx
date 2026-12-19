@@ -24,6 +24,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     },
     description: content.description,
     applicationName: SITE_NAME,
+    // iOS pre-fills the Home Screen name from this tag; without it Safari falls back to the long page title.
+    appleWebApp: {
+      title: SITE_NAME,
+    },
     authors: [{ name: AUTHOR_NAME }],
     creator: AUTHOR_NAME,
     category: "utilities",
