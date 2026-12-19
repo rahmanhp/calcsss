@@ -9,10 +9,10 @@ Calcsss is a web-based calculator built as a personal playground project to shar
 | Aspect | Choice |
 |---|---|
 | Framework | Next.js (App Router) + TypeScript |
-| Styling | CSS Modules with a global token system |
+| Styling | CSS Modules with a global token system (foundations from Lite Design System) |
 | Animation | GSAP |
 | Theming | Dark mode only (since 2.0.0) |
-| Icons | Lite Icons (`lite-icons-react`) |
+| Icons | Lite Icons (`@liteds/icons-react`) |
 | Storage | Browser LocalStorage (no backend) |
 | Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |

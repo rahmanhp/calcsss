@@ -1,0 +1,13 @@
+/*
+ * Elevation foundations, named as in Lite Design System (tokens/elevation.json). Calcsss is dark
+ * only, so the shadows keep its own deeper values. Blur: the sticky navbar keeps Calcsss's 16px
+ * (Lite's bar is 8px); overlay follows Lite.
+ */
+:root {
+  --shadow-md: 0 12px 32px rgb(0 0 0 / 48%);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 50%);
+  --shadow-xl: 0 24px 64px rgb(0 0 0 / 60%);
+
+  --blur-bar: 16px;
+  --blur-overlay: 16px;
+}

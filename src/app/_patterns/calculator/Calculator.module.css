@@ -2,11 +2,11 @@
    stretches to the row height (never shorter than the Standard panel) and scrolls inside. */
 .calculator {
   width: 100%;
-  padding: 32px 24px;
+  padding: var(--space-8) var(--space-6);
   display: flex;
   align-items: stretch;
   justify-content: center;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .railColumn {
@@ -21,16 +21,16 @@
   flex-direction: column;
   flex-shrink: 0;
   align-self: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .panel {
-  padding: 20px;
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-panel);
+  gap: var(--space-4);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-2xl);
   background: var(--color-fg-neutral-primary);
 }
 
@@ -39,12 +39,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .headerActions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .modeHeader {
@@ -56,15 +56,15 @@
 .modeTitle {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 18px;
   line-height: 24px;
 }
 
 .modeShortcut {
   padding: 2px 6px;
-  border: 1px solid var(--color-border-neutral-secondary);
-  border-radius: 4px;
+  border: var(--border-default) solid var(--color-border-neutral-secondary);
+  border-radius: var(--radius-sm);
   color: var(--color-text-neutral-tertiary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -85,7 +85,7 @@
 
 @media (max-width: 1024px) {
   .calculator {
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .historyColumn {
@@ -97,10 +97,10 @@
    Keep in sync with NARROW_VIEWPORT_QUERY in useIsNarrowViewport. */
 @media (max-width: 1023px) {
   .calculator {
-    padding: 8px 12px 24px;
+    padding: var(--space-2) var(--space-3) var(--space-6);
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .calculatorColumn {
@@ -119,8 +119,8 @@
 
 @media (max-width: 425px) {
   .panel {
-    padding: 16px;
-    gap: 12px;
+    padding: var(--space-4);
+    gap: var(--space-3);
   }
 }
 
@@ -187,12 +187,12 @@
 /* Short screens in fullscreen (iPhone Safari keeps its toolbars): tighter spacing so every mode fits. */
 @media (max-height: 800px) {
   .calculator[data-fullscreen="true"] {
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .calculator[data-fullscreen="true"] .panel {
-    padding: 12px;
-    gap: 8px;
+    padding: var(--space-3);
+    gap: var(--space-2);
   }
 }
 
@@ -203,6 +203,6 @@
   }
 
   .calculator[data-fullscreen="true"] .railColumn > * {
-    padding: 4px;
+    padding: var(--space-1);
   }
 }

@@ -2,11 +2,11 @@
   width: 100%;
   max-width: 920px;
   margin: 0 auto;
-  padding: 48px 24px 64px;
+  padding: var(--space-12) var(--space-6) var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: 48px;
-  border-top: 1px solid var(--color-border-neutral-tertiary);
+  gap: var(--space-12);
+  border-top: var(--border-default) solid var(--color-border-neutral-tertiary);
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -16,12 +16,12 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .h1 {
   color: var(--color-text-neutral-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 32px;
   line-height: 40px;
   letter-spacing: -0.01em;
@@ -36,18 +36,18 @@
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px;
+  gap: var(--space-12);
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .h2 {
   color: var(--color-text-neutral-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 20px;
   line-height: 28px;
 }
@@ -56,7 +56,7 @@
   padding-left: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   list-style: none;
   counter-reset: step;
 }
@@ -92,13 +92,13 @@
 
 .feature dt {
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-card);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-xl);
 }
 
 .table {
@@ -109,17 +109,17 @@
 }
 
 .table caption {
-  padding: 16px 16px 8px;
+  padding: var(--space-4) var(--space-4) var(--space-2);
   color: var(--color-text-neutral-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 16px;
   text-align: left;
 }
 
 .table th,
 .table td {
-  padding: 10px 16px;
-  border-top: 1px solid var(--color-border-neutral-tertiary);
+  padding: 10px var(--space-4);
+  border-top: var(--border-default) solid var(--color-border-neutral-tertiary);
   text-align: left;
   white-space: nowrap;
 }
@@ -127,7 +127,7 @@
 .table thead th {
   color: var(--color-text-neutral-tertiary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -135,7 +135,7 @@
 
 .table tbody th {
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .table td {
@@ -145,20 +145,20 @@
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 32px;
+  gap: 10px var(--space-8);
   list-style: none;
 }
 
 .shortcuts > li {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .shortcuts kbd {
   flex-shrink: 0;
-  padding: 2px 8px;
-  border: 1px solid var(--color-border-neutral-secondary);
+  padding: 2px var(--space-2);
+  border: var(--border-default) solid var(--color-border-neutral-secondary);
   border-radius: 6px;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
@@ -169,15 +169,15 @@
 .faqs {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--color-border-neutral-tertiary);
+  border-top: var(--border-default) solid var(--color-border-neutral-tertiary);
 }
 
 .faq {
-  border-bottom: 1px solid var(--color-border-neutral-tertiary);
+  border-bottom: var(--border-default) solid var(--color-border-neutral-tertiary);
 }
 
 .faq summary {
-  padding: 16px 32px 16px 0;
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
   position: relative;
   list-style: none;
   cursor: pointer;
@@ -203,35 +203,35 @@
 
 .faq h3 {
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 16px;
   line-height: 24px;
 }
 
 .faq p {
   max-width: 72ch;
-  padding: 0 0 16px;
+  padding: 0 0 var(--space-4);
 }
 
 .tools {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   list-style: none;
 }
 
 .tool {
   height: 100%;
-  padding: 16px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-card);
+  gap: var(--space-1);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-xl);
   background: var(--color-fg-neutral-primary);
   color: inherit;
   text-decoration: none;
-  transition: border-color 150ms ease-in-out;
+  transition: border-color var(--duration-normal) var(--ease-in-out);
 }
 
 .tool:hover {
@@ -240,7 +240,7 @@
 
 .toolName {
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .toolText {
@@ -251,8 +251,8 @@
 
 @media (max-width: 768px) {
   .guide {
-    padding: 40px 16px 48px;
-    gap: 40px;
+    padding: var(--space-10) var(--space-4) var(--space-12);
+    gap: var(--space-10);
   }
 
   .columns,
@@ -262,7 +262,7 @@
   }
 
   .columns {
-    gap: 40px;
+    gap: var(--space-10);
   }
 
   .h1 {

@@ -2,13 +2,13 @@
   position: relative;
   width: 100%;
   min-height: 108px;
-  padding-top: 8px;
+  padding-top: var(--space-2);
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
   overflow: hidden;
 }
 
@@ -32,7 +32,7 @@
 
 .row {
   width: 100%;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -46,7 +46,7 @@
 .rowActive {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 36px;
   line-height: 44px;
 }
@@ -54,7 +54,7 @@
 .rowHistory {
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 20px;
   line-height: 28px;
 }
@@ -64,10 +64,10 @@
 .result {
   --result-size: 56px;
   max-width: 100%;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: calc(var(--result-size) * var(--result-scale, 1));
   line-height: 64px;
   white-space: nowrap;

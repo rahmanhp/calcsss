@@ -4,13 +4,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-pill);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-full);
   background: var(--color-fg-neutral-primary);
   color: var(--color-text-neutral-primary);
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: border-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -29,7 +29,7 @@
 
 .version {
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 12px;
 }
 

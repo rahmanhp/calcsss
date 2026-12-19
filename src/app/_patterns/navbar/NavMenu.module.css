@@ -10,11 +10,11 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-icon-neutral-primary);
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .toggle > svg {
@@ -38,7 +38,7 @@
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 1px solid var(--color-border-neutral-tertiary);
+  border-top: var(--border-default) solid var(--color-border-neutral-tertiary);
   background: var(--color-bg-neutral);
 }
 
@@ -48,22 +48,22 @@
 
 .item {
   min-height: 64px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
   border: none;
-  border-bottom: 1px solid var(--color-border-neutral-tertiary);
+  border-bottom: var(--border-default) solid var(--color-border-neutral-tertiary);
   border-radius: 0;
   background: transparent;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 24px;
   line-height: 32px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: color 150ms ease-in-out;
+  transition: color var(--duration-normal) var(--ease-in-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -73,15 +73,15 @@
 }
 
 .languages {
-  padding-top: 24px;
+  padding-top: var(--space-6);
 }
 
 .languagesTitle {
-  margin: 0 0 8px;
-  padding: 0 8px;
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
   color: var(--color-text-neutral-tertiary);
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 12px;
   line-height: 16px;
   text-transform: uppercase;
@@ -92,16 +92,16 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--space-1);
   list-style: none;
 }
 
 .language {
   min-height: 44px;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
-  border-radius: var(--radius-key);
+  border-radius: var(--radius-lg);
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -112,7 +112,7 @@
 .language[aria-current="true"] {
   background: var(--color-fg-neutral-secondary);
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 768px) {
