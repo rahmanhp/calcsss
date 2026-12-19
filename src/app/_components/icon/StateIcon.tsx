@@ -1,4 +1,4 @@
-import type { LiteIcon } from "lite-icons-react";
+import type { LiteIcon } from "@liteds/icons-react";
 
 interface StateIconProps {
   /** Shown at rest and while the control is disabled. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { CalculatorIcon, CalculatorSolidIcon, CalendarIcon, CalendarSolidIcon, FlaskIcon, FlaskSolidIcon, MoneyIcon, MoneySolidIcon, RulerIcon, RulerSolidIcon } from "lite-icons-react";
+import { CalculatorStrokeIcon, CalculatorSolidIcon, CalendarStrokeIcon, CalendarSolidIcon, FlaskStrokeIcon, FlaskSolidIcon, MoneyStrokeIcon, MoneySolidIcon, RulerStrokeIcon, RulerSolidIcon } from "@liteds/icons-react";
 import { MODES, type CalculatorMode } from "@/app/_utils/modes";
 import { TooltipTrigger } from "@/app/_components/tooltip";
 import styles from "./ModeRail.module.css";
@@ -9,11 +9,11 @@ import { StateIcon } from "@/app/_components/icon";
 import { useI18n } from "@/app/_i18n";
 
 const MODE_ICONS: Record<CalculatorMode, ReactNode> = {
-  standard: <StateIcon stroke={CalculatorIcon} solid={CalculatorSolidIcon} />,
-  scientific: <StateIcon stroke={FlaskIcon} solid={FlaskSolidIcon} />,
-  convert: <StateIcon stroke={RulerIcon} solid={RulerSolidIcon} />,
-  currency: <StateIcon stroke={MoneyIcon} solid={MoneySolidIcon} />,
-  date: <StateIcon stroke={CalendarIcon} solid={CalendarSolidIcon} />,
+  standard: <StateIcon stroke={CalculatorStrokeIcon} solid={CalculatorSolidIcon} />,
+  scientific: <StateIcon stroke={FlaskStrokeIcon} solid={FlaskSolidIcon} />,
+  convert: <StateIcon stroke={RulerStrokeIcon} solid={RulerSolidIcon} />,
+  currency: <StateIcon stroke={MoneyStrokeIcon} solid={MoneySolidIcon} />,
+  date: <StateIcon stroke={CalendarStrokeIcon} solid={CalendarSolidIcon} />,
 };
 
 interface ModeRailProps {

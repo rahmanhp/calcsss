@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
 import gsap from "gsap";
-import { CancelIcon, CancelSolidIcon, CheckIcon, CheckSolidIcon, CopyIcon, CopySolidIcon, MagnifyingIcon, MathIcon, PinIcon, PinSolidIcon, TrashIcon, TrashSolidIcon } from "lite-icons-react";
+import { CancelStrokeIcon, CancelSolidIcon, CheckStrokeIcon, CheckSolidIcon, CopyStrokeIcon, CopySolidIcon, MagnifyingStrokeIcon, MathStrokeIcon, PinStrokeIcon, PinSolidIcon, TrashStrokeIcon, TrashSolidIcon } from "@liteds/icons-react";
 import { usePressableProps } from "@/app/_hooks/usePressableState";
 import { formatResultString, tokensToDisplayTokens } from "@/app/_utils/calculatorDisplay";
 import {
@@ -117,7 +117,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
           <div className={styles.entryActions} data-pinned={entry.pinned === true}>
             <TooltipTrigger label={isCopied ? m.common.copiedTooltip : m.common.copy}>
               <ButtonIcon
-                icon={isCopied ? <StateIcon stroke={CheckIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyIcon} solid={CopySolidIcon} />}
+                icon={isCopied ? <StateIcon stroke={CheckStrokeIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyStrokeIcon} solid={CopySolidIcon} />}
                 label={isCopied ? m.common.copied : m.common.copy}
                 size="small"
                 disabled={isCopied}
@@ -127,7 +127,7 @@ function HistoryEntryRow({ entry, dayLabel, isCopied, onUseValue, onCopy, onTogg
             {onTogglePin && (
               <TooltipTrigger label={entry.pinned ? m.history.unpin : m.history.pin}>
                 <ButtonIcon
-                  icon={<StateIcon stroke={PinIcon} solid={PinSolidIcon} />}
+                  icon={<StateIcon stroke={PinStrokeIcon} solid={PinSolidIcon} />}
                   label={entry.pinned ? m.history.unpin : m.history.pin}
                   size="small"
                   active={entry.pinned === true}
@@ -299,11 +299,11 @@ export function PanelHistory({
         </div>
         <div className={styles.headerActions}>
           <TooltipTrigger label={isEmpty ? m.history.nothingToDelete : m.history.deleteAll}>
-            <ButtonIcon icon={<StateIcon stroke={TrashIcon} solid={TrashSolidIcon} />} label={m.history.clear} size="small" disabled={isEmpty} onClick={onClearHistory} />
+            <ButtonIcon icon={<StateIcon stroke={TrashStrokeIcon} solid={TrashSolidIcon} />} label={m.history.clear} size="small" disabled={isEmpty} onClick={onClearHistory} />
           </TooltipTrigger>
           {hasCloseButton && (
             <TooltipTrigger label={m.history.closeHistory}>
-              <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={m.history.closeHistory} size="small" onClick={onClose} />
+              <ButtonIcon icon={<StateIcon stroke={CancelStrokeIcon} solid={CancelSolidIcon} />} label={m.history.closeHistory} size="small" onClick={onClose} />
             </TooltipTrigger>
           )}
         </div>
@@ -311,7 +311,7 @@ export function PanelHistory({
       {!isEmpty && (
         <div className={styles.tools}>
           <label className={styles.search}>
-            <MagnifyingIcon className={styles.searchIcon} aria-hidden="true" />
+            <MagnifyingStrokeIcon className={styles.searchIcon} aria-hidden="true" />
             <span className="visually-hidden">{m.history.search}</span>
             <input
               ref={searchRef}
@@ -350,7 +350,7 @@ export function PanelHistory({
       <div className={styles.contentWrapper}>
         {isEmpty ? (
           <div ref={swapRef} className={styles.emptyState}>
-            <MathIcon className={styles.emptyIcon} aria-hidden="true" />
+            <MathStrokeIcon className={styles.emptyIcon} aria-hidden="true" />
             <div className={styles.emptyInfo}>
               <p className={styles.emptyTitle}>{m.history.emptyTitle}</p>
               <p className={styles.emptyCaption}>{m.history.emptyCaption}</p>

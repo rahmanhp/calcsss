@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CheckIcon, GlobeIcon, GlobeSolidIcon } from "lite-icons-react";
+import { CheckStrokeIcon, GlobeStrokeIcon, GlobeSolidIcon } from "@liteds/icons-react";
 import { StateIcon } from "@/app/_components/icon";
 import { LOCALE_DEFINITIONS, LOCALES, localizePath, stripLocale, useI18n } from "@/app/_i18n";
 import styles from "./LanguageMenu.module.css";
@@ -65,7 +65,7 @@ export function LanguageMenu() {
         aria-label={`${locale.toUpperCase()}, ${format(m.nav.chooseLanguage, { name: current.name })}`}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <StateIcon stroke={GlobeIcon} solid={GlobeSolidIcon} />
+        <StateIcon stroke={GlobeStrokeIcon} solid={GlobeSolidIcon} />
         <span className={styles.code} aria-hidden="true">{locale.toUpperCase()}</span>
       </button>
       <ul id={listId} className={styles.list} hidden={!isOpen} aria-label={m.nav.language}>
@@ -80,7 +80,7 @@ export function LanguageMenu() {
               onClick={() => setIsOpen(false)}
             >
               <span>{link.name}</span>
-              {link.isCurrent && <CheckIcon className={styles.check} aria-hidden="true" />}
+              {link.isCurrent && <CheckStrokeIcon className={styles.check} aria-hidden="true" />}
             </a>
           </li>
         ))}
