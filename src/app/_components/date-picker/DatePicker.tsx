@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDownIcon, ChevronDownSolidIcon, ChevronLeftIcon, ChevronLeftSolidIcon, ChevronRightIcon, ChevronRightSolidIcon } from "lite-icons-react";
+import { ChevronDownStrokeIcon, ChevronDownSolidIcon, ChevronLeftStrokeIcon, ChevronLeftSolidIcon, ChevronRightStrokeIcon, ChevronRightSolidIcon } from "@liteds/icons-react";
 import {
   addToDate,
   daysInMonth,
@@ -227,7 +227,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
           onClick={handleTitle}
         >
           <span aria-live="polite">{title}</span>
-          <StateIcon stroke={ChevronDownIcon} solid={ChevronDownSolidIcon} className={styles.titleIcon} />
+          <StateIcon stroke={ChevronDownStrokeIcon} solid={ChevronDownSolidIcon} className={styles.titleIcon} />
         </button>
         <div className={styles.nav}>
           <button
@@ -237,7 +237,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             aria-label={previousLabel}
             onClick={() => handleStep(-1)}
           >
-            <StateIcon stroke={ChevronLeftIcon} solid={ChevronLeftSolidIcon} />
+            <StateIcon stroke={ChevronLeftStrokeIcon} solid={ChevronLeftSolidIcon} />
           </button>
           <button
             type="button"
@@ -246,7 +246,7 @@ export function DatePicker({ value, onSelect, layout = "popover", autoFocus = fa
             aria-label={nextLabel}
             onClick={() => handleStep(1)}
           >
-            <StateIcon stroke={ChevronRightIcon} solid={ChevronRightSolidIcon} />
+            <StateIcon stroke={ChevronRightStrokeIcon} solid={ChevronRightSolidIcon} />
           </button>
         </div>
       </div>

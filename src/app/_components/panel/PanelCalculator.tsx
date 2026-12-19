@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BackspaceIcon, BackspaceSolidIcon, CheckIcon, CheckSolidIcon, CopyIcon, CopySolidIcon } from "lite-icons-react";
+import { BackspaceStrokeIcon, BackspaceSolidIcon, CheckStrokeIcon, CheckSolidIcon, CopyStrokeIcon, CopySolidIcon } from "@liteds/icons-react";
 import { useKeyboardShortcuts } from "@/app/_hooks/useCalculatorButtonPress";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import { formatResultString } from "@/app/_utils/calculatorDisplay";
@@ -45,7 +45,7 @@ function CopyResultButton({ result }: { result: string | null }) {
   return (
     <TooltipTrigger label={tooltipLabel}>
       <ButtonIcon
-        icon={showCopied ? <StateIcon stroke={CheckIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyIcon} solid={CopySolidIcon} />}
+        icon={showCopied ? <StateIcon stroke={CheckStrokeIcon} solid={CheckSolidIcon} /> : <StateIcon stroke={CopyStrokeIcon} solid={CopySolidIcon} />}
         label={showCopied ? m.common.copied : m.calculator.copyResult}
         size="small"
         disabled={result === null}
@@ -204,7 +204,7 @@ export function PanelCalculator({
           keyBinding="Backspace"
           onClick={() => onInput("Backspace")}
         >
-          <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
+          <StateIcon stroke={BackspaceStrokeIcon} solid={BackspaceSolidIcon} />
         </KeyCalculator>
         <KeyCalculator variant="function" aria-label="C" title={c.clear} keyBinding="Escape" onClick={() => onInput("C")}>C</KeyCalculator>
         <KeyCalculator variant="function" aria-label={c.percent} keyBinding="%" onClick={() => onInput("%")}>%</KeyCalculator>
