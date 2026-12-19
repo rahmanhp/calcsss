@@ -236,7 +236,7 @@ export const es: ModeContentSet = {
     intro: [
       "Convierte entre más de 30 monedas con los tipos de referencia oficiales del día. Escribe una cantidad y el valor convertido se actualiza al instante; la línea bajo los campos muestra el tipo para una unidad y la fecha de publicación.",
       "Los tipos proceden de Frankfurter, un servicio gratuito y de código abierto que publica los tipos de referencia del Banco Central Europeo y otros bancos centrales. Se actualizan una vez por día hábil, se guardan en tu navegador y se descargan como mucho una vez al día; si estás sin conexión, Calcsss sigue usando los últimos tipos guardados e indica su antigüedad.",
-      "Cambia el selector sobre los campos a Cripto para ver el precio de las diez mayores criptomonedas —Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano y TRON— en cualquiera de las monedas disponibles o entre ellas. Los precios cripto proceden de Coinbase y se actualizan cada pocos minutos.",
+      "Cambia el selector sobre los campos a Cripto para ver el precio de diez criptomonedas populares —Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano y Chainlink— en cualquiera de las monedas disponibles o entre ellas. Los precios cripto proceden de Coinbase y se actualizan cada pocos minutos.",
     ],
     steps: {
       title: "Cómo convertir divisas",
@@ -254,7 +254,7 @@ export const es: ModeContentSet = {
       items: [
         { name: "Tipos de referencia diarios", text: "Publicados cada día hábil hacia las 16:00 CET; fines de semana y festivos mantienen los del último día hábil." },
         { name: "Más de 30 monedas", text: "Monedas principales y de Asia-Pacífico, como USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR y AUD." },
-        { name: "Precios cripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA y TRX desde Coinbase, actualizados como mucho cada 5 minutos." },
+        { name: "Precios cripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA y LINK desde Coinbase, actualizados como mucho cada 5 minutos." },
         { name: "Funciona sin conexión", text: "Los últimos tipos se guardan en tu navegador, con su fecha." },
         { name: "Redondeo lógico", text: "La rupia, el yen, el won, el forinto y la corona islandesa se muestran sin decimales; el resto, con dos." },
         { name: "Privado", text: "Las cantidades nunca salen de tu dispositivo: solo se descarga la tabla pública de tipos." },
@@ -308,7 +308,7 @@ export const es: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

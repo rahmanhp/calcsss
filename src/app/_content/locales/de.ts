@@ -236,7 +236,7 @@ export const de: ModeContentSet = {
     intro: [
       "Rechne zwischen über 30 Währungen mit den offiziellen täglichen Referenzkursen um. Gib einen Betrag ein, und der umgerechnete Wert aktualisiert sich sofort; die Zeile unter den Feldern zeigt den Kurs für eine Einheit und das Veröffentlichungsdatum.",
       "Die Kurse stammen von Frankfurter, einem kostenlosen Open-Source-Dienst, der die Referenzkurse der Europäischen Zentralbank und anderer Zentralbanken bereitstellt. Sie werden einmal pro Werktag aktualisiert, in deinem Browser zwischengespeichert und höchstens einmal täglich neu geladen — offline nutzt Calcsss die zuletzt gespeicherten Kurse und zeigt, wie alt sie sind.",
-      "Stelle den Schalter über den Feldern auf Krypto, um die zehn größten Kryptowährungen — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano und TRON — in jeder unterstützten Währung oder untereinander zu bewerten. Kryptopreise kommen von Coinbase und werden alle paar Minuten aktualisiert.",
+      "Stelle den Schalter über den Feldern auf Krypto, um zehn beliebte Kryptowährungen — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano und Chainlink — in jeder unterstützten Währung oder untereinander zu bewerten. Kryptopreise kommen von Coinbase und werden alle paar Minuten aktualisiert.",
     ],
     steps: {
       title: "So rechnest du Währungen um",
@@ -254,7 +254,7 @@ export const de: ModeContentSet = {
       items: [
         { name: "Tägliche Referenzkurse", text: "Werktags gegen 16:00 MEZ veröffentlicht; am Wochenende und an Feiertagen gelten die Kurse des letzten Werktags." },
         { name: "Über 30 Währungen", text: "Hauptwährungen und Währungen aus dem Asien-Pazifik-Raum, darunter USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR und AUD." },
-        { name: "Kryptopreise", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA und TRX von Coinbase, höchstens alle 5 Minuten aktualisiert." },
+        { name: "Kryptopreise", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA und LINK von Coinbase, höchstens alle 5 Minuten aktualisiert." },
         { name: "Funktioniert offline", text: "Die letzten Kurse werden mit Datum in deinem Browser gespeichert." },
         { name: "Sinnvolles Runden", text: "Rupiah, Yen, Won, Forint und Krone ohne Nachkommastellen; andere Währungen mit zwei." },
         { name: "Privat", text: "Beträge verlassen nie dein Gerät — nur die öffentliche Kurstabelle wird geladen." },
@@ -308,7 +308,7 @@ export const de: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

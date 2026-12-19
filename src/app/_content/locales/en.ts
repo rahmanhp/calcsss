@@ -337,7 +337,7 @@ export const en: ModeContentSet = {
     intro: [
       "Convert between more than 30 currencies using official daily reference rates. Type an amount and the converted value updates instantly; the line under the fields shows the rate for one unit and the date the rates were published.",
       "Rates come from Frankfurter, a free open-source service that republishes the reference rates of the European Central Bank and other central banks. They are updated once per working day, cached in your browser and refreshed at most once a day — if you are offline, Calcsss keeps using the last rates it saved and tells you how old they are.",
-      "Switch the chip above the fields to Crypto to price the ten largest cryptocurrencies — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano and TRON — in any of the supported currencies, or against each other. Crypto prices come from Coinbase and refresh every few minutes.",
+      "Switch the chip above the fields to Crypto to price ten popular cryptocurrencies — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano and Chainlink — in any of the supported currencies, or against each other. Crypto prices come from Coinbase and refresh every few minutes.",
     ],
     steps: {
       title: "How to convert currency",
@@ -355,7 +355,7 @@ export const en: ModeContentSet = {
       items: [
         { name: "Daily reference rates", text: "Published once per working day around 16:00 CET; weekends and holidays keep the last working day's rates." },
         { name: "30+ currencies", text: "Major and Asia-Pacific currencies, including USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR and AUD." },
-        { name: "Crypto prices", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA and TRX from Coinbase, refreshed at most every 5 minutes." },
+        { name: "Crypto prices", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA and LINK from Coinbase, refreshed at most every 5 minutes." },
         { name: "Works offline", text: "The last rates are stored in your browser, labelled with their date." },
         { name: "Sensible rounding", text: "Rupiah, yen, won, forint and króna are shown without decimals; other currencies with two." },
         { name: "Private", text: "Amounts never leave your device — only the public rate table is downloaded." },
@@ -409,7 +409,7 @@ export const en: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

@@ -336,7 +336,7 @@ export const id: ModeContentSet = {
     intro: [
       "Konversi antara lebih dari 30 mata uang memakai kurs referensi harian resmi. Ketik jumlahnya dan nilai konversi langsung diperbarui; baris di bawah kolom menampilkan kurs untuk satu unit dan tanggal kurs tersebut diterbitkan.",
       "Kurs berasal dari Frankfurter, layanan open-source gratis yang menerbitkan ulang kurs referensi Bank Sentral Eropa dan bank sentral lainnya. Kurs diperbarui sekali per hari kerja, disimpan di browser-mu, dan diambil ulang paling sering sekali sehari — kalau sedang offline, Calcsss tetap memakai kurs terakhir yang tersimpan dan memberi tahu umurnya.",
-      "Ganti chip di atas kolom ke Kripto untuk melihat harga sepuluh kripto terbesar — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano, dan TRON — dalam mata uang yang didukung, atau antar sesama kripto. Harga kripto berasal dari Coinbase dan diperbarui setiap beberapa menit.",
+      "Ganti chip di atas kolom ke Kripto untuk melihat harga sepuluh kripto populer — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano, dan Chainlink — dalam mata uang yang didukung, atau antar sesama kripto. Harga kripto berasal dari Coinbase dan diperbarui setiap beberapa menit.",
     ],
     steps: {
       title: "Cara konversi mata uang",
@@ -354,7 +354,7 @@ export const id: ModeContentSet = {
       items: [
         { name: "Kurs referensi harian", text: "Diterbitkan sekali per hari kerja sekitar pukul 16:00 CET; akhir pekan dan hari libur memakai kurs hari kerja terakhir." },
         { name: "30+ mata uang", text: "Mata uang utama dan Asia-Pasifik, termasuk USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR, dan AUD." },
-        { name: "Harga kripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA, dan TRX dari Coinbase, diperbarui paling cepat setiap 5 menit." },
+        { name: "Harga kripto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA, dan LINK dari Coinbase, diperbarui paling cepat setiap 5 menit." },
         { name: "Bisa offline", text: "Kurs terakhir disimpan di browser-mu, lengkap dengan tanggalnya." },
         { name: "Pembulatan yang pas", text: "Rupiah, yen, won, forint, dan króna ditampilkan tanpa desimal; mata uang lain dengan dua desimal." },
         { name: "Privat", text: "Jumlah yang kamu ketik tidak pernah keluar dari perangkatmu — hanya tabel kurs publik yang diunduh." },
@@ -408,7 +408,7 @@ export const id: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],
