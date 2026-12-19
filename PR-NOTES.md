@@ -86,6 +86,13 @@ Yang ada di `lite` tapi belum ada di Calcsss:
 16. ✓ **Playwright `timezoneId`**: `lite` pakai `Asia/Jakarta`, Calcsss tetap `UTC`,
     karena tes Date mode sengaja netral zona waktu.
 
+17. ✓ **Dari semua .md di `lite`** (DEVELOPMENT, TESTING, README, docs/SEO, RELEASE-CHECKLIST, RULES):
+    - hanya `dev` → `staging` → `main`, tidak ada branch lain; author commit selalu Rahman (`rahmanhp`);
+    - `robots.txt` memblokir preview (`VERCEL_ENV` bukan `production`), dengan unit test;
+    - DEVELOPMENT: bagian Environment variables dan Reset version lewat `retag`;
+    - SEO.md: bagian Search Console dan Robots; README: CI manual + Dependabot;
+    - release checklist: cek sitemap berisi tanggal rilis dan `robots.txt` di production.
+
 Yang **tidak** diambil (khusus `lite`): MDX/docs pipeline, Tailwind, token build (`build-tokens.js`), packages npm,
 publish-npm workflow, prefix `liteds:` untuk storage (Calcsss bukan bagian ekosistem Lite).
 

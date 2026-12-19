@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import packageJson from "../../../package.json";
+import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { getCurrentRelease, readChangelogEntries } from "@/app/_utils/changelogFile";
 
@@ -29,5 +30,16 @@ describe("sitemap lastModified", () => {
     const currency = entries.filter((entry) => entry.url.endsWith("/currency-converter"));
     expect(currency.length).toBeGreaterThan(0);
     expect(currency.every((entry) => entry.changeFrequency === "daily")).toBe(true);
+  });
+});
+
+describe("robots", () => {
+  it("blocks previews and allows production", () => {
+    const original = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = "preview";
+    expect(robots().rules).toEqual({ userAgent: "*", disallow: "/" });
+    process.env.VERCEL_ENV = "production";
+    expect(robots()).toMatchObject({ sitemap: "https://calcsss.vercel.app/sitemap.xml" });
+    process.env.VERCEL_ENV = original;
   });
 });

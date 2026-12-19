@@ -65,7 +65,7 @@ npm run build && npm run test:e2e
 
 ## Continuous Integration
 
-Every push and pull request to `dev`, `staging` or `main` runs lint, type checking, unit tests and a production build, then the Playwright suite on that build, via GitHub Actions (see `.github/workflows/ci.yml`).
+Every check, e2e included, runs in the cloud session before each push to `dev` and before each release. CI in GitHub Actions (`.github/workflows/ci.yml`) runs only by hand, as a backup; Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
 
 ## Project Structure
 
