@@ -6,13 +6,13 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-icon-neutral-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .buttonIcon[data-variant="outline"] {

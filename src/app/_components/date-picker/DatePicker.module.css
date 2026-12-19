@@ -3,7 +3,7 @@
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   color: var(--color-text-neutral-primary);
 }
 
@@ -11,32 +11,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .titleButton {
   height: 36px;
-  padding: 6px 6px 6px 8px;
+  padding: 6px 6px 6px var(--space-2);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 15px;
   line-height: 20px;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .titleIcon {
   width: 20px;
   height: 20px;
   color: var(--color-icon-neutral-secondary);
-  transition: transform 150ms ease-in-out;
+  transition: transform var(--duration-normal) var(--ease-in-out);
 }
 
 .datePicker:not([data-view="days"]) .titleIcon {
@@ -45,7 +45,7 @@
 
 .nav {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .navButton {
@@ -55,11 +55,11 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-icon-neutral-secondary);
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .navButton > svg {
@@ -71,13 +71,13 @@
 .monthsGrid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .week {
   display: grid;
   grid-template-columns: repeat(7, 40px);
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .weekday {
@@ -98,14 +98,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-key);
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--color-text-neutral-primary);
   font-size: 14px;
   line-height: 20px;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .day {
@@ -120,7 +120,7 @@
 .month[data-current="true"] {
   border-color: var(--color-border-brand);
   color: var(--color-text-brand-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .day[aria-selected="true"],
@@ -128,13 +128,13 @@
   border-color: transparent;
   background: var(--color-fg-brand-primary);
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .monthRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .month {
@@ -150,27 +150,27 @@
 }
 
 .footer {
-  padding-top: 12px;
+  padding-top: var(--space-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--color-border-neutral-tertiary);
+  gap: var(--space-3);
+  border-top: var(--border-default) solid var(--color-border-neutral-tertiary);
 }
 
 .todayButton {
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-pill);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 13px;
   line-height: 16px;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .hint {

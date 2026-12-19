@@ -4,18 +4,18 @@
   justify-content: center;
   width: 100%;
   height: 56px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-key);
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-lg);
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 22px;
   line-height: 100%;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease-in-out, border-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), border-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .key[data-size="compact"] {

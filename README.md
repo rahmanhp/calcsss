@@ -9,10 +9,10 @@ A web-based calculator built as a personal playground project to sharpen coding 
 | Aspect | Choice |
 |---|---|
 | Framework | Next.js (App Router) + TypeScript |
-| Styling | CSS Modules with a global design token system |
+| Styling | CSS Modules with a global design token system (foundations from Lite Design System) |
 | Animation | GSAP |
 | Theming | Dark mode |
-| Icons | [Lite Icons](https://www.npmjs.com/package/lite-icons-react) |
+| Icons | [Lite Icons](https://www.npmjs.com/package/@liteds/icons-react) |
 | Storage | Browser LocalStorage (no backend) |
 | Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |
@@ -75,7 +75,7 @@ src/app/
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
   _content/      # Guide/SEO copy per mode and language (locales/), metadata / JSON-LD builders
   _i18n/         # Languages, URL helpers, translated interface strings, useI18n()
-  _foundations/  # Design tokens: raw color palette, typography
+  _foundations/  # Design tokens: color, typography, dimension, elevation, motion
   _hooks/        # Shared hooks (pressed state, keyboard shortcuts, breakpoints)
   _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
   _templates/    # App shell

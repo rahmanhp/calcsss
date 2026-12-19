@@ -4,10 +4,10 @@ Web-based calculator built as a personal playground project to sharpen coding an
 
 ## Tech Stack:
 - Framework: Next.js (App Router) + TypeScript
-- Styling: CSS Modules with a global token system
+- Styling: CSS Modules with a global token system (foundations from Lite Design System; Calcsss keeps its own colors and fonts)
 - Animation: GSAP
 - Theming: Dark mode only (since 2.0.0)
-- Icons: Lite Icons (lite-icons-react)
+- Icons: Lite Icons (@liteds/icons-react)
 - Storage: Browser LocalStorage (calculation history, no backend)
 - Testing: Vitest (unit), Playwright + axe-core (end-to-end, accessibility)
 - Hosting: Vercel

@@ -110,7 +110,15 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
   non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks. Since 2.2.0
   the title cycles days → months → years (a 12-year page) so far-off years are a few taps away.
-- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
+- Foundations (2.3.0): `src/app/_foundations/` follows the Lite Design System (`rahmanhp/lite`, `tokens/*.json`)
+  structure and names, while Calcsss keeps its own colors (`color-system.css` + semantic `--color-*` in `index.css`)
+  and fonts (Geist / Geist Mono). `dimension.css`: `--space-0…24` (4px steps), `--radius-none|sm|md|lg|xl|full` plus
+  Calcsss's `--radius-2xl` (24px panels), `--border-default|strong`; `elevation.css`: Calcsss's dark `--shadow-md|lg|xl`,
+  `--blur-bar` (16px, kept) and `--blur-overlay`; `motion.css`: `--duration-fast|normal|slow`, `--ease-out|in-out`
+  (CSS transitions; GSAP keeps `_utils/motion.ts`); weights `--font-weight-regular|medium|semibold`. Use tokens in CSS
+  Modules; off-scale values (6px, 10px, 14px, 200ms…) stay raw so the look doesn't change.
+- Icons: Lite Icons (`@liteds/icons-react`, pinned exactly; since 2.3.0, replacing `lite-icons-react`): Stroke
+  components are `XStrokeIcon`, Solid `XSolidIcon`. Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
   Stroke at rest and disabled, Solid on hover/pressed/selected/on/open — use `<StateIcon stroke={XIcon} solid={XSolidIcon} />`
   (`src/app/_components/icon/`) as a direct child of the control; the swap is pure CSS in `globals.css`
   (`[data-icon]`, add `data-icon-host` to a non-button host). Decorative icons (search field, empty state) stay plain

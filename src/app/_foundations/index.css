@@ -1,5 +1,8 @@
 @import './color-system.css';
 @import './typography.css';
+@import './dimension.css';
+@import './elevation.css';
+@import './motion.css';
 
 /* Calcsss is dark-only since 2.0.0. */
 :root {
@@ -47,16 +50,12 @@
   /* Overlay */
   --color-overlay-neutral: rgba(0, 0, 0, 0.64);
 
-  /* Radius */
-  --radius-panel: 24px;
-  --radius-card: 16px;
-  --radius-key: 12px;
-  --radius-control: 8px;
-  --radius-pill: 400px;
-
   /* Token Typography */
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 }
 
 /*
