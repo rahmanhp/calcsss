@@ -150,3 +150,26 @@ test("fullscreen stops growing on a tall narrow screen too (tablet in portrait)"
   expect(1438 - (box.y + box.height)).toBeGreaterThan(200);
   expect(Math.abs(box.x - (702 - (box.x + box.width)))).toBeLessThanOrEqual(1);
 });
+
+test("fullscreen keeps the result display at its fixed height instead of filling the screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Viewports are set explicitly");
+  // Desktop, tall desktop, tablet, phone, and a short phone (iPhone Safari with its toolbars) at 84px.
+  const cases = [
+    { width: 1440, height: 900, display: 108 },
+    { width: 1440, height: 1200, display: 108 },
+    { width: 768, height: 1024, display: 108 },
+    { width: 375, height: 812, display: 108 },
+    { width: 390, height: 664, display: 84 },
+  ];
+  for (const { width, height, display } of cases) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/scientific-calculator"]) {
+      await openApp(page, path);
+      await page.getByRole("button", { name: "Fullscreen" }).click();
+      await expect(page.getByRole("button", { name: "Fullscreen" })).toHaveAttribute("aria-pressed", "true");
+      const box = await page.getByRole("tabpanel").locator("[class*='_display']").boundingBox();
+      expect(box?.height, `${path} at ${width}×${height}`).toBe(display);
+      await page.getByRole("button", { name: "Fullscreen" }).click();
+    }
+  }
+});

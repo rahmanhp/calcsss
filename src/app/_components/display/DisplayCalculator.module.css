@@ -1,10 +1,12 @@
+/* Fixed height on every device, in and out of fullscreen: room for one expression row and the result.
+   Results scale down to fit (`--result-scale`), so the display never grows or shrinks with its content. */
 .display {
   position: relative;
   width: 100%;
-  min-height: 108px;
+  height: 108px;
   padding-top: 8px;
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
@@ -110,13 +112,11 @@
   }
 }
 
-/* Fullscreen on a short screen: the display gives up its spare lines before the keys shrink further. */
-:global([data-fullscreen="true"]) .display {
-  min-height: 72px;
-}
-
-@media (max-height: 800px) {
+/* Fullscreen on a short phone screen (iPhone Safari keeps its toolbars): a smaller fixed height that still
+   holds the expression row and the result at mobile sizes, so the keys keep a usable size. */
+@media (max-height: 800px) and (max-width: 1023px) {
   :global([data-fullscreen="true"]) .display {
-    min-height: 52px;
+    height: 84px;
+    padding-top: 0;
   }
 }

@@ -1,5 +1,5 @@
-/* Desktop / laptop: rail · calculator (456px) · history (380px). The history column
-   stretches to the row height (never shorter than the Standard panel) and scrolls inside. */
+/* Desktop / laptop: rail · calculator (456px) · history (380px). The calculator panel sets the row
+   height in every mode; the rail and the history column stretch to it (history scrolls inside). */
 .calculator {
   width: 100%;
   padding: 32px 24px;
@@ -12,7 +12,7 @@
 .railColumn {
   display: flex;
   flex-shrink: 0;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .calculatorColumn {
@@ -74,7 +74,6 @@
 .historyColumn {
   position: relative;
   width: 380px;
-  min-height: 632px;
   flex-shrink: 1;
 }
 
@@ -139,10 +138,6 @@
     max(24px, env(safe-area-inset-left));
 }
 
-.calculator[data-fullscreen="true"] .railColumn {
-  align-items: stretch;
-}
-
 .calculator[data-fullscreen="true"] .calculatorColumn {
   width: clamp(456px, 36vw, 560px);
   min-height: 0;
@@ -151,10 +146,6 @@
 
 .calculator[data-fullscreen="true"] .panel {
   flex: 1;
-  min-height: 0;
-}
-
-.calculator[data-fullscreen="true"] .historyColumn {
   min-height: 0;
 }
 
