@@ -8,8 +8,10 @@
 | End-to-end | Playwright | `npm run test:e2e` | Routes, user flows, layout at 5 widths, accessibility (axe), desktop + mobile |
 | Manual | Browser | — | Motion, visual fidelity, touch feel (checklist below) |
 
-CI runs lint, typecheck, unit tests, build and end-to-end tests on every push and pull request to `dev`,
-`staging` and `main` (`.github/workflows/ci.yml`).
+Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
+Playwright suite run there before every push to `dev` and before every release. CI (`.github/workflows/ci.yml`)
+starts on no push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI →
+Run workflow).
 
 ## Unit tests (Vitest)
 

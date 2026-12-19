@@ -34,6 +34,11 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Don't generate files (including diagrams/mermaid) for things that can be explained in chat — always explain directly in plain chat text to avoid wasting tokens.
 - New chat, no upload: check previous chats in this project for context, then explicitly ask Rahman if there's solo code progress since last chat (don't assume last-seen code is current).
 - New chat, .zip uploaded: treat it as source of truth for current project state.
+- "Jawab dulu" / "konfirmasi dulu" means answer or propose only: no files changed, nothing run that changes state.
+- Break every job into short numbered steps and keep track of what is done and what is not; report results compactly.
+- New npm dependencies: pin a version that is at least two weeks old.
+- Work only on `dev` (→ `staging` → `main`). A session that opens on a `claude/*` branch switches to `dev` and deletes
+  that branch locally; the sandbox can't delete branches on GitHub, so Rahman deletes it in the GitHub UI.
 
 ## Code Delivery Format:
 - Send code as plain before/after code blocks (Before: / After:) with separate code blocks (include language label e.g. tsx), sent per file, separated by a dash divider ("--------------------") between files. Under each file name, write one combined short caption covering all the fix contexts in that file. Each Before/After pair is written sequentially without bullets; multiple Before/After pairs within the same file are separated by a 50-character equals divider ("================================================== ").

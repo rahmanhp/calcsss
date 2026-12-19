@@ -44,6 +44,12 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `npm run test:e2e`, then check the change in the browser at desktop (1440), laptop (1024), the tablet
   range (900), tablet (768) and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox,
   run e2e with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- Checks run only in the sandbox: CI (`ci.yml`) starts only by hand (a backup), so run every check above, the full
+  e2e suite included, before each push to `dev` and before `release`, and report what passed; bundle commits into
+  one push when no preview is needed right away. After a push, wait for the Vercel preview to be Ready and check the
+  change there before reporting the work as done. Actions still runs "Tag releases", "IndexNow" and Dependabot.
+- Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
+  then squash-merge it. Major upgrades are their own task.
 - A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in
   `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` only with Rahman's OK, and come out once fixed.
 - Calcsss is the reference setup for Rahman's other projects: keep tooling, CI and docs consistent and copyable.

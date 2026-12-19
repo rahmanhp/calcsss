@@ -72,15 +72,25 @@ Then check the change in the browser at 1440, 1024, 900, 768 and 375px in every 
 checks every route at those widths for horizontal scroll and the right history layout; the browser check is for
 how it looks and moves.
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request to `dev`, `staging` and
-`main`: lint, typecheck, unit tests and build in one job, then Playwright on that build. CI must pass on `dev`
-before a release.
+Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
+Playwright suite run there before every push to `dev` and before every release, and the session reports what passed.
+Bundle commits into one push when no preview is needed right away. CI (`.github/workflows/ci.yml`) starts on no
+push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI → Run
+workflow). Every check must pass in the sandbox before a release. After a push, wait for the Vercel preview to be
+Ready and check the change there before calling it done.
+
+Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
+`docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
+
+Dependabot (`.github/dependabot.yml`) opens one grouped pull request a month on `dev` for npm minor and patch
+updates and one for GitHub Actions; major upgrades are planned as their own task. Test each in the sandbox, then
+squash-merge it.
 
 ## Commits
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
 `commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
-There is no `pre-commit` hook; lint and tests run in CI on every push. The type decides the next version:
+There is no `pre-commit` hook; lint and tests run in the cloud session before every push. The type decides the next version:
 
 | Type | Bump | Use for |
 | ---- | ---- | ------- |
@@ -123,7 +133,9 @@ node deploy.js preview [target-version]
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
   since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
-  (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand. `main` content always equals `dev` right after a deploy.
+  (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand.
+  To move an existing tag to the newest `chore(release): X.Y.Z` commit (after a version reset), dispatch it with
+  `-f "inputs[retag]=X.Y.Z"`. `main` content always equals `dev` right after a deploy.
 - `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
   that step fails without stopping `deploy`, and the push to `main` deploys through Vercel's Git integration.
 
