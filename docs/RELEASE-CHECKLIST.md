@@ -21,7 +21,6 @@ Earlier releases: [`docs/history/`](history).
 ## 2. Checks on `dev`
 
 - [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
-- [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 - [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
 
