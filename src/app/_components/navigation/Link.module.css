@@ -3,11 +3,11 @@
   height: auto;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 16px;
   line-height: 20px;
   text-decoration: none;
-  transition: color 150ms ease-in-out, transform 150ms ease-in-out, font-size 150ms ease, line-height 150ms ease;
+  transition: color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out), font-size var(--duration-normal) var(--ease-out), line-height var(--duration-normal) var(--ease-out);
 }
 
 .link:hover {

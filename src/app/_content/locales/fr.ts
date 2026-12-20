@@ -236,7 +236,7 @@ export const fr: ModeContentSet = {
     intro: [
       "Convertissez entre plus de 30 devises avec les taux de référence officiels du jour. Tapez un montant et la valeur convertie se met à jour aussitôt ; la ligne sous les champs indique le taux pour une unité et la date de publication.",
       "Les taux proviennent de Frankfurter, un service libre et gratuit qui republie les taux de référence de la Banque centrale européenne et d’autres banques centrales. Ils sont mis à jour une fois par jour ouvré, gardés dans votre navigateur et rechargés au plus une fois par jour ; hors ligne, Calcsss utilise les derniers taux enregistrés et indique leur ancienneté.",
-      "Basculez le sélecteur au-dessus des champs sur Crypto pour obtenir le cours des dix plus grandes cryptomonnaies — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano et TRON — dans n’importe quelle devise disponible, ou entre elles. Les cours crypto viennent de Coinbase et sont actualisés toutes les quelques minutes.",
+      "Basculez le sélecteur au-dessus des champs sur Crypto pour obtenir le cours de dix cryptomonnaies populaires — Bitcoin, Ethereum, Tether, XRP, BNB, Solana, USD Coin, Dogecoin, Cardano et Chainlink — dans n’importe quelle devise disponible, ou entre elles. Les cours crypto viennent de Coinbase et sont actualisés toutes les quelques minutes.",
     ],
     steps: {
       title: "Comment convertir des devises",
@@ -254,7 +254,7 @@ export const fr: ModeContentSet = {
       items: [
         { name: "Taux de référence quotidiens", text: "Publiés chaque jour ouvré vers 16 h CET ; le week-end et les jours fériés gardent les taux du dernier jour ouvré." },
         { name: "Plus de 30 devises", text: "Grandes devises et devises d’Asie-Pacifique, dont USD, EUR, GBP, JPY, CNY, IDR, SGD, MYR, THB, PHP, KRW, INR et AUD." },
-        { name: "Cours crypto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA et TRX depuis Coinbase, actualisés au plus toutes les 5 minutes." },
+        { name: "Cours crypto", text: "BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA et LINK depuis Coinbase, actualisés au plus toutes les 5 minutes." },
         { name: "Fonctionne hors ligne", text: "Les derniers taux sont gardés dans votre navigateur, avec leur date." },
         { name: "Arrondi adapté", text: "Roupie, yen, won, forint et couronne islandaise sans décimales ; les autres devises avec deux." },
         { name: "Confidentiel", text: "Les montants ne quittent jamais votre appareil : seule la table publique des taux est téléchargée." },
@@ -308,7 +308,7 @@ export const fr: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "Dogecoin"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

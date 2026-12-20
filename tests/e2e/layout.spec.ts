@@ -25,6 +25,40 @@ test.describe("layout", () => {
       }
     });
   }
+
+  for (const width of [1440, 1024]) {
+    test(`the rail and history match the calculator panel's height in every mode at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const { path } of ROUTES) {
+        await openApp(page, path);
+        const heights = await page.evaluate(() => {
+          const height = (element: Element | null) => Math.round(element?.getBoundingClientRect().height ?? -1);
+          return {
+            panel: height(document.getElementById("calculator-panel")),
+            rail: height(document.querySelector("[role='tablist']")),
+            history: height(document.querySelector("section[aria-labelledby='history-title']")),
+          };
+        });
+        expect(heights.rail, `${path} rail`).toBe(heights.panel);
+        expect(heights.history, `${path} history`).toBe(heights.panel);
+      }
+    });
+  }
+
+  for (const width of WIDTHS) {
+    test(`the result display keeps one fixed height at ${width}px`, async ({ page }) => {
+      for (const height of [700, 900, 1200]) {
+        await page.setViewportSize({ width, height });
+        for (const path of ["/", "/scientific-calculator"]) {
+          await openApp(page, path);
+          const display = page.getByRole("tabpanel").locator("[class*='_display']");
+          await expect(display).toHaveCount(1);
+          const box = await display.boundingBox();
+          expect(box?.height, `${path} at ${width}×${height}`).toBe(108);
+        }
+      }
+    });
+  }
 });
 
 test("icon buttons have at least a 44×44 tap area on touch screens", async ({ page, isMobile }) => {

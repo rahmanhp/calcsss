@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.3.0](https://github.com/rahmanhp/calcsss/compare/v2.2.1...v2.3.0) (2026-12-20)
+
+### Improvements
+
+* A fresh coat from the Lite design system: crisper icons from Lite Icons, and spacing, corners and motion that follow Lite's foundations, with the same colors and fonts you know
+* The answer area in Standard and Scientific keeps one steady height on every screen, in fullscreen too, so the keys no longer jump around
+* The mode bar and the history panel now line up with the calculator in every mode, Date included
+* Added to your iPhone Home Screen, Calcsss now shows up by its own name
+
+### Bug Fixes
+
+* Crypto prices load again where Coinbase is blocked: Calcsss switches to CoinGecko on its own
+* Chainlink (LINK) replaces TRON in Crypto, since TRON prices are no longer available; a saved TRON conversion switches back to BTC → USD
+
 ## [2.2.1](https://github.com/rahmanhp/calcsss/compare/v2.2.0...v2.2.1) (2026-12-05)
 
 ### Improvements

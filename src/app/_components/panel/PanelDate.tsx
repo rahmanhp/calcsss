@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useRef, useState } from "react";
-import { CalendarIcon, CalendarSolidIcon, CancelIcon, CancelSolidIcon, MinusIcon, MinusSolidIcon, PlusIcon, PlusSolidIcon } from "lite-icons-react";
+import { CalendarStrokeIcon, CalendarSolidIcon, CancelStrokeIcon, CancelSolidIcon, MinusStrokeIcon, MinusSolidIcon, PlusStrokeIcon, PlusSolidIcon } from "@liteds/icons-react";
 import { ButtonIcon } from "@/app/_components/button";
 import { DatePicker, DatePickerPopover } from "@/app/_components/date-picker";
 import { BottomSheet } from "@/app/_components/sheet";
@@ -90,7 +90,7 @@ function DateField({ label, pickerLabel, value, onChange }: DateFieldProps) {
         </button>
         {/* Mouse/touch shortcut to the same picker; keyboard users reach it through the field. */}
         <span className={`${styles.pickerButton} pressable`} data-icon-host data-hit-area aria-hidden="true" onClick={() => triggerRef.current?.click()}>
-          <StateIcon stroke={CalendarIcon} solid={CalendarSolidIcon} />
+          <StateIcon stroke={CalendarStrokeIcon} solid={CalendarSolidIcon} />
         </span>
       </div>
       {isPickerOpen && !isNarrowViewport && (
@@ -109,7 +109,7 @@ function DateField({ label, pickerLabel, value, onChange }: DateFieldProps) {
             <div className={styles.sheetPicker}>
               <div className={styles.sheetHeader}>
                 <h2 className={styles.sheetTitle}>{label}</h2>
-                <ButtonIcon icon={<StateIcon stroke={CancelIcon} solid={CancelSolidIcon} />} label={format(m.date.closePicker, { label: pickerLabel, labelLower: pickerLabel.toLowerCase() })} size="small" onClick={requestClose} />
+                <ButtonIcon icon={<StateIcon stroke={CancelStrokeIcon} solid={CancelSolidIcon} />} label={format(m.date.closePicker, { label: pickerLabel, labelLower: pickerLabel.toLowerCase() })} size="small" onClick={requestClose} />
               </div>
               <DatePicker
                 value={value}
@@ -152,7 +152,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           disabled={value <= 0}
           onClick={() => onChange(clamp(value - 1))}
         >
-          <StateIcon stroke={MinusIcon} solid={MinusSolidIcon} />
+          <StateIcon stroke={MinusStrokeIcon} solid={MinusSolidIcon} />
         </button>
         <input
           id={inputId}
@@ -173,7 +173,7 @@ function Stepper({ label, value, max, onChange }: StepperProps) {
           disabled={value >= max}
           onClick={() => onChange(clamp(value + 1))}
         >
-          <StateIcon stroke={PlusIcon} solid={PlusSolidIcon} />
+          <StateIcon stroke={PlusStrokeIcon} solid={PlusSolidIcon} />
         </button>
       </div>
     </div>

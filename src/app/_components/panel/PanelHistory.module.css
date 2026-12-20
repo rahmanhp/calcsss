@@ -4,8 +4,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-panel);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-2xl);
   background: var(--color-fg-neutral-primary);
   overflow: hidden;
 }
@@ -17,12 +17,12 @@
 }
 
 .header {
-  padding: 20px 20px 12px;
+  padding: var(--space-5) var(--space-5) var(--space-3);
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .titleGroup {
@@ -34,15 +34,15 @@
 .title {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 18px;
   line-height: 24px;
 }
 
 .count {
   min-width: 28px;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-full);
   background: var(--color-fg-neutral-secondary);
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
@@ -54,15 +54,15 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .tools {
-  padding: 0 16px 12px;
+  padding: 0 var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .search {
@@ -70,12 +70,12 @@
   display: flex;
   align-items: center;
   height: 40px;
-  padding: 0 8px 0 12px;
-  gap: 8px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-control);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  gap: var(--space-2);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-md);
   background: var(--color-bg-inset);
-  transition: border-color 150ms ease-in-out;
+  transition: border-color var(--duration-normal) var(--ease-in-out);
 }
 
 .search:focus-within {
@@ -112,8 +112,8 @@
 .searchKbd {
   min-width: 20px;
   padding: 2px 6px;
-  border: 1px solid var(--color-border-neutral-secondary);
-  border-radius: 4px;
+  border: var(--border-default) solid var(--color-border-neutral-secondary);
+  border-radius: var(--radius-sm);
   color: var(--color-text-neutral-tertiary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -129,15 +129,15 @@
 
 .chip {
   height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-3);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
   font-size: 12px;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -162,13 +162,13 @@
 
 .emptyState,
 .noMatches {
-  padding: 32px 24px;
+  padding: var(--space-8) var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 16px;
+  gap: var(--space-4);
   text-align: center;
 }
 
@@ -185,13 +185,13 @@
 .emptyInfo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .emptyTitle {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 16px;
   line-height: 20px;
 }
@@ -213,7 +213,7 @@
 
 .contentScroll {
   min-height: 0;
-  padding: 4px 16px 16px;
+  padding: var(--space-1) var(--space-4) var(--space-4);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -236,18 +236,18 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   list-style: none;
 }
 
 .entry {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .dayLabel {
-  padding: 12px 4px 4px;
+  padding: var(--space-3) var(--space-1) var(--space-1);
   color: var(--color-text-neutral-quaternary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -257,11 +257,11 @@
 }
 
 .entryBody {
-  padding: 6px 4px;
+  padding: 6px var(--space-1);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .entryValues {
@@ -270,22 +270,22 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .entryExpression,
 .result {
   min-width: 0;
   max-width: 100%;
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
   border-radius: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   cursor: pointer;
   overflow-wrap: anywhere;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .entryExpression {
@@ -303,7 +303,7 @@
 }
 
 .entryExpression > span:not(:last-child) {
-  margin-right: 4px;
+  margin-right: var(--space-1);
 }
 
 .entryValues > * {
@@ -373,14 +373,14 @@
   flex-direction: column;
   flex-shrink: 0;
   align-items: flex-end;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .entryActions {
   display: flex;
   gap: 2px;
   opacity: 0;
-  transition: opacity 150ms ease-in-out;
+  transition: opacity var(--duration-normal) var(--ease-in-out);
 }
 
 .entry:hover .entryActions,

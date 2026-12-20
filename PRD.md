@@ -9,10 +9,10 @@ Calcsss is a web-based calculator built as a personal playground project to shar
 | Aspect | Choice |
 |---|---|
 | Framework | Next.js (App Router) + TypeScript |
-| Styling | CSS Modules with a global token system |
+| Styling | CSS Modules with a global token system (foundations from Lite Design System) |
 | Animation | GSAP |
 | Theming | Dark mode only (since 2.0.0) |
-| Icons | Lite Icons (`lite-icons-react`) |
+| Icons | Lite Icons (`@liteds/icons-react`) |
 | Storage | Browser LocalStorage (no backend) |
 | Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |
@@ -47,7 +47,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.1c Fullscreen (2.1.0)
 - A fullscreen toggle sits in the panel header (next to the history button below 1024px), with the `F` shortcut. It is a toggle button (`aria-pressed`), its tooltip reads "Fullscreen · F" / "Exit fullscreen · F".
-- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. Like a calculator app, the layout is exactly one screen tall (`100dvh`) and does not scroll: the panel fills the height, the display takes the spare space and the keys grow with it up to a limit (88px) or shrink to a minimum (44px, 36px for Scientific's function keys) on short screens; each keypad's height comes from its row count, so keys never overlap. Screens up to 800px tall (iPhone Safari with its toolbars, small laptops) use tighter spacing and smaller minimums (36px, 26px for Scientific's function keys) so every mode still fits. Convert and Currency keep their fields and the rate note at full size and let the keypad take the rest. From 1024px up the rail, calculator and history are all screen height. At every width the layout grows up to 960px: on a taller screen (desktop, tablets in portrait) it stops growing and sits centred, so the panel keeps calculator proportions; phones are never that tall and keep the full screen height. Below 1024px the history peek bar is hidden and history opens from the header button. Padding respects the iPhone safe areas (`viewport-fit=cover`). Only a screen too short for the smallest keys (under about 650px) falls back to scrolling inside the calculator.
+- Fullscreen hides the navbar, the guide and the footer; the guide stays in the HTML (hidden) so search engines still read it. Like a calculator app, the layout is exactly one screen tall (`100dvh`) and does not scroll: the panel fills the height, the display keeps its fixed height and the keypads take the spare space (Scientific's function keys stay shorter than the number keys), never shrinking below a minimum (44px, 36px for Scientific's function keys); each keypad's height comes from its row count, so keys never overlap. Screens up to 800px tall (iPhone Safari with its toolbars, small laptops) use tighter spacing and smaller minimums (36px, 26px for Scientific's function keys; 34px and 25px on phones, where the display is 84px and the live preview sits over its free top space) so every mode still fits. Convert and Currency keep their fields and the rate note at full size and let the keypad take the rest. From 1024px up the rail, calculator and history are all screen height. At every width the layout grows up to 960px: on a taller screen (desktop, tablets in portrait) it stops growing and sits centred, so the panel keeps calculator proportions; phones are never that tall and keep the full screen height. Below 1024px the history peek bar is hidden and history opens from the header button. Padding respects the iPhone safe areas (`viewport-fit=cover`). Only a screen too short for the smallest keys (under about 650px) falls back to scrolling inside the calculator.
 - History follows the normal layout: side panel from 1024px up, bottom sheet below.
 - It uses the browser's Fullscreen API on the whole page when available; where it isn't (iPhone Safari) or the request is refused, the in-page mode alone applies. Leaving the browser's fullscreen (Esc, browser UI) also leaves the mode.
 - Leave with the same button, `F` or `Esc`. In fullscreen, `Esc` only leaves fullscreen and does not clear the expression. `F` and `Esc` are ignored while typing in a field or while a dialog is open.
@@ -81,7 +81,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - Same layout as Convert; the pickers list currencies by code and name (e.g. `USD · US Dollar`). The default pair is USD → IDR and the last pair is remembered.
 - Rates come from [Frankfurter](https://frankfurter.dev) (`api.frankfurter.dev/v1`): free, no API key, official reference rates published once per working day. They are fetched client-side (no backend), cached in LocalStorage, and refetched at most once a day.
 - The hint shows the rate and the rate date returned by the API (`date` field), e.g. "Rates as of 1 Dec 2026" — never the time the app fetched it. Offline, the last saved rates are used and labelled with their date.
-- **Crypto (2.2.0)**: Fiat | Crypto chips above the fields (same chips as Convert's categories). Crypto lists ten major coins (BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA, TRX) on one side and any fiat currency on the other; swap works both ways. Prices come from Coinbase's public `exchange-rates` endpoint (no API key), fetched client-side, cached in LocalStorage for 5 minutes and used offline with their time shown. Coin amounts keep up to 8 decimals.
+- **Crypto (2.2.0)**: Fiat | Crypto chips above the fields (same chips as Convert's categories). Crypto lists ten major coins (BTC, ETH, USDT, XRP, BNB, SOL, USDC, DOGE, ADA, LINK; LINK replaced TRX in 2.3.0 after Coinbase dropped it) on one side and any fiat currency on the other; swap works both ways. Prices come from Coinbase's public `exchange-rates` endpoint (no API key); if Coinbase fails or is blocked (as on Indonesian networks), CoinGecko's public `simple/price` endpoint is used, with fiat rates from Frankfurter (2.3.0). Both are fetched client-side, cached in LocalStorage for 5 minutes and used offline with their time shown. A saved pair whose coin is no longer offered falls back to BTC → USD. Coin amounts keep up to 8 decimals.
 
 ### 4.6 Date
 - A segmented control switches between **Difference** and **Add / Subtract**.
@@ -91,7 +91,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 
 ### 4.7 History
 - Calculation results are saved to the user's LocalStorage (no backend/database).
-- **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side from 1024px up; history is always visible and matches the calculator's height.
+- **Layout (2.0.0)**: mode rail, calculator panel (456px) and history panel (380px) side by side from 1024px up; history is always visible. Since 2.3.0 the calculator panel sets the height in every mode (Date included) and the mode rail and history panel match it; the result display in Standard and Scientific has one fixed height on every device and never grows with the screen.
 - **Search & filters (2.0.0)**: the history panel holds the app's only search (the navbar search was removed) — matches expressions or results; `/` focuses it. Filter chips: All / Pinned / Today.
 - **Pin (2.0.0)**: entries can be pinned; pinned entries are kept when the 25-entry cap trims old ones.
 - **Day groups (2.0.0)**: entries are grouped under Today / Yesterday / a date, and each entry has Copy and Pin buttons.

@@ -20,7 +20,6 @@ Earlier releases: [`docs/history/`](history).
 
 ## 2. Checks on `dev`
 
-- [ ] CI is green on the latest `dev` push (check job and e2e job)
 - [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 - [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
@@ -40,7 +39,10 @@ Earlier releases: [`docs/history/`](history).
 - [ ] Vercel production deployment is READY
 - [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,
       re-run the workflow from the cloud session (never ask Rahman to tag)
-- [ ] Production: release badge shows the new version and date, changelog opens, every route loads
+- [ ] Production: release badge shows the new version and date, changelog opens, every route loads, sitemap shows
+      the release date, `robots.txt` allows everything (previews disallow everything)
+- [ ] "IndexNow" workflow run on `main` is green (HTTP 200/202); if it did not run, dispatch it from the cloud
+      session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`)
 
 ## 5. Before a new major (only when the next release bumps the major)
 

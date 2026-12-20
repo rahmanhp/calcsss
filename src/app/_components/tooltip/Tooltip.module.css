@@ -1,25 +1,25 @@
 .tooltip {
   width: auto;
   height: auto;
-  padding: 8px 10px;
+  padding: var(--space-2) 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-fg-neutral-inverse-primary);
   overflow: hidden;
-  transition: width 150ms ease, height 150ms ease;
+  transition: width var(--duration-normal) var(--ease-out), height var(--duration-normal) var(--ease-out);
 }
 
 .label {
   color: var(--color-text-neutral-inverse-primary);
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 13px;
   line-height: 100%;
   white-space: nowrap;
   opacity: 1;
-  transition: opacity 150ms ease;
+  transition: opacity var(--duration-normal) var(--ease-out);
 }
 
 .label[data-fading="true"] {

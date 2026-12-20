@@ -4,20 +4,20 @@
 
 .toggle {
   height: 36px;
-  padding: 0 10px 0 8px;
+  padding: 0 10px 0 var(--space-2);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-pill);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 12px;
   line-height: 16px;
   cursor: pointer;
-  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), transform var(--duration-normal) var(--ease-in-out);
 }
 
 .toggle > svg {
@@ -44,10 +44,10 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 1px solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-card);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-xl);
   background: var(--color-fg-neutral-primary);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 48%);
+  box-shadow: var(--shadow-md);
 }
 
 .list[hidden] {
@@ -60,19 +60,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  border-radius: var(--radius-key);
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   text-decoration: none;
-  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+  transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out);
 }
 
 .option[aria-current="true"] {
   color: var(--color-text-neutral-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 @media (hover: hover) and (pointer: fine) {

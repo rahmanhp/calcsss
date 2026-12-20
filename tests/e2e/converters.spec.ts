@@ -56,3 +56,31 @@ test("the Crypto chip converts coins with live prices and remembers the choice",
   await panel.getByRole("radio", { name: "Fiat" }).click();
   await expect(panel.getByText(/Rates as of/)).toBeVisible();
 });
+
+test("a saved crypto pair with a coin that is no longer offered falls back to BTC → USD", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("calcsss-currency-kind", JSON.stringify("crypto"));
+    localStorage.setItem("calcsss-crypto-pair", JSON.stringify({ from: "TRX", to: "USD" }));
+  });
+  await openApp(page, "/currency-converter");
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+
+  await expect(panel.getByRole("combobox", { name: "From currency" })).toHaveValue("BTC");
+  await expect(panel.getByRole("combobox", { name: "To currency" })).toHaveValue("USD");
+  await expect(panel.getByText("1 BTC = 100,000 USD")).toBeVisible();
+  await expect(panel.getByText("No rate for this pair.")).toHaveCount(0);
+});
+
+test("crypto prices fall back to CoinGecko when Coinbase is blocked", async ({ page }) => {
+  await openApp(page, "/currency-converter");
+  await page.route("https://api.coinbase.com/**", (route) => route.abort("blockedbyclient"));
+  await page.route("https://api.coingecko.com/**", (route) => route.fulfill({ json: { bitcoin: { usd: 100_000 } } }));
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+  await panel.getByRole("radio", { name: "Crypto" }).click();
+  await panel.getByRole("combobox", { name: "From currency" }).selectOption("BTC");
+  await panel.getByRole("combobox", { name: "To currency" }).selectOption("IDR");
+
+  // 1 BTC → 100,000 USD → 1,600,000,000 IDR with Frankfurter's mocked rates (USD 1.25, IDR 20,000 per EUR).
+  await expect(panel.getByRole("button", { name: /^To value: 1,600,000,000/ })).toBeVisible();
+  await expect(panel.getByText(/Prices as of/)).toBeVisible();
+});

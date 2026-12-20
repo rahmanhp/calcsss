@@ -67,6 +67,17 @@ without a release keeps the same date, so search engines only see pages as chang
 `changeFrequency` (`daily` for Currency, `monthly` for the rest) and `priority` don't depend on it. If the version
 has no changelog entry, `lastModified` is left out rather than guessed; a unit test fails in that case.
 
+## Search Console
+
+Verified with the meta tag `verification.google` in `src/app/[locale]/layout.tsx`; keep it even after verification
+succeeds, since Google re-checks it. Once verified, submit `https://calcsss.vercel.app/sitemap.xml`.
+
+## Robots
+
+Production allows everything and points to the sitemap. Previews (`VERCEL_ENV` other than `production`) disallow
+everything, so `dev`/`staging` never compete with production (`src/app/robots.ts`, unit test in
+`src/app/__tests__/sitemap.test.ts`).
+
 ## IndexNow
 
 IndexNow tells Bing, Yandex, Seznam, Naver and the other participating engines that pages changed, so a release

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowsChangeHorizontalIcon, ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalIcon, ArrowsChangeVerticalSolidIcon, BackspaceIcon, BackspaceSolidIcon, ChevronDownIcon, ChevronDownSolidIcon } from "lite-icons-react";
+import { ArrowsChangeHorizontalStrokeIcon, ArrowsChangeHorizontalSolidIcon, ArrowsChangeVerticalStrokeIcon, ArrowsChangeVerticalSolidIcon, BackspaceStrokeIcon, BackspaceSolidIcon, ChevronDownStrokeIcon, ChevronDownSolidIcon } from "@liteds/icons-react";
 import {
   CRYPTO_NAMES,
   fetchCryptoRates,
@@ -88,7 +88,7 @@ function ValueField({ side, isActive, value, options, selected, selectLabel, onA
               </option>
             ))}
           </select>
-          <StateIcon stroke={ChevronDownIcon} solid={ChevronDownSolidIcon} className={styles.selectIcon} />
+          <StateIcon stroke={ChevronDownStrokeIcon} solid={ChevronDownSolidIcon} className={styles.selectIcon} />
         </label>
       </div>
       <button
@@ -119,7 +119,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
       <KeyCalculator keyBinding="8" onClick={() => onKey("8")}>8</KeyCalculator>
       <KeyCalculator keyBinding="9" onClick={() => onKey("9")}>9</KeyCalculator>
       <KeyCalculator variant="function" aria-label={m.calculator.backspace} keyBinding="Backspace" onClick={() => onKey("Backspace")}>
-        <StateIcon stroke={BackspaceIcon} solid={BackspaceSolidIcon} />
+        <StateIcon stroke={BackspaceStrokeIcon} solid={BackspaceSolidIcon} />
       </KeyCalculator>
       <KeyCalculator keyBinding="4" onClick={() => onKey("4")}>4</KeyCalculator>
       <KeyCalculator keyBinding="5" onClick={() => onKey("5")}>5</KeyCalculator>
@@ -139,7 +139,7 @@ function ConverterKeypad({ allowsNegative, onKey, onSwitchField }: ConverterKeyp
         keyBinding={["ArrowUp", "ArrowDown"]}
         onClick={onSwitchField}
       >
-        <StateIcon stroke={ArrowsChangeVerticalIcon} solid={ArrowsChangeVerticalSolidIcon} />
+        <StateIcon stroke={ArrowsChangeVerticalStrokeIcon} solid={ArrowsChangeVerticalSolidIcon} />
       </KeyCalculator>
     </div>
   );
@@ -163,7 +163,7 @@ function ConverterLayout({ header, fromField, toField, onSwapUnits, swapLabel, h
       {fromField}
       <div className={styles.swapDivider}>
         <TooltipTrigger label={swapLabel}>
-          <ButtonIcon icon={<StateIcon stroke={ArrowsChangeHorizontalIcon} solid={ArrowsChangeHorizontalSolidIcon} />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
+          <ButtonIcon icon={<StateIcon stroke={ArrowsChangeHorizontalStrokeIcon} solid={ArrowsChangeHorizontalSolidIcon} />} label={swapLabel} size="small" variant="outline" onClick={onSwapUnits} />
         </TooltipTrigger>
       </div>
       {toField}
@@ -292,6 +292,12 @@ const CRYPTO_PAIR_STORAGE_KEY = "calcsss-crypto-pair";
 const FIAT_CODES = Object.keys(CURRENCY_NAMES);
 
 const CURRENCY_KINDS: CurrencyKind[] = ["fiat", "crypto"];
+const DEFAULT_PAIRS: Record<CurrencyKind, Pair> = { fiat: { from: "USD", to: "IDR" }, crypto: { from: "BTC", to: "USD" } };
+
+/** A saved pair is used only while both codes are offered (a coin Coinbase stopped pricing falls back). */
+function resolvePair(saved: Pair, codes: string[], fallback: Pair): Pair {
+  return codes.includes(saved.from) && codes.includes(saved.to) ? saved : fallback;
+}
 
 /** Where each kind gets its rates: Frankfurter's daily rates for fiat, Coinbase prices for crypto. */
 const RATE_SOURCES = {
@@ -364,18 +370,18 @@ export function PanelCurrencyConverter({ initialValue }: { initialValue?: string
     readJson<CurrencyKind>(CURRENCY_KIND_STORAGE_KEY) === "crypto" ? "crypto" : "fiat"
   );
   const [pairs, setPairs] = useState<Record<CurrencyKind, Pair>>(() => ({
-    fiat: readJson<Pair>(CURRENCY_PAIR_STORAGE_KEY) ?? { from: "USD", to: "IDR" },
-    crypto: readJson<Pair>(CRYPTO_PAIR_STORAGE_KEY) ?? { from: "BTC", to: "USD" },
+    fiat: readJson<Pair>(CURRENCY_PAIR_STORAGE_KEY) ?? DEFAULT_PAIRS.fiat,
+    crypto: readJson<Pair>(CRYPTO_PAIR_STORAGE_KEY) ?? DEFAULT_PAIRS.crypto,
   }));
   const { rates, status, retry } = useRates(kind);
   const [activeSide, setActiveSide] = useState<Side>("from");
   const [input, setInput] = useState(initialValue ?? "1");
-  const pair = pairs[kind];
 
   const codes = useMemo(
     () => (kind === "crypto" ? getCryptoOptionCodes(rates, FIAT_CODES) : getCurrencyCodes(rates)),
     [kind, rates]
   );
+  const pair = resolvePair(pairs[kind], codes, DEFAULT_PAIRS[kind]);
   const options = codes.map((code) => ({ value: code, label: `${code} · ${currencyName(code, intl)}` }));
 
   const setPair = (next: Pair) => {

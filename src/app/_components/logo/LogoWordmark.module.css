@@ -2,7 +2,7 @@
   display: block;
   width: auto;
   height: 24px;
-  transition: height 150ms ease;
+  transition: height var(--duration-normal) var(--ease-out);
 }
 
 @media (max-width: 768px) {

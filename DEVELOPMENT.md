@@ -19,6 +19,10 @@ dev ──▶ staging ──▶ main
 | `staging` | Release candidate buffer   | Vercel preview |
 | `main`    | Production                 | https://calcsss.vercel.app |
 
+`dev` is the default branch, and these three are the only branches: no other branch is ever created or pushed
+(a session that opens on a `claude/*` branch switches to `dev`). Every commit is authored as Rahman (`rahmanhp`);
+the SessionStart hook in `.claude/settings.json` sets `user.name` / `user.email`, so check `git config user.name`
+before the first commit of a session.
 Develop, fix and test only on `dev`; a push there only creates a Vercel preview, and that preview is where
 changes get checked. `staging` and `main` are updated only by `deploy`, once `dev` is confirmed bug-free.
 Fixes to a feature that has not reached production go into the pending release, not a separate patch version.
@@ -72,15 +76,25 @@ Then check the change in the browser at 1440, 1024, 900, 768 and 375px in every 
 checks every route at those widths for horizontal scroll and the right history layout; the browser check is for
 how it looks and moves.
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request to `dev`, `staging` and
-`main`: lint, typecheck, unit tests and build in one job, then Playwright on that build. CI must pass on `dev`
-before a release.
+Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
+Playwright suite run there before every push to `dev` and before every release, and the session reports what passed.
+Bundle commits into one push when no preview is needed right away. CI (`.github/workflows/ci.yml`) starts on no
+push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI → Run
+workflow). Every check must pass in the sandbox before a release. After a push, wait for the Vercel preview to be
+Ready and check the change there before calling it done.
+
+Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
+`docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
+
+Dependabot (`.github/dependabot.yml`) opens one grouped pull request a month on `dev` for npm minor and patch
+updates and one for GitHub Actions; major upgrades are planned as their own task. Test each in the sandbox, then
+squash-merge it.
 
 ## Commits
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
 `commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
-There is no `pre-commit` hook; lint and tests run in CI on every push. The type decides the next version:
+There is no `pre-commit` hook; lint and tests run in the cloud session before every push. The type decides the next version:
 
 | Type | Bump | Use for |
 | ---- | ---- | ------- |
@@ -123,9 +137,15 @@ node deploy.js preview [target-version]
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
   since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
-  (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand. `main` content always equals `dev` right after a deploy.
+  (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand.
+  To move an existing tag to the newest `chore(release): X.Y.Z` commit (after a version reset), dispatch it with
+  `-f "inputs[retag]=X.Y.Z"`. `main` content always equals `dev` right after a deploy.
 - `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
   that step fails without stopping `deploy`, and the push to `main` deploys through Vercel's Git integration.
+
+## Environment variables (Vercel)
+
+None are required. `VERCEL_ENV` (set by Vercel) blocks indexing of previews in `robots.txt`.
 
 ## Troubleshooting
 
@@ -156,12 +176,19 @@ rmdir /s /q .next     # Windows
 
 ## Reset version
 
-Runs in a cloud session, only when Rahman asks for it. Remote tags are deleted through the GitHub API, since cloud
-sessions can't push tags:
+Runs in a cloud session, only when Rahman asks for it. Cloud sessions can't push, delete or create tags (the GitHub
+API refuses tag writes too), so the "Tag releases" workflow moves the tag with its `retag` input:
 
 ```bash
-npm version 0.0.0 --no-git-tag-version
-gh api "repos/rahmanhp/calcsss/git/matching-refs/tags/v" --jq '.[].ref' | xargs -I{} gh api -X DELETE "repos/rahmanhp/calcsss/git/{}"
-git tag | xargs git tag -d
-node deploy.js deploy "chore: reset version to 0.0.0"
+npm version 0.0.0 --no-git-tag-version        # only if package.json is not 0.0.0 already
+# rewrite the CHANGELOG 0.0.0 entry by hand and commit it, then:
+git commit --allow-empty -m "chore(release): 0.0.0"
+git push origin dev
+npm run deploy
+gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main -f "inputs[retag]=0.0.0"
 ```
+
+`retag` deletes `v0.0.0` and makes it again on the newest `chore(release): 0.0.0` commit; without it the old tag
+stays on the old release commit. Tags of versions above 0.0.0 are not removed by it. The release commit must come
+after any change to `.github/workflows/`: GitHub refuses (403) a workflow token that tags a commit whose workflow
+files differ from `dev`, so after such a change make the empty release commit again and re-run `retag`.

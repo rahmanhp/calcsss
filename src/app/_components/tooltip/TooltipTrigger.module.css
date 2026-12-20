@@ -29,14 +29,14 @@
   position: fixed;
   z-index: 1000;
   pointer-events: none;
-  animation: tooltipFadeInUp 150ms ease-out forwards;
+  animation: tooltipFadeInUp var(--duration-normal) var(--ease-out) forwards;
 }
 
 .tooltipAnchorBottom {
   position: fixed;
   z-index: 1000;
   pointer-events: none;
-  animation: tooltipFadeInDown 150ms ease-out forwards;
+  animation: tooltipFadeInDown var(--duration-normal) var(--ease-out) forwards;
 }
 
 @keyframes tooltipFadeInRight {
@@ -54,5 +54,5 @@
   position: fixed;
   z-index: 1000;
   pointer-events: none;
-  animation: tooltipFadeInRight 150ms ease-out forwards;
+  animation: tooltipFadeInRight var(--duration-normal) var(--ease-out) forwards;
 }

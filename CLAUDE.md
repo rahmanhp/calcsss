@@ -44,6 +44,12 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `npm run test:e2e`, then check the change in the browser at desktop (1440), laptop (1024), the tablet
   range (900), tablet (768) and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox,
   run e2e with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- Checks run only in the sandbox: CI (`ci.yml`) starts only by hand (a backup), so run every check above, the full
+  e2e suite included, before each push to `dev` and before `release`, and report what passed; bundle commits into
+  one push when no preview is needed right away. After a push, wait for the Vercel preview to be Ready and check the
+  change there before reporting the work as done. Actions still runs "Tag releases", "IndexNow" and Dependabot.
+- Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
+  then squash-merge it. Major upgrades are their own task.
 - A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in
   `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` only with Rahman's OK, and come out once fixed.
 - Calcsss is the reference setup for Rahman's other projects: keep tooling, CI and docs consistent and copyable.
@@ -76,7 +82,10 @@ checklist, SEO notes and archived notes: [docs/](docs).
   (`/`, `/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) under
   `src/app/[locale]/(app)/`; the mode comes from the URL, not LocalStorage.
 - Desktop/laptop: rail + calculator panel (456px) + history panel (380px) side by side; history
-  is always visible and matches the calculator's height. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail (since 2.2.0 no indicator bar at any width: the selected mode is the tinted background + solid brand icon),
+  is always visible. The calculator panel sets the row height in every mode (Date included); the vertical rail and the
+  history panel stretch to it (2.3.0). The result display (Standard/Scientific) has a fixed height (108px) on every
+  device and in fullscreen, never growing with the screen; only fullscreen on a short phone (≤800px tall, <1024px wide)
+  uses 84px, with the live preview laid over the display's free top space. Below 1024px (tablet/mobile, `useIsNarrowViewport` = `max-width: 1023px`): single column, horizontal rail (since 2.2.0 no indicator bar at any width: the selected mode is the tinted background + solid brand icon),
   `HistoryPeek` bar under the calculator, history in `BottomSheet` (native modal `<dialog>`;
   closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
   shortcuts pause while any `<dialog>` is open.
@@ -101,7 +110,15 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Date fields use the app's own `DatePicker` (`src/app/_components/date-picker/`): `DatePickerPopover` (portal,
   non-modal `<dialog>`) from 1024px up, `BottomSheet size="auto"` below; Monday-first, always six weeks. Since 2.2.0
   the title cycles days → months → years (a 12-year page) so far-off years are a few taps away.
-- Icons: Lite Icons (`lite-icons-react`); Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
+- Foundations (2.3.0): `src/app/_foundations/` follows the Lite Design System (`rahmanhp/lite`, `tokens/*.json`)
+  structure and names, while Calcsss keeps its own colors (`color-system.css` + semantic `--color-*` in `index.css`)
+  and fonts (Geist / Geist Mono). `dimension.css`: `--space-0…24` (4px steps), `--radius-none|sm|md|lg|xl|full` plus
+  Calcsss's `--radius-2xl` (24px panels), `--border-default|strong`; `elevation.css`: Calcsss's dark `--shadow-md|lg|xl`,
+  `--blur-bar` (16px, kept) and `--blur-overlay`; `motion.css`: `--duration-fast|normal|slow`, `--ease-out|in-out`
+  (CSS transitions; GSAP keeps `_utils/motion.ts`); weights `--font-weight-regular|medium|semibold`. Use tokens in CSS
+  Modules; off-scale values (6px, 10px, 14px, 200ms…) stay raw so the look doesn't change.
+- Icons: Lite Icons (`@liteds/icons-react`, pinned exactly; since 2.3.0, replacing `lite-icons-react`): Stroke
+  components are `XStrokeIcon`, Solid `XSolidIcon`. Phosphor is no longer used. Since 2.1.0 icons in controls follow state:
   Stroke at rest and disabled, Solid on hover/pressed/selected/on/open — use `<StateIcon stroke={XIcon} solid={XSolidIcon} />`
   (`src/app/_components/icon/`) as a direct child of the control; the swap is pure CSS in `globals.css`
   (`[data-icon]`, add `data-icon-host` to a non-button host). Decorative icons (search field, empty state) stay plain
@@ -112,8 +129,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Fullscreen (2.1.0): `useFullscreen` (Fullscreen API on `<html>` plus an in-page fallback for iPhone Safari) lives in
   `AppShell`; it hides Navbar, guide (kept in the HTML, `hidden`) and Footer. `F` toggles, `Esc` leaves (capture phase,
   so it doesn't clear). The stage is `100dvh` and the layout fills it like a calculator app (no transform scale, no page
-  scroll): the panel fills the height, the display takes the spare space, each keypad's height is `rows × key size` clamped between
-  `--key-min`/`--key-max` with `1fr` rows, so keys can't overlap (styled from the panels' modules via `:global([data-fullscreen="true"])`;
+  scroll): the panel fills the height and the keypads take the spare space (`flex-grow` = rows × `--key-weight`, never below
+  `--key-min` rows, `1fr` rows, so keys can't overlap; styled from the panels' modules via `:global([data-fullscreen="true"])`;
   `max-height: 800px` tightens spacing for iPhone Safari); at every width it stops at 960px tall and is centred (`margin-block: auto`; tall desktops and tablets in portrait, phones never reach it); below 1024px the column stays centred; HistoryPeek is hidden below 1024px; safe-area insets with `viewport-fit=cover`.
 - SEO: per-mode metadata and JSON-LD come from `src/app/_content/` (`modeContent.ts`, `seo.ts`); the
   guide under the calculator (`ModeGuide`) is server-rendered. Write English copy first, then every translation;
@@ -133,7 +150,9 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time. Crypto (2.2.0): Fiat | Crypto
   chips above the fields; ten coins priced from Coinbase's public `exchange-rates` endpoint (no key), cached as
-  `calcsss-crypto-rates` for 5 minutes; coins keep 8 decimals.
+  `calcsss-crypto-rates` for 5 minutes; coins keep 8 decimals. Since 2.3.0, when Coinbase fails or times out (8s;
+  it is blocked on Indonesian networks) prices come from CoinGecko's `simple/price` (USD) with fiat from Frankfurter,
+  and the rest of the visit skips Coinbase. TRX was replaced by LINK (Coinbase dropped it).
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
   Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a

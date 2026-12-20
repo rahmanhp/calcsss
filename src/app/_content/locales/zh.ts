@@ -232,7 +232,7 @@ export const zh: ModeContentSet = {
     intro: [
       "使用官方每日参考汇率在 30 多种货币之间换算。输入金额，换算结果立即更新；输入框下方显示 1 个单位的汇率以及汇率的发布日期。",
       "汇率来自 Frankfurter，这是一项免费的开源服务，转载欧洲中央银行和其他央行的参考汇率。汇率每个工作日更新一次，缓存在你的浏览器中，最多每天刷新一次——离线时，Calcsss 会继续使用最后保存的汇率，并告诉你汇率的日期。",
-      "将输入框上方的选项切换为“加密货币”，即可查看市值最大的十种加密货币——比特币、以太坊、泰达币、XRP、BNB、Solana、USD Coin、狗狗币、Cardano 和 TRON——以任意支持货币计价的价格，或互相换算。加密货币价格来自 Coinbase，每隔几分钟刷新一次。",
+      "将输入框上方的选项切换为“加密货币”，即可查看十种热门加密货币——比特币、以太坊、泰达币、XRP、BNB、Solana、USD Coin、狗狗币、Cardano 和 Chainlink——以任意支持货币计价的价格，或互相换算。加密货币价格来自 Coinbase，每隔几分钟刷新一次。",
     ],
     steps: {
       title: "如何换算货币",
@@ -250,7 +250,7 @@ export const zh: ModeContentSet = {
       items: [
         { name: "每日参考汇率", text: "每个工作日欧洲中部时间 16:00 左右发布；周末和节假日沿用最后一个工作日的汇率。" },
         { name: "30 多种货币", text: "主要货币和亚太货币，包括 USD、EUR、GBP、JPY、CNY、IDR、SGD、MYR、THB、PHP、KRW、INR 和 AUD。" },
-        { name: "加密货币价格", text: "来自 Coinbase 的 BTC、ETH、USDT、XRP、BNB、SOL、USDC、DOGE、ADA 和 TRX，最多每 5 分钟刷新一次。" },
+        { name: "加密货币价格", text: "来自 Coinbase 的 BTC、ETH、USDT、XRP、BNB、SOL、USDC、DOGE、ADA 和 LINK，最多每 5 分钟刷新一次。" },
         { name: "离线可用", text: "最后的汇率保存在浏览器中，并标注日期。" },
         { name: "合理取整", text: "印尼盾、日元、韩元、福林和克朗不显示小数；其他货币保留两位小数。" },
         { name: "隐私", text: "金额从不离开你的设备——只下载公开的汇率表。" },
@@ -304,7 +304,7 @@ export const zh: ModeContentSet = {
           ["USDC", "USD Coin"],
           ["DOGE", "狗狗币"],
           ["ADA", "Cardano"],
-          ["TRX", "TRON"],
+          ["LINK", "Chainlink"],
         ],
       },
     ],

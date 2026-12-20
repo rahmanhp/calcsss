@@ -1,14 +1,16 @@
+/* Fixed height on every device, in and out of fullscreen: room for one expression row and the result.
+   Results scale down to fit (`--result-scale`), so the display never grows or shrinks with its content. */
 .display {
   position: relative;
   width: 100%;
-  min-height: 108px;
-  padding-top: 8px;
+  height: 108px;
+  padding-top: var(--space-2);
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
   overflow: hidden;
 }
 
@@ -32,7 +34,7 @@
 
 .row {
   width: 100%;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -46,7 +48,7 @@
 .rowActive {
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 36px;
   line-height: 44px;
 }
@@ -54,7 +56,7 @@
 .rowHistory {
   color: var(--color-text-neutral-secondary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: 20px;
   line-height: 28px;
 }
@@ -64,10 +66,10 @@
 .result {
   --result-size: 56px;
   max-width: 100%;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   color: var(--color-text-neutral-primary);
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: calc(var(--result-size) * var(--result-scale, 1));
   line-height: 64px;
   white-space: nowrap;
@@ -110,13 +112,11 @@
   }
 }
 
-/* Fullscreen on a short screen: the display gives up its spare lines before the keys shrink further. */
-:global([data-fullscreen="true"]) .display {
-  min-height: 72px;
-}
-
-@media (max-height: 800px) {
+/* Fullscreen on a short phone screen (iPhone Safari keeps its toolbars): a smaller fixed height that still
+   holds the expression row and the result at mobile sizes, so the keys keep a usable size. */
+@media (max-height: 800px) and (max-width: 1023px) {
   :global([data-fullscreen="true"]) .display {
-    min-height: 52px;
+    height: 84px;
+    padding-top: 0;
   }
 }

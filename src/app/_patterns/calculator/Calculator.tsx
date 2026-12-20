@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import {
-  ClockCounterClockwiseIcon,
+  ClockCounterClockwiseStrokeIcon,
   ClockCounterClockwiseSolidIcon,
-  FullscreenEnterIcon,
+  FullscreenEnterStrokeIcon,
   FullscreenEnterSolidIcon,
-  FullscreenExitIcon,
+  FullscreenExitStrokeIcon,
   FullscreenExitSolidIcon,
-} from "lite-icons-react";
+} from "@liteds/icons-react";
 import { useIsNarrowViewport } from "@/app/_hooks/useIsNarrowViewport";
 import { evaluateExpression, type AngleMode } from "@/app/_utils/calculatorEngine";
 import {
@@ -356,7 +356,7 @@ export default function Calculator({
               {isNarrowViewport && (
                 <TooltipTrigger label={m.modes.openHistory}>
                   <ButtonIcon
-                    icon={<StateIcon stroke={ClockCounterClockwiseIcon} solid={ClockCounterClockwiseSolidIcon} />}
+                    icon={<StateIcon stroke={ClockCounterClockwiseStrokeIcon} solid={ClockCounterClockwiseSolidIcon} />}
                     label={m.modes.openHistory}
                     size="small"
                     aria-haspopup="dialog"
@@ -369,9 +369,9 @@ export default function Calculator({
                   <ButtonIcon
                     icon={
                       isFullscreen ? (
-                        <StateIcon stroke={FullscreenExitIcon} solid={FullscreenExitSolidIcon} />
+                        <StateIcon stroke={FullscreenExitStrokeIcon} solid={FullscreenExitSolidIcon} />
                       ) : (
-                        <StateIcon stroke={FullscreenEnterIcon} solid={FullscreenEnterSolidIcon} />
+                        <StateIcon stroke={FullscreenEnterStrokeIcon} solid={FullscreenEnterSolidIcon} />
                       )
                     }
                     label={m.modes.fullscreen}
