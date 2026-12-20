@@ -70,3 +70,17 @@ test("a saved crypto pair with a coin that is no longer offered falls back to BT
   await expect(panel.getByText("1 BTC = 100,000 USD")).toBeVisible();
   await expect(panel.getByText("No rate for this pair.")).toHaveCount(0);
 });
+
+test("crypto prices fall back to CoinGecko when Coinbase is blocked", async ({ page }) => {
+  await openApp(page, "/currency-converter");
+  await page.route("https://api.coinbase.com/**", (route) => route.abort("blockedbyclient"));
+  await page.route("https://api.coingecko.com/**", (route) => route.fulfill({ json: { bitcoin: { usd: 100_000 } } }));
+  const panel = page.getByRole("tabpanel", { name: "Currency" });
+  await panel.getByRole("radio", { name: "Crypto" }).click();
+  await panel.getByRole("combobox", { name: "From currency" }).selectOption("BTC");
+  await panel.getByRole("combobox", { name: "To currency" }).selectOption("IDR");
+
+  // 1 BTC → 100,000 USD → 1,600,000,000 IDR with Frankfurter's mocked rates (USD 1.25, IDR 20,000 per EUR).
+  await expect(panel.getByRole("button", { name: /^To value: 1,600,000,000/ })).toBeVisible();
+  await expect(panel.getByText(/Prices as of/)).toBeVisible();
+});

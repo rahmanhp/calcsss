@@ -150,7 +150,9 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Currency rates: Frankfurter (`api.frankfurter.dev/v1`, no key), cached in LocalStorage, refetched
   at most daily; show the API's rate date ("Rates as of …"), not the fetch time. Crypto (2.2.0): Fiat | Crypto
   chips above the fields; ten coins priced from Coinbase's public `exchange-rates` endpoint (no key), cached as
-  `calcsss-crypto-rates` for 5 minutes; coins keep 8 decimals.
+  `calcsss-crypto-rates` for 5 minutes; coins keep 8 decimals. Since 2.3.0, when Coinbase fails or times out (8s;
+  it is blocked on Indonesian networks) prices come from CoinGecko's `simple/price` (USD) with fiat from Frankfurter,
+  and the rest of the visit skips Coinbase. TRX was replaced by LINK (Coinbase dropped it).
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
   the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
   Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a
