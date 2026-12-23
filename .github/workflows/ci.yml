@@ -2,8 +2,8 @@ name: CI
 
 # Lint, typecheck, unit tests, build and end-to-end tests in one job, so the repo's Actions minutes (it is private)
 # are not spent on installing twice.
-# - Push to `staging` or a manual run: the full e2e suite. `npm run deploy` waits for this run before it touches
-#   `main` (scripts/wait-for-staging.js).
+# - Push to `staging` or a manual run: the full e2e suite. `npm run checkpoint` waits for this run, and
+#   `npm run deploy` refuses to touch `main` unless it passed (scripts/wait-for-staging.js).
 # - Push to `dev`: ci-dev.yml calls this workflow with only the tests tagged @critical.
 on:
   # Off until the account's Actions quota is back (January 2027): uncomment here and in ci-dev.yml.

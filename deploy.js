@@ -83,36 +83,34 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else if (action === "deploy") {
-  const proceed = (message) => {
-    commitAndRun(message, () => {
-      run("npm run deploy");
-      // The push to `main` already deploys through Vercel's Git integration; the CLI deploy is a bonus.
-      // Cloud sessions have no Vercel login, so a failed login skips it instead of failing the deploy.
-      try {
-        execSync("npx vercel whoami", { stdio: "ignore" });
-      } catch {
-        console.log("Not logged in to Vercel CLI — opening login...");
-        try {
-          run("npx vercel login");
-        } catch {
-          console.log("Vercel login unavailable — skipping the CLI deploy; the push to `main` deploys through Vercel's Git integration.");
-          return;
-        }
-      }
-      try {
-        run("npx vercel --yes");
-      } catch {
-        console.log("Warning: `vercel --yes` failed. The push to `main` should already trigger Vercel's auto-deploy — re-run `npx vercel --yes` manually only if you need to force it.");
-      }
-    });
-  };
-
-  if (!messageArg) {
-    askMessage(proceed);
-  } else {
-    proceed(messageArg);
+  // Ships the reviewed commit on `staging`; work left on `dev` has not been through staging, so it is never committed here.
+  if (hasChanges()) {
+    console.error("Uncommitted changes found. Commit them on dev and run checkpoint again before deploying.");
+    process.exit(1);
+  }
+  run("npm run deploy");
+  // The push to `main` already deploys through Vercel's Git integration; the CLI deploy is a bonus.
+  // Cloud sessions have no Vercel login, so a failed login skips it instead of failing the deploy.
+  let loggedIn = true;
+  try {
+    execSync("npx vercel whoami", { stdio: "ignore" });
+  } catch {
+    console.log("Not logged in to Vercel CLI — opening login...");
+    try {
+      run("npx vercel login");
+    } catch {
+      loggedIn = false;
+      console.log("Vercel login unavailable — skipping the CLI deploy; the push to `main` deploys through Vercel's Git integration.");
+    }
+  }
+  if (loggedIn) {
+    try {
+      run("npx vercel --yes");
+    } catch {
+      console.log("Warning: `vercel --yes` failed. The push to `main` should already trigger Vercel's auto-deploy — re-run `npx vercel --yes` manually only if you need to force it.");
+    }
   }
 } else {
-  console.log('Unknown command. Use: build | push "message" | checkpoint "message" | preview | deploy "message" | release "message"');
+  console.log('Unknown command. Use: build | push "message" | checkpoint "message" | preview | deploy | release "message"');
   process.exit(1);
 }

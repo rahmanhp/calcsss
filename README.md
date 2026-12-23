@@ -65,7 +65,7 @@ npm run build && npm run test:e2e
 
 ## Continuous Integration
 
-GitHub Actions runs lint, typecheck, unit tests, build and the critical e2e tests on every push to `dev` (`ci-dev.yml`), and the full e2e suite on every push to `staging` (`ci.yml`); `deploy` updates `main` only after the `staging` run passed. The push triggers are off until the Actions quota is back (January 2027, see DEVELOPMENT.md); Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
+GitHub Actions runs lint, typecheck, unit tests, build and the critical e2e tests on every push to `dev` (`ci-dev.yml`), and the full e2e suite on every push to `staging` (`ci.yml`); `main` is updated only after the `staging` run passed and Rahman reviewed `staging`. The push triggers are off until the Actions quota is back (January 2027, see DEVELOPMENT.md); Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
 
 ## Project Structure
 
@@ -97,7 +97,7 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 
 **Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release "message" <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
 
-`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`. Develop and test on `dev` (Vercel preview) first; run `release` + `deploy` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
+`release` bumps the version and pushes the tag to `dev`. `checkpoint` then merges `dev` into `staging` and waits for the full test run. Rahman reviews the staging preview; errors are fixed on `dev` and go through `checkpoint` again. `deploy` merges the reviewed `staging` into `main`, which triggers the Vercel deployment. Develop and test on `dev` (Vercel preview) first; run `release` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
 
 ## Documentation
 

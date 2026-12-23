@@ -33,11 +33,17 @@ Earlier releases: [`docs/history/`](history).
 - [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
-## 4. Deploy
+## 4. Staging review
 
-- [ ] `npm run deploy`, in the background: it waits for the full CI run on `staging` and stops before `main` if it
-      fails (while the push triggers are off: `SKIP_STAGING_CI=1 npm run deploy`)
-- [ ] `dev`, `staging` and `main` have the same content
+- [ ] `npm run checkpoint`, in the background: merges `dev` into `staging` and waits for the full CI run (while the push
+      triggers are off: `SKIP_STAGING_CI=1 npm run checkpoint`)
+- [ ] Rahman reviews the staging preview. Errors are fixed on `dev`, then `checkpoint` again (no second `release`)
+- [ ] Rahman says the review found no errors
+
+## 5. Deploy
+
+- [ ] `npm run deploy` (while the push triggers are off: `SKIP_STAGING_CI=1 npm run deploy`)
+- [ ] `staging` and `main` have the same content
 - [ ] Vercel production deployment is READY
 - [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,
       re-run the workflow from the cloud session (never ask Rahman to tag)
@@ -46,7 +52,7 @@ Earlier releases: [`docs/history/`](history).
 - [ ] "IndexNow" workflow run on `main` is green (HTTP 200/202); if it did not run, dispatch it from the cloud
       session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`)
 
-## 5. Before a new major (only when the next release bumps the major)
+## 6. Before a new major (only when the next release bumps the major)
 
 - [ ] Snapshot the last release of the current major in Figma: copy its production screens to the "Archive" page,
       matching the layout and conventions already there, and detach every component instance

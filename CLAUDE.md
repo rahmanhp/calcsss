@@ -33,9 +33,10 @@ checklist, SEO notes and archived notes: [docs/](docs).
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
-  `release` once and `deploy` (updates `staging` and `main` together). Never push to
-  `staging` or `main` on your own, and never run `npm run checkpoint` / `npm run deploy`
-  before that go-ahead.
+  `release` once and `checkpoint` (`dev` → `staging`, waits for CI). Never push to `staging` on your own.
+- After `checkpoint` is green, stop: give Rahman the staging preview and wait for the review. Errors (CI or review) are
+  fixed on `dev` and go through `checkpoint` again, without a second `release`. Run `npm run deploy`
+  (`staging` → `main`) only after Rahman says the staging review found no errors; the go-ahead to release doesn't cover it.
 - Fixes to a feature that has not reached production go into the pending release, not a
   separate patch version.
 - `CHANGELOG.md` is written by hand (user-facing language, same style as earlier entries)
@@ -45,11 +46,11 @@ checklist, SEO notes and archived notes: [docs/](docs).
   and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox, run e2e with
   `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 - E2e runs in GitHub Actions to save tokens: a push to `dev` runs the `@critical` tests (`ci-dev.yml`), a push to
-  `staging` the full suite (`ci.yml`), and `deploy` waits for that run before it updates `main`. Don't run the full
+  `staging` the full suite (`ci.yml`), and `checkpoint` and `deploy` both need that run to pass. Don't run the full
   suite in the sandbox while Actions works. Bundle commits into one push. After a push, wait for CI and for the Vercel
   preview to be Ready and check the change there before reporting the work as done.
 - Until the Actions quota is back (January 2027) the push triggers are commented out: run `npm run test:e2e:critical`
-  before each push to `dev`, the full suite before `release`, and deploy with `SKIP_STAGING_CI=1`. Then uncomment
+  before each push to `dev`, the full suite before `release`, and `checkpoint` / `deploy` with `SKIP_STAGING_CI=1`. Then uncomment
   `push:` in both files and remove this rule and its mentions in the docs.
 - Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
   then squash-merge it. Major upgrades are their own task.
@@ -72,7 +73,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `feat` → minor, `!` / `BREAKING CHANGE:` → major). To force a version, use
   `node deploy.js release "msg" <x.y.z|major|minor|patch>` (passed as `RELEASE_AS`).
 - `npm run deploy` merges `staging` into `main` with a merge commit; `main` content should
-  always equal `dev` right after a deploy.
+  always equal `staging` right after a deploy.
 - TypeScript is pinned to `~6.0` because typescript-eslint (via eslint-config-next) does
   not support TypeScript 7 yet; upgrading TypeScript breaks `npm run lint`.
 

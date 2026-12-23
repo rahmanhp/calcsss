@@ -1,8 +1,9 @@
 const { execFileSync } = require("child_process");
 
 /**
- * Deploy gate: waits for the CI run (full e2e suite) of the commit on `staging` and exits with an error unless it
- * passed, so `npm run deploy` never reaches `main` with a failing build.
+ * Staging gate: waits for the CI run (full e2e suite) of the commit on `staging` and exits with an error unless it
+ * passed. `npm run checkpoint` ends with it, so Rahman reviews a green staging; `npm run deploy` starts with it, so a
+ * failing build never reaches `main`.
  * SKIP_STAGING_CI=1 skips the wait; only for when Actions can't run and every check passed in the cloud session.
  */
 const POLL_MS = 20_000;
@@ -61,7 +62,7 @@ async function waitForStaging() {
 
 if (require.main === module) {
   waitForStaging().catch((error) => {
-    console.error(`${error.message}\nDeploy stopped: main was not changed.`);
+    console.error(`${error.message}\nStopped: main was not changed.`);
     process.exit(1);
   });
 }
