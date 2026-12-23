@@ -1,6 +1,6 @@
-# Release checklist — 2.4.0
+# Release checklist — next version
 
-Version: **2.4.0**.
+Version: **next** (set it once the scope is known; `node deploy.js preview` shows what `release` will produce).
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
 Earlier releases: [`docs/history/`](history).
@@ -14,25 +14,22 @@ Earlier releases: [`docs/history/`](history).
 
 ## 1. Scope
 
-- [x] Every change for this version is on `dev` and listed below
-  - Feedback link (GitHub Discussions) in the navbar and the mobile menu, in ten languages
-  - Discussion forms (Ideas, Bug reports); "New issue" points to Discussions
-  - Calcsss License; the repo is public
-  - CI: critical e2e on `dev`, full suite on `staging`, a stop for review before `main`, GitHub Release per tag
-- [x] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
+- [ ] Every change for this version is on `dev` and listed below
+  - (list the changes here)
+- [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 
 ## 2. Checks on `dev`
 
-- [x] CI on `dev` is green
-- [x] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
-- [x] Rahman confirms `dev` is bug-free and says to release
+- [ ] CI on `dev` is green
+- [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
+- [ ] Rahman confirms `dev` is bug-free and says to release
 
 ## 3. Release
 
-- [x] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
+- [ ] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
       summed up in one line)
-- [x] `node deploy.js preview` shows the intended version (pass a target if not)
-- [x] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
+- [ ] `node deploy.js preview` shows the intended version (pass a target if not)
+- [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
 ## 4. Staging review
