@@ -3,14 +3,13 @@ name: CI (dev)
 # Every push to `dev` that changes more than documentation: the checks in ci.yml with only the @critical e2e tests.
 # CHANGELOG.md counts as code: the release badge, changelog and sitemap read it.
 on:
-  # Off until the account's Actions quota is back (January 2027): uncomment here and in ci.yml.
-  # push:
-  #   branches: [dev]
-  #   paths:
-  #     - "**"
-  #     - "!**/*.md"
-  #     - "!docs/**"
-  #     - "CHANGELOG.md"
+  push:
+    branches: [dev]
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "CHANGELOG.md"
   workflow_dispatch:
 
 permissions:

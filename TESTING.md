@@ -10,9 +10,6 @@
 
 End-to-end tests run in GitHub Actions: a push to `dev` runs the tests tagged `@critical`, a push to `staging` runs the
 whole suite, and `main` is updated only after that run passed and Rahman reviewed `staging` (see DEVELOPMENT.md → Before pushing).
-Until the account's Actions quota is back (January 2027) the push triggers in `ci.yml` and `ci-dev.yml` are commented
-out; the cloud session runs the same commands instead: `test:e2e:critical` before a push to `dev`, the full suite
-before a release.
 
 ## Unit tests (Vitest)
 

@@ -87,12 +87,8 @@ End-to-end tests run in GitHub Actions, not in the cloud session:
 | `main` | — | Nothing again: `deploy` pushes `main` only after the `staging` run passed and Rahman reviewed `staging` |
 
 Before a push the session runs lint, typecheck and unit tests, plus the e2e files the change touches. Bundle commits
-into one push to save Actions minutes. After a push, wait for CI and for the Vercel preview to be Ready, and check
+into one push. After a push, wait for CI and for the Vercel preview to be Ready, and check
 the change there before calling it done.
-
-Until the account's Actions quota is back (January 2027) the push triggers in `ci.yml` and `ci-dev.yml` are commented
-out; the cloud session runs the same commands instead: `test:e2e:critical` before a push to `dev`, the full suite
-before a release.
 
 Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
 `docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
@@ -154,7 +150,7 @@ node deploy.js preview [target-version]
 - `deploy` checks that the same CI run passed, then merges `origin/staging` into `main` with a merge commit and pushes
   it; the push to `main` triggers Vercel. It ships only what is on `staging`: newer commits on `dev` stay there, and it
   refuses to start with uncommitted changes.
-- `SKIP_STAGING_CI=1` before either command skips the wait. Use it only when Actions can't run (no quota) and the full
+- `SKIP_STAGING_CI=1` before either command skips the wait. Use it only when Actions can't run (an outage, no quota) and the full
   suite passed in the cloud session on the same commit.
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit

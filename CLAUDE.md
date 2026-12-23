@@ -49,9 +49,6 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `staging` the full suite (`ci.yml`), and `checkpoint` and `deploy` both need that run to pass. Don't run the full
   suite in the sandbox while Actions works. Bundle commits into one push. After a push, wait for CI and for the Vercel
   preview to be Ready and check the change there before reporting the work as done.
-- Until the Actions quota is back (January 2027) the push triggers are commented out: run `npm run test:e2e:critical`
-  before each push to `dev`, the full suite before `release`, and `checkpoint` / `deploy` with `SKIP_STAGING_CI=1`. Then uncomment
-  `push:` in both files and remove this rule and its mentions in the docs.
 - Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
   then squash-merge it. Major upgrades are their own task.
 - A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in
