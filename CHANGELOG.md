@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.4.0](https://github.com/rahmanhp/calcsss/compare/v2.3.0...v2.4.0) (2026-12-23)
+
+### Features
+
+* Calcsss is open for feedback: the new Feedback link in the top bar (or the menu on phones) takes you to GitHub Discussions, where you can share an idea, report a bug or ask a question in any language
+
 ## [2.3.0](https://github.com/rahmanhp/calcsss/compare/v2.2.1...v2.3.0) (2026-12-20)
 
 ### Improvements
