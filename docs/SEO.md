@@ -46,7 +46,7 @@ Russian, Japanese and German use the same slugs under their code: `/id/unit-conv
 | Sitemap / robots | `src/app/sitemap.ts`, `src/app/robots.ts` |
 | Release date (sitemap `lastModified`, release badge) | `CHANGELOG.md` via `src/app/_utils/changelogFile.ts` |
 | IndexNow key / submission | `public/03fd93617de2b89151bf54acf936d41c.txt`, `.github/workflows/indexnow.yml` |
-| Open Graph image (1200×630, link only, no version) | `public/og-image.png` (Figma: Application page, `og-image`) |
+| Open Graph image (1200×630, link only, no version) | `public/og-image.png` (Figma: Foundations page, "Foundations / Imagery") |
 | 404 page (`noindex`, links to every tool, in the URL's language) | `src/app/[locale]/not-found.tsx` |
 
 ## What every page has

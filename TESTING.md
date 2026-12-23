@@ -140,7 +140,7 @@ Compare the browser render against the Figma design file **Calcsss**, per breakp
 - [ ] 768px
 - [ ] 375px
 - [ ] Colors, spacing, border-radius, typography match design tokens (dark only since 2.0.0)
-- [ ] Icons are Lite Icons and match the Figma "⤷ Lite Icons" page
+- [ ] Icons are Lite Icons and match "Foundations / Iconography" on the Figma "Foundations" page
 
 ### 4. Touch behavior
 Physical device or DevTools device emulation:
