@@ -18,6 +18,7 @@ export const ja: Messages = {
   nav: {
     site: "サイト",
     changelog: "更新履歴",
+    feedback: "フィードバック",
     support: "応援する",
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",

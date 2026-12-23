@@ -18,6 +18,7 @@ export const hi: Messages = {
   nav: {
     site: "साइट",
     changelog: "चेंजलॉग",
+    feedback: "फ़ीडबैक",
     support: "सहयोग करें",
     openMenu: "मेनू खोलें",
     closeMenu: "मेनू बंद करें",

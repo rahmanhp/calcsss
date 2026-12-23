@@ -24,6 +24,7 @@ export const en = {
   nav: {
     site: "Site",
     changelog: "Changelog",
+    feedback: "Feedback",
     support: "Support",
     openMenu: "Open menu",
     closeMenu: "Close menu",

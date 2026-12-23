@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ROUTES, openApp } from "./helpers";
+import { FEEDBACK_URL } from "../../src/app/_utils/site";
 
 // Desktop, laptop, the tablet range, tablet and mobile (see CLAUDE.md).
 const WIDTHS = [1440, 1024, 900, 768, 375];
@@ -89,6 +90,7 @@ test("the mobile menu covers the page, locks scrolling and closes", async ({ pag
   await toggle.click();
   const menu = page.getByRole("navigation", { name: "Site" });
   await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Feedback" })).toHaveAttribute("href", FEEDBACK_URL);
   await expect(menu.getByRole("link", { name: "Support" })).toBeVisible();
 
   // The panel runs from under the navbar to the bottom of the screen, and the page can't scroll.
@@ -131,6 +133,20 @@ test("the mobile menu keeps typing away from the calculator and closes when the 
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe("hidden");
   await page.setViewportSize({ width: 600, height: 800 });
   await expect(menu).toBeHidden();
+});
+
+test("the navbar links to GitHub Discussions and fits on one line in every language", async ({ page }) => {
+  // 769px is the narrowest width with inline links; Russian has the longest labels.
+  await page.setViewportSize({ width: 769, height: 900 });
+  const pages = { "/": "Calculator modes", "/ru": "Режимы калькулятора", "/es": "Modos de la calculadora", "/ja": "電卓モード" };
+  for (const [path, railName] of Object.entries(pages)) {
+    await openApp(page, path, railName);
+    const header = page.getByRole("banner");
+    await expect(header.locator(`a[href="${FEEDBACK_URL}"]:visible`)).toBeVisible();
+    const heights = await header.locator("nav:visible > a, nav:visible > button").evaluateAll((links) => links.map((link) => link.clientHeight));
+    expect(Math.max(...heights), path).toBeLessThanOrEqual(20);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(769);
+  }
 });
 
 test("the navbar stays at the top while the page scrolls", async ({ page }) => {

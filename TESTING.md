@@ -102,8 +102,8 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Mode rail: click, arrow keys and `Alt+1`…`Alt+5` switch modes; the URL changes to the mode's page without a reload; the panel header shows the selected mode name; opening a mode URL directly (and reloading) lands on that mode
 - [ ] Release badge shows `vX.Y.Z • D Mon YYYY` from `package.json` / `CHANGELOG.md`; tooltip says "Released today / yesterday / N days ago" on hover and keyboard focus only
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
-- [ ] No Send Feedback link, no navbar search, no theme toggle anywhere
-- [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
+- [ ] Feedback opens GitHub Discussions in a new tab; no navbar search, no theme toggle anywhere
+- [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog, Feedback and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
 - [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
 - [ ] Rail (vertical and horizontal) marks the selected mode with its tinted background and solid icon only, no orange bar
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state

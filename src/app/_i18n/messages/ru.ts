@@ -18,6 +18,7 @@ export const ru: Messages = {
   nav: {
     site: "Сайт",
     changelog: "Что нового",
+    feedback: "Отзывы",
     support: "Поддержать",
     openMenu: "Открыть меню",
     closeMenu: "Закрыть меню",

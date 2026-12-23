@@ -1,0 +1,32 @@
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve [Calcsss](https://calcsss.vercel.app). One idea per discussion, please. Any language is fine.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help you do?
+      description: For example, what you were calculating and what got in the way.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Calcsss?
+      options:
+        - Standard
+        - Scientific
+        - Convert
+        - Currency
+        - Date
+        - History
+        - Languages
+        - Something else
+    validations:
+      required: true

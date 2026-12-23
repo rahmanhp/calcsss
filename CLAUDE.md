@@ -20,7 +20,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
   work around anything the sandbox can't do.
 - Git tags are always handled in the cloud: the "Tag releases" workflow tags each release after `deploy`; if it fails
   or a tag is missing, re-run it from the session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`).
-  Never ask Rahman to create, move or delete a tag.
+  Never ask Rahman to create, move or delete a tag. The same workflow creates each tag's GitHub Release from
+  `CHANGELOG.md` (`scripts/github-releases.js`); the session itself can't create releases.
 - Design snapshot before a major: when the next release is a new major (e.g. v2 → v3, which comes with a design
   revamp), the last release of the current major (e.g. the final 2.x) gets a snapshot in Figma before the new
   major's design work starts. Copy that version's production screens to the "Archive" page, following the layout and
@@ -91,7 +92,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
   shortcuts pause while any `<dialog>` is open.
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
-  N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
+  N days ago"), Changelog, Feedback (GitHub Discussions, `FEEDBACK_URL`), Support. The navbar search and the theme toggle are
   removed; search lives only in History. Since 2.2.0 the navbar is sticky: the blur sits on `::before` (a
   `backdrop-filter` on the header itself would trap `NavMenu`'s fixed panel), `.appShell` has `flex-shrink: 0` so
   sticky lasts the whole page, and a sentinel + IntersectionObserver sets `data-scrolled` for the border. On ≤768px the links collapse into a hamburger menu
