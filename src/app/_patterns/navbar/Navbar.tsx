@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
-import { SUPPORT_URL } from "@/app/_utils/site";
+import { FEEDBACK_URL, SUPPORT_URL } from "@/app/_utils/site";
 import { LogoWordmark } from "@/app/_components/logo";
 import { LanguageMenu } from "./LanguageMenu";
 import { NavMenu } from "./NavMenu";
@@ -45,6 +45,9 @@ export default function Navbar({ version, releaseDate, onOpenChangelog }: Navbar
           <button type="button" className={`${styles.link} pressable`} aria-haspopup="dialog" onClick={onOpenChangelog}>
             {m.nav.changelog}
           </button>
+          <a className={`${styles.link} pressable`} href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+            {m.nav.feedback}
+          </a>
           <a className={`${styles.link} pressable`} href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
             {m.nav.support}
           </a>

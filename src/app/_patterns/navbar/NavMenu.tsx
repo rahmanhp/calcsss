@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CancelStrokeIcon, CancelSolidIcon, ListStrokeIcon, ListSolidIcon } from "@liteds/icons-react";
-import { SUPPORT_URL } from "@/app/_utils/site";
+import { FEEDBACK_URL, SUPPORT_URL } from "@/app/_utils/site";
 import styles from "./NavMenu.module.css";
 import { useLanguageLinks } from "./LanguageMenu";
 import { StateIcon } from "@/app/_components/icon";
@@ -16,8 +16,8 @@ interface NavMenuProps {
 const MENU_QUERY = "(max-width: 768px)";
 
 /**
- * Hamburger menu for ≤768px: Changelog and Support in a panel that covers the page under the
- * navbar. The page behind can't scroll while it is open.
+ * Hamburger menu for ≤768px: Changelog, Feedback and Support in a panel that covers the page
+ * under the navbar. The page behind can't scroll while it is open.
  */
 export function NavMenu({ onOpenChangelog }: NavMenuProps) {
   const { m } = useI18n();
@@ -114,6 +114,9 @@ export function NavMenu({ onOpenChangelog }: NavMenuProps) {
         >
           {m.nav.changelog}
         </button>
+        <a className={styles.item} href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" onClick={() => close(false)}>
+          {m.nav.feedback}
+        </a>
         <a className={styles.item} href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => close(false)}>
           {m.nav.support}
         </a>

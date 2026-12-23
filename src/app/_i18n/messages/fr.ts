@@ -18,6 +18,7 @@ export const fr: Messages = {
   nav: {
     site: "Site",
     changelog: "Nouveautés",
+    feedback: "Vos avis",
     support: "Soutenir",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",

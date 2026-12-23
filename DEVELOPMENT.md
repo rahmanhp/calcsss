@@ -223,3 +223,4 @@ Feedback goes to Discussions, not Issues: `.github/ISSUE_TEMPLATE/config.yml` se
 Announcements, Ideas, Bug reports, Q&A and General. They are managed by hand on GitHub (Discussions → pencil icon next
 to "Categories"). The forms in `.github/DISCUSSION_TEMPLATE/` are matched by category slug and read from the default
 branch (`dev`), so renaming a category means renaming its form and updating the links in `README.md` and `config.yml`.
+The web app links to Discussions from the navbar (`FEEDBACK_URL` in `src/app/_utils/site.ts`).

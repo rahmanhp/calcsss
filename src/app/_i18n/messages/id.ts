@@ -18,6 +18,7 @@ export const id: Messages = {
   nav: {
     site: "Situs",
     changelog: "Changelog",
+    feedback: "Masukan",
     support: "Dukung",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",

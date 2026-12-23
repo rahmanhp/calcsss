@@ -92,7 +92,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   closes via X, drag down, backdrop tap, Escape, or reusing an entry). Calculator keyboard
   shortcuts pause while any `<dialog>` is open.
 - Navbar: logo + `ReleaseBadge` (`v2.0.0 • 2 Dec 2026`, tooltip "Released today / yesterday /
-  N days ago"), Changelog, Support. Send Feedback, the navbar search and the theme toggle are
+  N days ago"), Changelog, Feedback (GitHub Discussions, `FEEDBACK_URL`), Support. The navbar search and the theme toggle are
   removed; search lives only in History. Since 2.2.0 the navbar is sticky: the blur sits on `::before` (a
   `backdrop-filter` on the header itself would trap `NavMenu`'s fixed panel), `.appShell` has `flex-shrink: 0` so
   sticky lasts the whole page, and a sentinel + IntersectionObserver sets `data-scrolled` for the border. On ≤768px the links collapse into a hamburger menu

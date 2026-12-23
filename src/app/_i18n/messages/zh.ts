@@ -18,6 +18,7 @@ export const zh: Messages = {
   nav: {
     site: "网站",
     changelog: "更新日志",
+    feedback: "反馈",
     support: "支持",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
