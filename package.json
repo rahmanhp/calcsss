@@ -2,6 +2,7 @@
   "name": "calcsss",
   "version": "2.3.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,9 +12,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:critical": "playwright test --grep @critical",
     "prepare": "husky",
-    "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout dev",
-    "deploy": "npm run checkpoint && git checkout main && git pull origin main && git merge staging --no-edit && git push origin main && git checkout dev",
+    "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout dev && node scripts/wait-for-staging.js",
+    "deploy": "git fetch origin staging && node scripts/wait-for-staging.js && git checkout main && git pull origin main && git merge origin/staging --no-edit && git push origin main && git checkout dev",
     "release": "commit-and-tag-version && git push --follow-tags origin dev"
   },
   "dependencies": {

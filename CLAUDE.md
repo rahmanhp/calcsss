@@ -28,26 +28,27 @@ checklist, SEO notes and archived notes: [docs/](docs).
   instance so later component changes never alter them. Nobody needs to ask for it: notice the major bump and do it.
   v0 and v1 are already handled; ignore them.
 - Figma stays in sync on its own: when a minor or patch release changes the UI, update the current major's screens
-  ("Application") and components ("Design System") to match production without being asked. A new major's design
-  revamp (e.g. v3) starts only when Rahman asks for it.
+  ("Application"), foundations ("Foundations") and components ("Components") to match production without being
+  asked. A new major's design revamp (e.g. v3) starts only when Rahman asks for it.
 - Develop, fix and test only on `dev`. A push to `dev` only creates a Vercel preview — that
   preview is where changes get checked.
 - Release only after Rahman confirms `dev` is bug-free and explicitly says to release; then
-  `release` once and `deploy` (updates `staging` and `main` together). Never push to
-  `staging` or `main` on your own, and never run `npm run checkpoint` / `npm run deploy`
-  before that go-ahead.
+  `release` once and `checkpoint` (`dev` → `staging`, waits for CI). Never push to `staging` on your own.
+- After `checkpoint` is green, stop: give Rahman the staging preview and wait for the review. Errors (CI or review) are
+  fixed on `dev` and go through `checkpoint` again, without a second `release`. Run `npm run deploy`
+  (`staging` → `main`) only after Rahman says the staging review found no errors; the go-ahead to release doesn't cover it.
 - Fixes to a feature that has not reached production go into the pending release, not a
   separate patch version.
 - `CHANGELOG.md` is written by hand (user-facing language, same style as earlier entries)
   before running `release`; `.versionrc.js` skips the generated changelog.
-- Before calling work done: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-  `npm run test:e2e`, then check the change in the browser at desktop (1440), laptop (1024), the tablet
-  range (900), tablet (768) and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox,
-  run e2e with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
-- Checks run only in the sandbox: CI (`ci.yml`) starts only by hand (a backup), so run every check above, the full
-  e2e suite included, before each push to `dev` and before `release`, and report what passed; bundle commits into
-  one push when no preview is needed right away. After a push, wait for the Vercel preview to be Ready and check the
-  change there before reporting the work as done. Actions still runs "Tag releases", "IndexNow" and Dependabot.
+- Before a push to `dev`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and the e2e files the change
+  touches, then check a UI change in the browser at desktop (1440), laptop (1024), the tablet range (900), tablet (768)
+  and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox, run e2e with
+  `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- E2e runs in GitHub Actions to save tokens: a push to `dev` runs the `@critical` tests (`ci-dev.yml`), a push to
+  `staging` the full suite (`ci.yml`), and `checkpoint` and `deploy` both need that run to pass. Don't run the full
+  suite in the sandbox while Actions works. Bundle commits into one push. After a push, wait for CI and for the Vercel
+  preview to be Ready and check the change there before reporting the work as done.
 - Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
   then squash-merge it. Major upgrades are their own task.
 - A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in
@@ -69,7 +70,7 @@ checklist, SEO notes and archived notes: [docs/](docs).
   `feat` → minor, `!` / `BREAKING CHANGE:` → major). To force a version, use
   `node deploy.js release "msg" <x.y.z|major|minor|patch>` (passed as `RELEASE_AS`).
 - `npm run deploy` merges `staging` into `main` with a merge commit; `main` content should
-  always equal `dev` right after a deploy.
+  always equal `staging` right after a deploy.
 - TypeScript is pinned to `~6.0` because typescript-eslint (via eslint-config-next) does
   not support TypeScript 7 yet; upgrading TypeScript breaks `npm run lint`.
 
@@ -154,16 +155,20 @@ checklist, SEO notes and archived notes: [docs/](docs).
   it is blocked on Indonesian networks) prices come from CoinGecko's `simple/price` (USD) with fiat from Frankfurter,
   and the rest of the visit skips Coinbase. TRX was replaced by LINK (Coinbase dropped it).
 - Figma file "Calcsss" (key `Fb9sqpeuJdFcSEMIqiLhAJ`): v2 screens are on the "Application" page in
-  the "Calcsss — Website v2 — *" sections; v2 components are on "Design System" (Button,
-  Calculator, History, Layout, Logo); icon components (Stroke/Solid variants) live in Foundations > Iconography on "Design System". 2.1.0 adds the "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a
-  390×664 iPhone Safari Scientific frame; their PanelCalculator/Keypad are detached so keys can grow), the `KeyBackspace` component (regular key, first in the C row; `( )`
+  the "Calcsss — Website v2 — *" sections. The former "Design System" page is split in two, both in the Lite file's
+  doc format: "Foundations" (one "Foundations / <Name>" frame each for Color, Typography, Layout, Shapes, Elevation,
+  Materials, Motion, Iconography, Logo, Imagery) and "Components" ("Components / Overview", "Components / Shared" for
+  the logos, one "Components / Web / <Name>" frame per component). Main components live inside those frames: icons
+  (Stroke/Solid variants) in "Foundations / Iconography", component sets in their own doc's Variants section. On each
+  release, update the `ReleaseBadge` text and `ListChangelog` (latest three releases). 2.1.0 adds the
+  "Calcsss — Website v2 — Fullscreen" section (full-height screens, including a 390×664 iPhone Safari Scientific frame; their PanelCalculator/Keypad are detached so keys can grow), the `KeyBackspace` component (regular key, first in the C row; `( )`
   starts `MemoryRow`), `ModeHeader` `Fullscreen=Off|On`, the full-panel `NavMenu` and the Fullscreen Enter/Exit icons; icon instances follow the Stroke/Solid state rule. v1 screens are frozen (detached)
   on "Archive"; v1 component docs and rejected concepts are on "Trash". Component property names
   match the planned code props. Code Connect is not available on the current Figma plan (Pro).
   2.2.0: `ModeRailItem` Active has no indicator; `DatePicker` adds `View=Years` (12-year page); `PanelCalculator`
-  Currency variants have the Fiat | Crypto `Kind` chips plus `Mode=Currency Crypto`; a "LanguageMenu" section holds
+  Currency variants have the Fiat | Crypto `Kind` chips plus `Mode=Currency Crypto`; the "Components / Web / LanguageMenu" doc holds
   `LanguageButton` (Default/Hover/Open, in the Laptop/Desktop navbar), `LanguageOption`, `LanguageMenu` and
-  `NavMenuLanguage` (the language grid in `NavMenu`); the Globe icon is in Iconography. CJK/Hindi names use Noto
+  `NavMenuLanguage` (the language grid in `NavMenu`); the Globe icon is in "Foundations / Iconography". CJK/Hindi names use Noto
   Sans SC/JP/Devanagari in Figma. New desktop screens: Currency Crypto, Language menu open, Year picker open.
   `Navbar` has `Scrolled=Off|On` (On: black 72% + background blur 16, 1px #3D3D3D bottom border); the `Display`
   description documents the `=` / Backspace FLIP motion.

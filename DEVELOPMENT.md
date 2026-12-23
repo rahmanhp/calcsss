@@ -16,7 +16,7 @@ dev ──▶ staging ──▶ main
 | Branch    | Purpose                    | Deploys to |
 | --------- | -------------------------- | ---------- |
 | `dev`     | Daily work, fixes, testing | Vercel preview |
-| `staging` | Release candidate buffer   | Vercel preview |
+| `staging` | Release candidate, reviewed by Rahman | Vercel preview |
 | `main`    | Production                 | https://calcsss.vercel.app |
 
 `dev` is the default branch, and these three are the only branches: no other branch is ever created or pushed
@@ -24,7 +24,8 @@ dev ──▶ staging ──▶ main
 the SessionStart hook in `.claude/settings.json` sets `user.name` / `user.email`, so check `git config user.name`
 before the first commit of a session.
 Develop, fix and test only on `dev`; a push there only creates a Vercel preview, and that preview is where
-changes get checked. `staging` and `main` are updated only by `deploy`, once `dev` is confirmed bug-free.
+changes get checked. `staging` is updated only by `checkpoint`, once `dev` is confirmed bug-free, and `main` only by
+`deploy`, once Rahman has reviewed `staging`.
 Fixes to a feature that has not reached production go into the pending release, not a separate patch version.
 
 The `staging` branch must exist on the remote before first use:
@@ -64,24 +65,30 @@ npx playwright install chromium
 | `npm test`           | Unit tests (Vitest) |
 | `npm run test:watch` | Unit tests in watch mode |
 | `npm run test:e2e`   | End-to-end tests (Playwright) against the production build — run `npm run build` first |
+| `npm run test:e2e:critical` | Only the end-to-end tests tagged `@critical` |
 
 ## Before pushing
 
 ```bash
 npm run lint && npm run typecheck && npm test
-npm run build && npm run test:e2e
+npm run build && npx playwright test <files the change touches>
 ```
 
 Then check the change in the browser at 1440, 1024, 900, 768 and 375px in every mode. The e2e suite already
 checks every route at those widths for horizontal scroll and the right history layout; the browser check is for
 how it looks and moves.
 
-Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
-Playwright suite run there before every push to `dev` and before every release, and the session reports what passed.
-Bundle commits into one push when no preview is needed right away. CI (`.github/workflows/ci.yml`) starts on no
-push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI → Run
-workflow). Every check must pass in the sandbox before a release. After a push, wait for the Vercel preview to be
-Ready and check the change there before calling it done.
+End-to-end tests run in GitHub Actions, not in the cloud session:
+
+| Push to | Workflow | Runs |
+| ------- | -------- | ---- |
+| `dev` | `ci-dev.yml` | Lint, typecheck, unit tests, build, e2e tests tagged `@critical`; skipped when only `*.md` (except `CHANGELOG.md`) or `docs/` changed |
+| `staging` | `ci.yml` | The same checks with the full e2e suite |
+| `main` | — | Nothing again: `deploy` pushes `main` only after the `staging` run passed and Rahman reviewed `staging` |
+
+Before a push the session runs lint, typecheck and unit tests, plus the e2e files the change touches. Bundle commits
+into one push. After a push, wait for CI and for the Vercel preview to be Ready, and check
+the change there before calling it done.
 
 Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
 `docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
@@ -94,7 +101,7 @@ squash-merge it.
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
 `commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
-There is no `pre-commit` hook; lint and tests run in the cloud session before every push. The type decides the next version:
+There is no `pre-commit` hook; lint and unit tests run in the cloud session before every push. The type decides the next version:
 
 | Type | Bump | Use for |
 | ---- | ---- | ------- |
@@ -105,16 +112,21 @@ There is no `pre-commit` hook; lint and tests run in the cloud session before ev
 
 ## Release and deploy
 
-`release` and `deploy` are separate: `release` only bumps the version and commits it to `dev`; `deploy` only syncs
-branches and ships to production. Run `release` once, then `deploy`, only after Rahman confirms `dev` is
-bug-free and says to release. Follow [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md).
+A release takes four steps, with a stop for Rahman's review. Follow
+[docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md).
+
+1. `release`, once, after Rahman confirms `dev` is bug-free and says to release: bumps the version, commits it to `dev`.
+2. `checkpoint`: merges `dev` into `staging` and waits for the full CI run.
+3. Rahman reviews the staging preview. If CI or the review finds an error, fix it on `dev` and run `checkpoint` again
+   (no second `release`: the fix belongs to the same version).
+4. `deploy`, only after Rahman says the review found no errors: merges `staging` into `main` and ships to production.
 
 ```bash
 node deploy.js build
 node deploy.js push "fix:/feat:/feat!: commit message"
 node deploy.js release ["fix:/feat:/feat!: commit message"] [target-version]
 node deploy.js checkpoint ["fix:/feat:/feat!: commit message"]
-node deploy.js deploy ["fix:/feat:/feat!: commit message"]
+node deploy.js deploy
 node deploy.js preview [target-version]
 ```
 
@@ -132,14 +144,20 @@ node deploy.js preview [target-version]
   node deploy.js release "chore: release X.X.X" X.X.X
   ```
 
-- `deploy` runs `checkpoint` (`dev` → `staging`), then merges `staging` into `main` with a merge commit and
-  pushes it; the push to `main` triggers Vercel.
+- `checkpoint` merges `dev` into `staging`, pushes it and waits for the CI run of that commit
+  (`scripts/wait-for-staging.js`). It never touches `main`. The wait takes several minutes, so run it in the background
+  in a cloud session.
+- `deploy` checks that the same CI run passed, then merges `origin/staging` into `main` with a merge commit and pushes
+  it; the push to `main` triggers Vercel. It ships only what is on `staging`: newer commits on `dev` stay there, and it
+  refuses to start with uncommitted changes.
+- `SKIP_STAGING_CI=1` before either command skips the wait. Use it only when Actions can't run (an outage, no quota) and the full
+  suite passed in the cloud session on the same commit.
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
   since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
   (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand.
   To move an existing tag to the newest `chore(release): X.Y.Z` commit (after a version reset), dispatch it with
-  `-f "inputs[retag]=X.Y.Z"`. `main` content always equals `dev` right after a deploy.
+  `-f "inputs[retag]=X.Y.Z"`. `main` content always equals `staging` right after a deploy.
 - `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
   that step fails without stopping `deploy`, and the push to `main` deploys through Vercel's Git integration.
 
@@ -153,8 +171,12 @@ None are required. `VERCEL_ENV` (set by Vercel) blocks indexing of previews in `
 example, no network), re-run `node deploy.js deploy`. The push to `main` already triggers Vercel's
 auto-deploy; `vercel --yes` failing after login is non-fatal, so re-run it only to force a CLI deploy.
 
-**`deploy` fails at `git checkout main` or later.** `dev` and `staging` are already pushed and nothing needs
-cleaning up; re-run `deploy`.
+**`checkpoint` or `deploy` stops because CI on `staging` failed.** `main` is unchanged. Fix it on `dev` and run
+`checkpoint` again; for a
+flaky test, re-run the failed job (`gh api -X POST repos/rahmanhp/calcsss/actions/runs/<run id>/rerun-failed-jobs`),
+then `checkpoint`.
+
+**`deploy` fails at `git checkout main` or later.** Nothing needs cleaning up; go back to `dev` and re-run `deploy`.
 
 **Version came out wrong.** `prebump.js` output always wins, so `--release-as` passed straight to
 `commit-and-tag-version` has no effect. Check `node deploy.js preview`, then fix the commit types (`feat!:` or
@@ -183,7 +205,7 @@ API refuses tag writes too), so the "Tag releases" workflow moves the tag with i
 npm version 0.0.0 --no-git-tag-version        # only if package.json is not 0.0.0 already
 # rewrite the CHANGELOG 0.0.0 entry by hand and commit it, then:
 git commit --allow-empty -m "chore(release): 0.0.0"
-git push origin dev
+npm run checkpoint                            # then wait for Rahman's staging review
 npm run deploy
 gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main -f "inputs[retag]=0.0.0"
 ```

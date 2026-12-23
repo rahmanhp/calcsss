@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { pressKeys, openApp } from "./helpers";
 
-test("a language URL serves that language: lang, text, title and hreflang", async ({ page }) => {
+test("a language URL serves that language: lang, text, title and hreflang", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/id/unit-converter", "Mode kalkulator");
 
   await expect(page.locator("html")).toHaveAttribute("lang", "id-ID");
@@ -35,7 +35,7 @@ test("the mode rail and the calculator work inside a language", async ({ page })
   await expect(page.getByRole("button", { name: /^Bis: .*Dez.*Datum wählen$/ })).toBeVisible();
 });
 
-test("the language switcher opens the same page in another language", async ({ page, isMobile }) => {
+test("the language switcher opens the same page in another language", { tag: "@critical" }, async ({ page, isMobile }) => {
   await openApp(page, "/currency-converter");
 
   if (isMobile) {

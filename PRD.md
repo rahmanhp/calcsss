@@ -17,6 +17,7 @@ Calcsss is a web-based calculator built as a personal playground project to shar
 | Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |
 | Design | Figma |
+| License | Calcsss License: free for personal and commercial use, not for sale ([LICENSE](LICENSE)) |
 
 ## 3. Scope
 
@@ -137,7 +138,7 @@ Core logic (parser/evaluator) is shared between Standard and Scientific; Scienti
 - **Order of operations**: calculations must follow standard math rules (PEMDAS), including parentheses handling.
 - **Floating point precision**: needs handling for JavaScript floating point precision issues, especially relevant in scientific mode.
 - **Angle unit (scientific mode)**: defaults to degrees; user can toggle to radians via the Deg/Rad button in Scientific mode.
-- **Quality gate**: lint, typecheck, unit tests, build and end-to-end tests (including WCAG 2.1 A/AA checks with axe) run in CI on every push to `dev`, `staging` and `main`; a release needs a green `dev`.
+- **Quality gate**: lint, typecheck, unit tests, build and end-to-end tests (including WCAG 2.1 A/AA checks with axe) run in CI: the critical end-to-end tests on every push to `dev`, the full suite on every push to `staging`; `main` is updated only after `staging` is green and reviewed.
 - **Layout**: one-page app shell — navbar, main area, footer. The main area is as tall as the active calculator panel (its height depends on the mode), and the history column matches that height (never shorter than the Standard panel) and scrolls internally, so there is no empty space under the calculator. On screens taller than the content, the remaining space sits below the footer as plain page background; on shorter screens the page scrolls. Changelog / Support live in the navbar (in the hamburger menu on ≤768px); the footer shows no version number — the version appears in the navbar release badge and the changelog.
 
 ## 6. Out of Scope

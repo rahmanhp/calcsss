@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openApp, pressKeys } from "./helpers";
 
-test("converts units as you type and swaps them", async ({ page }) => {
+test("converts units as you type and swaps them", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/unit-converter");
   const panel = page.getByRole("tabpanel", { name: "Convert" });
 
@@ -24,7 +24,7 @@ test("temperature converts negative values", async ({ page }) => {
   await expect(panel.getByRole("button", { name: /^To value: −40\b/ })).toBeVisible();
 });
 
-test("converts currency with the cached daily rates and shows their date", async ({ page }) => {
+test("converts currency with the cached daily rates and shows their date", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/currency-converter");
   const panel = page.getByRole("tabpanel", { name: "Currency" });
   await panel.getByRole("combobox", { name: "From currency" }).selectOption("USD");
@@ -37,7 +37,7 @@ test("converts currency with the cached daily rates and shows their date", async
   await expect(panel.getByText(/Rates as of/)).toContainText("1 Dec 2026");
 });
 
-test("the Crypto chip converts coins with live prices and remembers the choice", async ({ page }) => {
+test("the Crypto chip converts coins with live prices and remembers the choice", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/currency-converter");
   const panel = page.getByRole("tabpanel", { name: "Currency" });
   await panel.getByRole("radio", { name: "Crypto" }).click();
@@ -71,7 +71,7 @@ test("a saved crypto pair with a coin that is no longer offered falls back to BT
   await expect(panel.getByText("No rate for this pair.")).toHaveCount(0);
 });
 
-test("crypto prices fall back to CoinGecko when Coinbase is blocked", async ({ page }) => {
+test("crypto prices fall back to CoinGecko when Coinbase is blocked", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/currency-converter");
   await page.route("https://api.coinbase.com/**", (route) => route.abort("blockedbyclient"));
   await page.route("https://api.coingecko.com/**", (route) => route.fulfill({ json: { bitcoin: { usd: 100_000 } } }));

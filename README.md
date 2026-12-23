@@ -65,7 +65,7 @@ npm run build && npm run test:e2e
 
 ## Continuous Integration
 
-Every check, e2e included, runs in the cloud session before each push to `dev` and before each release. CI in GitHub Actions (`.github/workflows/ci.yml`) runs only by hand, as a backup; Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
+GitHub Actions runs lint, typecheck, unit tests, build and the critical e2e tests on every push to `dev` (`ci-dev.yml`), and the full e2e suite on every push to `staging` (`ci.yml`); `main` is updated only after the `staging` run passed and Rahman reviewed `staging`. Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
 
 ## Project Structure
 
@@ -97,12 +97,13 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 
 **Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release "message" <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
 
-`release` bumps the version and pushes the tag to `dev`. `deploy` then syncs `dev → staging → main` and triggers the Vercel deployment — run `release` first, then `deploy`. Develop and test on `dev` (Vercel preview) first; run `release` + `deploy` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
+`release` bumps the version and pushes the tag to `dev`. `checkpoint` then merges `dev` into `staging` and waits for the full test run. Rahman reviews the staging preview; errors are fixed on `dev` and go through `checkpoint` again. `deploy` merges the reviewed `staging` into `main`, which triggers the Vercel deployment. Develop and test on `dev` (Vercel preview) first; run `release` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
 
 ## Documentation
 
 | File | What it holds |
 |---|---|
+| [`LICENSE`](./LICENSE) | License terms |
 | [`PRD.md`](./PRD.md) | Product requirements |
 | [`DEVELOPMENT.md`](./DEVELOPMENT.md) | Setup, scripts, checks, branches, release, deploy, troubleshooting |
 | [`TESTING.md`](./TESTING.md) | Automated tests and the manual checklist |
@@ -111,3 +112,15 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 | [`docs/SEO.md`](./docs/SEO.md) | Routes, metadata, structured data and what to update |
 | [`docs/history/`](./docs/history) | Archived notes, such as the v2 revamp |
 | `CLAUDE.md`, `NOTES.md` | Working rules for Claude |
+
+## License
+
+Free for personal and commercial use under the **Calcsss License** (see [`LICENSE`](./LICENSE)):
+
+- You may use, copy, modify and share Calcsss free of charge, including in company and client projects.
+- You may not sell or resell it, modified or not, as source code, a template, an app or through any paid channel.
+- Keep the license and copyright notice with every copy you share.
+
+The source is public, but because selling is not allowed this is not an open source license in the OSI sense. Third-party
+material keeps its own license: Geist fonts ([SIL OFL 1.1](./public/fonts/OFL.txt)), icons by
+[Lite Icons](https://liteicons.vercel.app) (Rahman HP), [GSAP](https://gsap.com/standard-license) and the other npm packages.

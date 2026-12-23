@@ -12,6 +12,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Testing: Vitest (unit), Playwright + axe-core (end-to-end, accessibility)
 - Hosting: Vercel
 - Design: Figma
+- License: Calcsss License (`LICENSE`): the repo is public, free for personal and commercial use, not for sale. New third-party assets (fonts, icons, images) need a compatible license, listed in `LICENSE` and the README
 
 ---
 
@@ -37,7 +38,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - "Jawab dulu" / "konfirmasi dulu" means answer or propose only: no files changed, nothing run that changes state.
 - Break every job into short numbered steps and keep track of what is done and what is not; report results compactly.
 - New npm dependencies: pin a version that is at least two weeks old.
-- Work only on `dev` (→ `staging` → `main`). A session that opens on a `claude/*` branch switches to `dev` and deletes
+- Work only on `dev` (→ `staging` → `main`). `main` is updated only after Rahman reviewed `staging` and found no errors; errors are fixed on `dev` first. A session that opens on a `claude/*` branch switches to `dev` and deletes
   that branch locally; the sandbox can't delete branches on GitHub, so Rahman deletes it in the GitHub UI.
 
 ## Code Delivery Format:

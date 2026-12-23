@@ -1,0 +1,33 @@
+Calcsss License
+
+Copyright (c) 2026 Rahman HP
+
+"Calcsss" means the source code, design and documentation in this repository
+(https://github.com/rahmanhp/calcsss), in any format, including versions you have modified.
+
+1. Use. You may use, copy, modify and share Calcsss free of charge, for personal and commercial
+   purposes: learning, your own projects, internal tools, company websites and client work.
+
+2. No selling. You may not sell, resell, rent, license or sublicense Calcsss for money, modified or
+   not. This includes:
+   a. selling it on its own, or as a template, source code, app, plugin or similar product whose
+      value comes mainly from Calcsss;
+   b. offering it through a paid download, subscription, marketplace or other paid channel.
+   Using parts of Calcsss inside a larger work that you sell (an app, a website, a client project)
+   is allowed under section 1, as long as the value of that work does not come mainly from Calcsss.
+
+3. Sharing. You may share Calcsss, modified or not, only free of charge. Include this license and
+   the copyright notice above with every copy.
+
+4. Third-party material. This license does not cover material that belongs to others or has its own
+   license, which keeps its own terms. This includes:
+   - Geist and Geist Mono fonts (public/fonts): SIL Open Font License 1.1, see public/fonts/OFL.txt
+   - Lite Icons (@liteds/icons-react): Lite Icons License, https://liteicons.vercel.app
+   - GSAP: GSAP Standard License, https://gsap.com/standard-license
+   - other npm packages: the license included in each package
+
+5. Termination. If you break these terms, your permission to use Calcsss ends automatically.
+
+6. No warranty. CALCSSS IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO
+   EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR
+   IN CONNECTION WITH CALCSSS OR ITS USE.

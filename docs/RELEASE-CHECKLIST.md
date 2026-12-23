@@ -20,7 +20,7 @@ Earlier releases: [`docs/history/`](history).
 
 ## 2. Checks on `dev`
 
-- [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
+- [ ] CI on `dev` is green
 - [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
 
@@ -32,10 +32,16 @@ Earlier releases: [`docs/history/`](history).
 - [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
-## 4. Deploy
+## 4. Staging review
 
-- [ ] `node deploy.js deploy` (or `npm run deploy`)
-- [ ] `dev`, `staging` and `main` have the same content
+- [ ] `npm run checkpoint`, in the background: merges `dev` into `staging` and waits for the full CI run
+- [ ] Rahman reviews the staging preview. Errors are fixed on `dev`, then `checkpoint` again (no second `release`)
+- [ ] Rahman says the review found no errors
+
+## 5. Deploy
+
+- [ ] `npm run deploy`
+- [ ] `staging` and `main` have the same content
 - [ ] Vercel production deployment is READY
 - [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,
       re-run the workflow from the cloud session (never ask Rahman to tag)
@@ -44,7 +50,7 @@ Earlier releases: [`docs/history/`](history).
 - [ ] "IndexNow" workflow run on `main` is green (HTTP 200/202); if it did not run, dispatch it from the cloud
       session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`)
 
-## 5. Before a new major (only when the next release bumps the major)
+## 6. Before a new major (only when the next release bumps the major)
 
 - [ ] Snapshot the last release of the current major in Figma: copy its production screens to the "Archive" page,
       matching the layout and conventions already there, and detach every component instance

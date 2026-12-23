@@ -8,10 +8,8 @@
 | End-to-end | Playwright | `npm run test:e2e` | Routes, user flows, layout at 5 widths, accessibility (axe), desktop + mobile |
 | Manual | Browser | — | Motion, visual fidelity, touch feel (checklist below) |
 
-Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
-Playwright suite run there before every push to `dev` and before every release. CI (`.github/workflows/ci.yml`)
-starts on no push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI →
-Run workflow).
+End-to-end tests run in GitHub Actions: a push to `dev` runs the tests tagged `@critical`, a push to `staging` runs the
+whole suite, and `main` is updated only after that run passed and Rahman reviewed `staging` (see DEVELOPMENT.md → Before pushing).
 
 ## Unit tests (Vitest)
 
@@ -62,11 +60,16 @@ on the day or the network.
 `a11y.spec.ts` keeps a short `KNOWN_ISSUES` list of violations waiting for a design decision. Anything else
 fails the test; remove an entry once it is fixed.
 
+`@critical` marks what must never break: every route, the mode rail, keypad and keyboard input, history, conversions,
+currency and crypto, picking a date, switching language, fullscreen. Tag a new test only when it guards a main flow
+(`test("…", { tag: "@critical" }, …)`) and keep the set small, since it runs on every push to `dev`.
+
 Run (build first):
 
 ```bash
 npm run build
 npm run test:e2e
+npm run test:e2e:critical               # only the tests tagged @critical
 npx playwright test --project=mobile      # one project
 npx playwright test date-picker --headed  # one file, with a visible browser
 ```
@@ -137,7 +140,7 @@ Compare the browser render against the Figma design file **Calcsss**, per breakp
 - [ ] 768px
 - [ ] 375px
 - [ ] Colors, spacing, border-radius, typography match design tokens (dark only since 2.0.0)
-- [ ] Icons are Lite Icons and match the Figma "⤷ Lite Icons" page
+- [ ] Icons are Lite Icons and match "Foundations / Iconography" on the Figma "Foundations" page
 
 ### 4. Touch behavior
 Physical device or DevTools device emulation:
