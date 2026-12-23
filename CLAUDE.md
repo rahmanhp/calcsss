@@ -20,7 +20,8 @@ checklist, SEO notes and archived notes: [docs/](docs).
   work around anything the sandbox can't do.
 - Git tags are always handled in the cloud: the "Tag releases" workflow tags each release after `deploy`; if it fails
   or a tag is missing, re-run it from the session (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`).
-  Never ask Rahman to create, move or delete a tag.
+  Never ask Rahman to create, move or delete a tag. The same workflow creates each tag's GitHub Release from
+  `CHANGELOG.md` (`scripts/github-releases.js`); the session itself can't create releases.
 - Design snapshot before a major: when the next release is a new major (e.g. v2 → v3, which comes with a design
   revamp), the last release of the current major (e.g. the final 2.x) gets a snapshot in Figma before the new
   major's design work starts. Copy that version's production screens to the "Archive" page, following the layout and

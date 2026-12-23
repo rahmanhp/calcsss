@@ -156,6 +156,8 @@ node deploy.js preview [target-version]
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
   since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
   (`gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f ref=main`); tags are never made by hand.
+  The same workflow gives every tag without a GitHub Release one, with that version's `CHANGELOG.md` entry as the notes
+  (`scripts/github-releases.js`; `--dry-run` prints them). Existing releases are never changed by it.
   To move an existing tag to the newest `chore(release): X.Y.Z` commit (after a version reset), dispatch it with
   `-f "inputs[retag]=X.Y.Z"`. `main` content always equals `staging` right after a deploy.
 - `deploy` checks the Vercel CLI login itself (`vercel whoami`). In a cloud session there is no Vercel login;
