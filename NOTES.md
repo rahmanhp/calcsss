@@ -12,6 +12,7 @@ Web-based calculator built as a personal playground project to sharpen coding an
 - Testing: Vitest (unit), Playwright + axe-core (end-to-end, accessibility)
 - Hosting: Vercel
 - Design: Figma
+- License: Calcsss License (`LICENSE`): the repo is public, free for personal and commercial use, not for sale. New third-party assets (fonts, icons, images) need a compatible license, listed in `LICENSE` and the README
 
 ---
 

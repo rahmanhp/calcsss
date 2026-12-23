@@ -17,6 +17,7 @@ Calcsss is a web-based calculator built as a personal playground project to shar
 | Testing | Vitest (unit), Playwright + axe-core (end-to-end, accessibility) |
 | Hosting | Vercel |
 | Design | Figma |
+| License | Calcsss License: free for personal and commercial use, not for sale ([LICENSE](LICENSE)) |
 
 ## 3. Scope
 

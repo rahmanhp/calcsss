@@ -103,6 +103,7 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 
 | File | What it holds |
 |---|---|
+| [`LICENSE`](./LICENSE) | License terms |
 | [`PRD.md`](./PRD.md) | Product requirements |
 | [`DEVELOPMENT.md`](./DEVELOPMENT.md) | Setup, scripts, checks, branches, release, deploy, troubleshooting |
 | [`TESTING.md`](./TESTING.md) | Automated tests and the manual checklist |
@@ -111,3 +112,15 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 | [`docs/SEO.md`](./docs/SEO.md) | Routes, metadata, structured data and what to update |
 | [`docs/history/`](./docs/history) | Archived notes, such as the v2 revamp |
 | `CLAUDE.md`, `NOTES.md` | Working rules for Claude |
+
+## License
+
+Free for personal and commercial use under the **Calcsss License** (see [`LICENSE`](./LICENSE)):
+
+- You may use, copy, modify and share Calcsss free of charge, including in company and client projects.
+- You may not sell or resell it, modified or not, as source code, a template, an app or through any paid channel.
+- Keep the license and copyright notice with every copy you share.
+
+The source is public, but because selling is not allowed this is not an open source license in the OSI sense. Third-party
+material keeps its own license: Geist fonts ([SIL OFL 1.1](./public/fonts/OFL.txt)), icons by
+[Lite Icons](https://liteicons.vercel.app) (Rahman HP), [GSAP](https://gsap.com/standard-license) and the other npm packages.
