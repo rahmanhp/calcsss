@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openApp, pressKeys } from "./helpers";
 
-test("fullscreen hides the page around the calculator and keeps history", async ({ page, isMobile }) => {
+test("fullscreen hides the page around the calculator and keeps history", { tag: "@critical" }, async ({ page, isMobile }) => {
   await openApp(page, "/");
   const toggle = page.getByRole("button", { name: "Fullscreen" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");

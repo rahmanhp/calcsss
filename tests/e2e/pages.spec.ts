@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { ROUTES, openApp } from "./helpers";
 
 for (const { path, mode } of ROUTES) {
-  test(`${path} opens ${mode} with its own title, heading and guide`, async ({ page }) => {
+  test(`${path} opens ${mode} with its own title, heading and guide`, { tag: "@critical" }, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await openApp(page, path);
@@ -19,7 +19,7 @@ for (const { path, mode } of ROUTES) {
   });
 }
 
-test("the mode rail changes the route", async ({ page }) => {
+test("the mode rail changes the route", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/");
   await page.getByRole("tab", { name: "Date" }).click();
   await expect(page).toHaveURL(/\/date-calculator$/);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openApp } from "./helpers";
 
-test("picks a date from the calendar and updates the difference", async ({ page, isMobile }) => {
+test("picks a date from the calendar and updates the difference", { tag: "@critical" }, async ({ page, isMobile }) => {
   await openApp(page, "/date-calculator");
   const panel = page.getByRole("tabpanel", { name: "Date" });
   await panel.getByRole("button", { name: /^From: .* Choose a date$/ }).click();

@@ -1,10 +1,21 @@
 name: CI
 
-# Manual only (Actions → CI → Run workflow, or dispatched from a cloud session): lint, typecheck, unit tests, build
-# and the full e2e suite. Every check runs in the cloud session (sandbox) before each push to `dev` and before each
-# release, so pushes start no run here and save Actions minutes (the repo is private).
+# Lint, typecheck, unit tests, build and end-to-end tests in one job, so the repo's Actions minutes (it is private)
+# are not spent on installing twice.
+# - Push to `staging` or a manual run: the full e2e suite. `npm run deploy` waits for this run before it touches
+#   `main` (scripts/wait-for-staging.js).
+# - Push to `dev`: ci-dev.yml calls this workflow with only the tests tagged @critical.
 on:
+  # Off until the account's Actions quota is back (January 2027): uncomment here and in ci-dev.yml.
+  # push:
+  #   branches: [staging]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      suite:
+        description: "critical (tests tagged @critical) or full"
+        type: string
+        default: full
 
 # A newer run on the same branch cancels the one still in progress.
 concurrency:
@@ -16,9 +27,9 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck, unit tests, build
+    name: Checks and e2e (${{ inputs.suite || 'full' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,32 +41,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      # Hands the production build to the e2e job so it is not built twice.
-      - uses: actions/upload-artifact@v7
-        with:
-          name: next-build
-          path: |
-            .next
-            !.next/cache
-          include-hidden-files: true
-          retention-days: 1
-
-  e2e:
-    name: End-to-end (Playwright)
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v8
-        with:
-          name: next-build
-          path: .next
       # The browser is cached by the Playwright version in the lockfile; system libraries are installed every run.
       - id: playwright-cache
         uses: actions/cache@v6
@@ -66,10 +51,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      - run: npx playwright test --trace retain-on-failure
+      - if: inputs.suite == 'critical'
+        run: npm run test:e2e:critical -- --trace retain-on-failure
+      - if: inputs.suite != 'critical'
+        run: npm run test:e2e -- --trace retain-on-failure
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: test-results
+          if-no-files-found: ignore
           retention-days: 7

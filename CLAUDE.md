@@ -40,14 +40,17 @@ checklist, SEO notes and archived notes: [docs/](docs).
   separate patch version.
 - `CHANGELOG.md` is written by hand (user-facing language, same style as earlier entries)
   before running `release`; `.versionrc.js` skips the generated changelog.
-- Before calling work done: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-  `npm run test:e2e`, then check the change in the browser at desktop (1440), laptop (1024), the tablet
-  range (900), tablet (768) and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox,
-  run e2e with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
-- Checks run only in the sandbox: CI (`ci.yml`) starts only by hand (a backup), so run every check above, the full
-  e2e suite included, before each push to `dev` and before `release`, and report what passed; bundle commits into
-  one push when no preview is needed right away. After a push, wait for the Vercel preview to be Ready and check the
-  change there before reporting the work as done. Actions still runs "Tag releases", "IndexNow" and Dependabot.
+- Before a push to `dev`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and the e2e files the change
+  touches, then check a UI change in the browser at desktop (1440), laptop (1024), the tablet range (900), tablet (768)
+  and mobile (375), in every mode (dark only since 2.0.0). In this cloud sandbox, run e2e with
+  `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- E2e runs in GitHub Actions to save tokens: a push to `dev` runs the `@critical` tests (`ci-dev.yml`), a push to
+  `staging` the full suite (`ci.yml`), and `deploy` waits for that run before it updates `main`. Don't run the full
+  suite in the sandbox while Actions works. Bundle commits into one push. After a push, wait for CI and for the Vercel
+  preview to be Ready and check the change there before reporting the work as done.
+- Until the Actions quota is back (January 2027) the push triggers are commented out: run `npm run test:e2e:critical`
+  before each push to `dev`, the full suite before `release`, and deploy with `SKIP_STAGING_CI=1`. Then uncomment
+  `push:` in both files and remove this rule and its mentions in the docs.
 - Dependabot opens monthly grouped updates on `dev` (npm minor/patch, GitHub Actions); test each in the sandbox,
   then squash-merge it. Major upgrades are their own task.
 - A new flow or route gets an e2e test in `tests/e2e/`. Accessibility issues found by axe go in

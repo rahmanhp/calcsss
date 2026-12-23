@@ -20,7 +20,8 @@ Earlier releases: [`docs/history/`](history).
 
 ## 2. Checks on `dev`
 
-- [ ] In the cloud session: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
+- [ ] CI on `dev` is green (while the push triggers are off: every check with the full `npm run test:e2e` in the
+      cloud session)
 - [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
 
@@ -34,7 +35,8 @@ Earlier releases: [`docs/history/`](history).
 
 ## 4. Deploy
 
-- [ ] `node deploy.js deploy` (or `npm run deploy`)
+- [ ] `npm run deploy`, in the background: it waits for the full CI run on `staging` and stops before `main` if it
+      fails (while the push triggers are off: `SKIP_STAGING_CI=1 npm run deploy`)
 - [ ] `dev`, `staging` and `main` have the same content
 - [ ] Vercel production deployment is READY
 - [ ] "Tag releases" workflow is green and tag `vX.X.X` is on GitHub (`git ls-remote --tags origin`); if not,

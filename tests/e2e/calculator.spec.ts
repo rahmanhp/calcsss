@@ -10,7 +10,7 @@ async function openHistory(page: import("@playwright/test").Page, isMobile: bool
   return sheet;
 }
 
-test("calculates with the keypad and saves the result to history", async ({ page, isMobile }) => {
+test("calculates with the keypad and saves the result to history", { tag: "@critical" }, async ({ page, isMobile }) => {
   await openApp(page, "/");
   await pressKeys(page, ["1", "2", "+", "3", "×", "2", "="]);
 
@@ -19,7 +19,7 @@ test("calculates with the keypad and saves the result to history", async ({ page
   await expect(history.getByRole("button", { name: "Reuse this result" })).toHaveText("18");
 });
 
-test("calculates with the keyboard", async ({ page, isMobile }) => {
+test("calculates with the keyboard", { tag: "@critical" }, async ({ page, isMobile }) => {
   test.skip(isMobile, "Physical keyboard input");
   await openApp(page, "/");
   await page.keyboard.type("(2+3)*4");
@@ -27,7 +27,7 @@ test("calculates with the keyboard", async ({ page, isMobile }) => {
   await expect(page.getByRole("region", { name: "History" }).getByRole("button", { name: "Reuse this result" })).toHaveText("20");
 });
 
-test("history keeps entries after a reload, and can be searched, pinned and cleared", async ({ page, isMobile }) => {
+test("history keeps entries after a reload, and can be searched, pinned and cleared", { tag: "@critical" }, async ({ page, isMobile }) => {
   await openApp(page, "/");
   await pressKeys(page, ["7", "×", "6", "="]);
   await pressKeys(page, ["9", "−", "4", "="]);
@@ -51,7 +51,7 @@ test("history keeps entries after a reload, and can be searched, pinned and clea
   await expect(history.getByRole("button", { name: "Reuse this result" })).toHaveCount(0);
 });
 
-test("reusing a history entry on mobile closes the sheet", async ({ page, isMobile }) => {
+test("reusing a history entry on mobile closes the sheet", { tag: "@critical" }, async ({ page, isMobile }) => {
   test.skip(!isMobile, "The history sheet only exists below 1024px");
   await openApp(page, "/");
   await pressKeys(page, ["5", "+", "5", "="]);

@@ -65,7 +65,7 @@ npm run build && npm run test:e2e
 
 ## Continuous Integration
 
-Every check, e2e included, runs in the cloud session before each push to `dev` and before each release. CI in GitHub Actions (`.github/workflows/ci.yml`) runs only by hand, as a backup; Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
+GitHub Actions runs lint, typecheck, unit tests, build and the critical e2e tests on every push to `dev` (`ci-dev.yml`), and the full e2e suite on every push to `staging` (`ci.yml`); `deploy` updates `main` only after the `staging` run passed. The push triggers are off until the Actions quota is back (January 2027, see DEVELOPMENT.md); Dependabot opens monthly grouped updates on `dev` (see DEVELOPMENT.md).
 
 ## Project Structure
 

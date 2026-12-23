@@ -64,24 +64,34 @@ npx playwright install chromium
 | `npm test`           | Unit tests (Vitest) |
 | `npm run test:watch` | Unit tests in watch mode |
 | `npm run test:e2e`   | End-to-end tests (Playwright) against the production build — run `npm run build` first |
+| `npm run test:e2e:critical` | Only the end-to-end tests tagged `@critical` |
 
 ## Before pushing
 
 ```bash
 npm run lint && npm run typecheck && npm test
-npm run build && npm run test:e2e
+npm run build && npx playwright test <files the change touches>
 ```
 
 Then check the change in the browser at 1440, 1024, 900, 768 and 375px in every mode. The e2e suite already
 checks every route at those widths for horizontal scroll and the right history layout; the browser check is for
 how it looks and moves.
 
-Checks run in the cloud session (sandbox), not in GitHub Actions: lint, typecheck, unit tests, build and the full
-Playwright suite run there before every push to `dev` and before every release, and the session reports what passed.
-Bundle commits into one push when no preview is needed right away. CI (`.github/workflows/ci.yml`) starts on no
-push or pull request; it stays as a backup that runs everything, e2e included, by hand (Actions → CI → Run
-workflow). Every check must pass in the sandbox before a release. After a push, wait for the Vercel preview to be
-Ready and check the change there before calling it done.
+End-to-end tests run in GitHub Actions, not in the cloud session:
+
+| Push to | Workflow | Runs |
+| ------- | -------- | ---- |
+| `dev` | `ci-dev.yml` | Lint, typecheck, unit tests, build, e2e tests tagged `@critical`; skipped when only `*.md` (except `CHANGELOG.md`) or `docs/` changed |
+| `staging` | `ci.yml` | The same checks with the full e2e suite |
+| `main` | — | Nothing again: `deploy` pushes `main` only after the `staging` run passed |
+
+Before a push the session runs lint, typecheck and unit tests, plus the e2e files the change touches. Bundle commits
+into one push to save Actions minutes. After a push, wait for CI and for the Vercel preview to be Ready, and check
+the change there before calling it done.
+
+Until the account's Actions quota is back (January 2027) the push triggers in `ci.yml` and `ci-dev.yml` are commented
+out; the cloud session runs the same commands instead: `test:e2e:critical` before a push to `dev`, the full suite
+before a release.
 
 Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
 `docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
@@ -94,7 +104,7 @@ squash-merge it.
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
 `commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
-There is no `pre-commit` hook; lint and tests run in the cloud session before every push. The type decides the next version:
+There is no `pre-commit` hook; lint and unit tests run in the cloud session before every push. The type decides the next version:
 
 | Type | Bump | Use for |
 | ---- | ---- | ------- |
@@ -132,8 +142,12 @@ node deploy.js preview [target-version]
   node deploy.js release "chore: release X.X.X" X.X.X
   ```
 
-- `deploy` runs `checkpoint` (`dev` → `staging`), then merges `staging` into `main` with a merge commit and
-  pushes it; the push to `main` triggers Vercel.
+- `deploy` runs `checkpoint` (`dev` → `staging`), waits for the CI run of that commit on `staging`
+  (`scripts/wait-for-staging.js`), then merges `staging` into `main` with a merge commit and pushes it; the push to
+  `main` triggers Vercel. If CI fails or never starts, `deploy` stops and `main` is unchanged. The wait takes several
+  minutes, so run it in the background in a cloud session.
+- `SKIP_STAGING_CI=1 npm run deploy` skips the wait. Use it only when Actions can't run (no quota) and the full suite
+  passed in the cloud session on the same commit.
 - Tags come from CI: cloud sessions can't push tags, so `release` pushes only `dev`, and after `deploy` pushes
   `main` the "Tag releases" workflow (`.github/workflows/tag.yml`) tags every `chore(release): X.Y.Z` commit
   since the newest tag as `vX.Y.Z`. If it fails or a tag is missing, the cloud session re-runs it
@@ -152,6 +166,10 @@ None are required. `VERCEL_ENV` (set by Vercel) blocks indexing of previews in `
 **Vercel CLI session expired during `deploy`.** `deploy` opens `vercel login` by itself. If login fails (for
 example, no network), re-run `node deploy.js deploy`. The push to `main` already triggers Vercel's
 auto-deploy; `vercel --yes` failing after login is non-fatal, so re-run it only to force a CLI deploy.
+
+**`deploy` stops because CI on `staging` failed.** `main` is unchanged. Fix it on `dev` and run `deploy` again; for a
+flaky test, re-run the failed job (`gh api -X POST repos/rahmanhp/calcsss/actions/runs/<run id>/rerun-failed-jobs`),
+then `deploy`.
 
 **`deploy` fails at `git checkout main` or later.** `dev` and `staging` are already pushed and nothing needs
 cleaning up; re-run `deploy`.
