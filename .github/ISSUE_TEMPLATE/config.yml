@@ -1,0 +1,12 @@
+# Feedback lives in Discussions; "New issue" points there.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug
+    url: https://github.com/rahmanhp/calcsss/discussions/new?category=bug-reports
+    about: Something is broken or a result is wrong.
+  - name: Suggest an idea
+    url: https://github.com/rahmanhp/calcsss/discussions/new?category=ideas
+    about: A feature or an improvement you would like to see.
+  - name: Ask a question
+    url: https://github.com/rahmanhp/calcsss/discussions/new?category=q-a
+    about: How something works, or how to do it.

@@ -2,7 +2,7 @@
 
 A web-based calculator built as a personal playground project to sharpen coding and design skills. Not intended to reinvent the calculator — similar apps already exist — but built with close attention to interaction and motion design detail.
 
-**Live app:** [calcsss.vercel.app](https://calcsss.vercel.app)
+**Live app:** [calcsss.vercel.app](https://calcsss.vercel.app) · **Feedback:** [GitHub Discussions](https://github.com/rahmanhp/calcsss/discussions)
 
 ## Tech Stack
 
@@ -35,6 +35,14 @@ A web-based calculator built as a personal playground project to sharpen coding 
 - **Ten languages** — English, Bahasa Indonesia, 简体中文, हिन्दी, Español, Français, Português, Русский, 日本語 and Deutsch, each under its own URL (`/id/…`, `/ja/…`), switched from the language menu.
 - **Search-friendly pages** — every mode has its own URL (`/scientific-calculator`, `/unit-converter`, `/currency-converter`, `/date-calculator`) with its own metadata, structured data and a written guide with FAQ, in every language with `hreflang` links.
 - **Responsive history** — on desktop & laptop the calculator and history sit side by side with history always visible; below 1024px (tablet & mobile) history opens in a bottom sheet (drag down, tap outside, or press Escape to close).
+
+## Feedback
+
+Calcsss is open for feedback in [GitHub Discussions](https://github.com/rahmanhp/calcsss/discussions), in any language:
+
+- [Suggest an idea](https://github.com/rahmanhp/calcsss/discussions/new?category=ideas)
+- [Report a bug](https://github.com/rahmanhp/calcsss/discussions/new?category=bug-reports)
+- [Ask a question](https://github.com/rahmanhp/calcsss/discussions/new?category=q-a)
 
 ## Getting Started
 

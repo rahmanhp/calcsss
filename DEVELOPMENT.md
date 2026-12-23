@@ -216,3 +216,10 @@ gh api -X POST repos/rahmanhp/calcsss/actions/workflows/tag.yml/dispatches -f re
 stays on the old release commit. Tags of versions above 0.0.0 are not removed by it. The release commit must come
 after any change to `.github/workflows/`: GitHub refuses (403) a workflow token that tags a commit whose workflow
 files differ from `dev`, so after such a change make the empty release commit again and re-run `retag`.
+
+## Feedback (GitHub Discussions)
+
+Feedback goes to Discussions, not Issues: `.github/ISSUE_TEMPLATE/config.yml` sends "New issue" there. Categories:
+Announcements, Ideas, Bug reports, Q&A and General. They are managed by hand on GitHub (Discussions → pencil icon next
+to "Categories"). The forms in `.github/DISCUSSION_TEMPLATE/` are matched by category slug and read from the default
+branch (`dev`), so renaming a category means renaming its form and updating the links in `README.md` and `config.yml`.
