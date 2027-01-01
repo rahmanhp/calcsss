@@ -43,6 +43,7 @@ export const en = {
     categoryChanged: "Changed",
     categoryFixed: "Fixed",
     changelogNote: "",
+    changelogError: "Changelog unavailable — check your connection.",
   },
   footer: {
     createdBy: "Created by Rahman Haryanto",

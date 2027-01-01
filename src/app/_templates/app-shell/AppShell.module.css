@@ -55,15 +55,3 @@
   display: flex;
   flex-direction: column;
 }
-
-/* Non-English pages: the changelog itself stays in English. */
-.changelogNote {
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-default) solid var(--color-border-neutral-tertiary);
-  border-radius: var(--radius-md);
-  color: var(--color-text-neutral-secondary);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
-}

@@ -67,6 +67,8 @@ test("the language menu closes with Escape and gives focus back", async ({ page,
 test("an unknown URL in a language shows that language's 404 page", async ({ page }) => {
   const response = await page.goto("/id/tidak-ada");
   expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle(/^Halaman tidak ditemukan/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "id-ID");
   await expect(page.getByRole("heading", { name: "Halaman ini tidak ada" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Konversi" })).toHaveAttribute("href", "/id/unit-converter");
 });

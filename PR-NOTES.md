@@ -39,7 +39,7 @@ Status: ○ belum · ✱ sedang · ✓ selesai · ❓ butuh keputusan Rahman
 - ✓ **C10. Versi GitHub Actions terbaru**: `checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `cache@v6`.
 - ✓ **C11. Dependabot**: update bulanan ke `dev`, minor+patch digabung, major dikerjakan sebagai task sendiri.
 - ✓ **C12. Tag workflow dengan input `retag`**: memindahkan tag `vX.Y.Z` ke commit rilis terbarunya.
-- ✓ **C13. Vercel `ignoreCommand`**: build preview dilewati kalau yang berubah cuma `*.md` / `docs/`.
+- ✓ **C13. Vercel `ignoreCommand`**: sejak Jan 2027 `dev` hanya dibuild kalau pesan commit terakhir berisi `[preview]`.
 - ✓ **C14. Update dependency minor/patch**. TypeScript tetap `~6.0`.
 - ✓ **C15. Aturan workflow di docs** (CLAUDE.md, NOTES.md, DEVELOPMENT.md, TESTING.md).
 - ✓ **C16. Playwright `timezoneId`** tetap `UTC`, karena tes mode Date sengaja netral zona waktu.
@@ -51,8 +51,17 @@ storage.
 
 ## D. Alur rilis
 
-1. Kerjakan dan cek di `dev` (CI hijau, preview Vercel dicek).
+1. Kerjakan dan cek di `dev` (CI hijau; preview Vercel lewat `[preview]` kalau ada yang perlu dilihat).
 2. `release` setelah Rahman bilang rilis, lalu `checkpoint` ke `staging` sampai CI lulus. Perubahan internal tanpa
    versi baru langsung `checkpoint`.
 3. Rahman review `staging`. Kalau ada error, fix di `dev` lalu `checkpoint` lagi.
 4. `deploy` ke `main` hanya setelah Rahman bilang review-nya bersih.
+
+## Jan 2027: penyelarasan teknis (di `dev`, belum rilis)
+
+- ✓ Static export (`out/`), satu halaman 404 yang isinya ada di HTML, changelog dimuat saat dibuka, ikon maskable.
+- ✓ Nama aksesibel tombol MC/MR/00, petunjuk shortcut ikut perangkat, tahun footer dari tanggal rilis (sebelumnya memicu
+  hydration error setiap ganti tahun).
+- ✓ Pengaman `release`, tolak atribusi Claude di commit, cek link dokumen, tag lewat REST API hanya dari `main`.
+- ✓ Tes semua halaman di semua bahasa, `SECURITY.md`, `CONTRIBUTING.md`, template PR, aturan `[preview]`, `CLAUDE.md` ringkas.
+- ○ Entri `CHANGELOG.md` dan nomor versi: disepakati dengan Rahman sebelum `release`.

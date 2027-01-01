@@ -395,11 +395,9 @@
   }
 }
 
-/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
-@media (hover: none) and (pointer: coarse) {
-  .searchKbd {
-    display: none;
-  }
+/* Shortcut hints only make sense with a keyboard: hidden on touch only (`data-kbd`, _utils/keyboard.ts). */
+:global([data-kbd="none"]) .searchKbd {
+  display: none;
 }
 
 .timestamp {

@@ -41,6 +41,9 @@ npm test
 npm run test:watch
 ```
 
+Scripts and small helpers: version bump (`prebump`), release guard, staging gate, GitHub Releases, broken links in docs and the
+commit attribution rule in `scripts/__tests__/`; names of text keys in `src/app/_utils/__tests__/keyName.test.ts`.
+
 ## End-to-end tests (Playwright) — `tests/e2e`
 
 Run against the production build in two projects: **desktop** (Chrome, 1440×900) and **mobile** (Pixel 7).
@@ -53,9 +56,9 @@ on the day or the network.
 | `calculator.spec.ts` | Keypad and keyboard input; history saved, kept after reload, searched, pinned, filtered and cleared; mobile history sheet (reuse closes it, Escape); a long result shrinks to one line without growing the display; `=` frame by frame (paused clock): the expression starts at its old size, the result fades in, display height and keys never move; Backspace on a result frame by frame (result out first, expression back down, also mid-`=`) |
 | `converters.spec.ts` | Unit conversion as you type, swap, negative temperatures; currency with cached rates and "Rates as of" date; Crypto chip with coin prices |
 | `date-picker.spec.ts` | Picking a date (popover on desktop, sheet on mobile), focus return, keyboard navigation, month and year lists, Today |
-| `layout.spec.ts` | At 1440, 1024, 900, 768 and 375px on every route: no horizontal scroll, history panel vs. sheet, rail orientation; the navbar stays at the top while the page scrolls |
+| `layout.spec.ts` | At 1440, 1024, 900, 768 and 375px on every route in every language: no horizontal scroll, history panel vs. sheet, rail orientation; the navbar stays at the top while the page scrolls |
 | `i18n.spec.ts` | A translated page's `lang`, title, H1, canonical and `hreflang`; `/en` redirect; calculator and German dates under `/de`; language menu (desktop) and NavMenu list (mobile) keep the mode; translated 404; sitemap alternates |
-| `a11y.spec.ts` | axe WCAG 2.1 A/AA on every route, on translated pages (id, ja, hi, ru), and with the date picker and history sheet open |
+| `a11y.spec.ts` | axe WCAG 2.1 A/AA on every route in every language, on the 404 page, and with the date picker and history sheet open |
 
 `a11y.spec.ts` keeps a short `KNOWN_ISSUES` list of violations waiting for a design decision. Anything else
 fails the test; remove an entry once it is fixed.
@@ -104,7 +107,7 @@ All button behavior is already covered by the unit tests above. This manual chec
 - [ ] Release badge and Changelog link open the changelog dialog; Escape, X and backdrop close it
 - [ ] Feedback opens GitHub Discussions in a new tab; no navbar search, no theme toggle anywhere
 - [ ] ≤768px: hamburger opens a menu panel covering the page under the navbar (large Changelog, Feedback and Support links), the page behind can't scroll, icon turns into X, closes via X / Escape / choosing an item, focus returns to the button; >768px shows the links inline; footer has no links
-- [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices
+- [ ] `Alt N` next to the mode title and `/` in History search show at every width with a keyboard, and hide on touch-only devices; a Mac shows `⌥ N`
 - [ ] Rail (vertical and horizontal) marks the selected mode with its tinted background and solid icon only, no orange bar
 - [ ] History search (`/` focuses it, Escape clears it), filters All / Pinned / Today, Today / Yesterday day labels, pin survives the 25-entry trim, empty state and "No matches" state
 - [ ] Unknown URL (e.g. `/nope`) shows the 404 page with links to all five tools

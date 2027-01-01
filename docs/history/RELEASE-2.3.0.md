@@ -3,7 +3,7 @@
 Version: **2.3.0** (released 20 Dec 2026).
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
-Earlier releases: [`docs/history/`](history).
+Earlier releases: [`docs/history/`](.).
 
 **Links**
 

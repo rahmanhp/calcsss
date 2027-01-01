@@ -37,53 +37,53 @@ describe("Calculator - memory (MC / MR / MS / M+ / M−)", () => {
 
   it("MR and MC are disabled while memory is empty", () => {
     renderScientificCalculator();
-    expect(screen.getByRole("button", { name: "Memory recall" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Memory clear" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "MR, Memory recall" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "MC, Memory clear" })).toBeDisabled();
   });
 
   it("MS stores the current value and enables MR / MC", () => {
     renderScientificCalculator();
     press("8");
-    press("Memory store");
-    expect(screen.getByRole("button", { name: "Memory recall" })).not.toBeDisabled();
-    expect(screen.getByRole("button", { name: "Memory clear" })).not.toBeDisabled();
+    press("MS, Memory store");
+    expect(screen.getByRole("button", { name: "MR, Memory recall" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "MC, Memory clear" })).not.toBeDisabled();
   });
 
   it("MR recalls the stored value into the expression", () => {
     renderScientificCalculator();
     press("8");
-    press("Memory store");
+    press("MS, Memory store");
     press("C");
-    press("Memory recall");
+    press("MR, Memory recall");
     expect(getExpressionText()).toContain("8");
   });
 
   it("M+ adds the current value to memory, M− subtracts from it", () => {
     renderScientificCalculator();
     press("5");
-    press("Memory store");
+    press("MS, Memory store");
     press("C");
     press("3");
-    press("Memory add");
+    press("M+, Memory add");
     press("C");
-    press("Memory recall");
+    press("MR, Memory recall");
     expect(getExpressionText()).toContain("8");
 
     press("C");
     press("2");
-    press("Memory subtract");
+    press("M−, Memory subtract");
     press("C");
-    press("Memory recall");
+    press("MR, Memory recall");
     expect(getExpressionText()).toContain("6");
   });
 
   it("MC clears the stored memory and disables MR / MC again", () => {
     renderScientificCalculator();
     press("8");
-    press("Memory store");
-    press("Memory clear");
-    expect(screen.getByRole("button", { name: "Memory recall" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Memory clear" })).toBeDisabled();
+    press("MS, Memory store");
+    press("MC, Memory clear");
+    expect(screen.getByRole("button", { name: "MR, Memory recall" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "MC, Memory clear" })).toBeDisabled();
   });
 });
 
@@ -223,12 +223,12 @@ describe("Calculator - previous result is cleared when a new expression starts",
   it("removes the previous result after recalling memory", async () => {
     renderScientificCalculator();
     press("4");
-    press("Memory store");
+    press("MS, Memory store");
     press("5");
     press("=");
     expect(getResultText()).toBe("45");
 
-    press("Memory recall");
+    press("MR, Memory recall");
     await waitFor(() => expect(getResultText()).toBeNull());
   });
 

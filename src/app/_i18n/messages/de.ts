@@ -37,6 +37,7 @@ export const de: Messages = {
     categoryChanged: "Geändert",
     categoryFixed: "Behoben",
     changelogNote: "Die Versionshinweise gibt es nur auf Englisch.",
+    changelogError: "Versionshinweise nicht verfügbar – prüfe deine Verbindung.",
   },
   footer: {
     createdBy: "Erstellt von Rahman Haryanto",

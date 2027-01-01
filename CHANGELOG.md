@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.0](https://github.com/rahmanhp/calcsss/compare/v2.4.0...v2.5.0) (2027-01-01)
+
+### Improvements
+
+* Lighter pages: every page is now served as a ready-made file, and the changelog loads only when you open it
+* Shortcut hints match your device: ⌥ on a Mac, Alt everywhere else
+* The app icon fits the round and rounded icon shapes on Android
+* A mistyped link shows the page with all the tools right away, even before the rest has loaded
+
+### Bug Fixes
+
+* Pages no longer redraw themselves right after opening since the year changed
+* Voice control and screen readers now find the MC, MR and 00 keys by the text you see on them
+
 ## [2.4.0](https://github.com/rahmanhp/calcsss/compare/v2.3.0...v2.4.0) (2026-12-23)
 
 ### Features

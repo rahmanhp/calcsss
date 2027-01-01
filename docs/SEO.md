@@ -5,7 +5,7 @@ the nine other languages.
 
 ## Pages
 
-Every mode has its own route under `src/app/[locale]/(app)/`, so each one can rank for its own search:
+Every mode has its own route (English in `src/app/(en)/`, the other languages in `src/app/[locale]/`), so each one can rank for its own search:
 
 | Route | Mode | Aimed at |
 | ----- | ---- | -------- |
@@ -23,8 +23,8 @@ English keeps the unprefixed URLs above. Indonesian, Chinese (Simplified), Hindi
 Russian, Japanese and German use the same slugs under their code: `/id/unit-converter`, `/ja/date-calculator`, …
 (50 pages in total). Slugs stay English so links and analytics stay comparable.
 
-- `src/proxy.ts` rewrites unprefixed paths to the `en` route and sends `/en/…` to the unprefixed URL (308), so
-  each page has one URL.
+- Every page is a plain file of the static export, English without a prefix. `/en/…` redirects (308) to the unprefixed URL
+  in `vercel.json`, so each page has one URL.
 - No redirect from `Accept-Language`: crawlers and people always get the URL they asked for. Visitors switch
   with the language menu, which links to the same mode in the other language.
 - Every page has `<html lang>` (BCP 47, e.g. `id-ID`), a self-canonical, `hreflang` alternates for all ten
@@ -42,12 +42,12 @@ Russian, Japanese and German use the same slugs under their code: `/id/unit-conv
 | Languages, URL prefixes, `hreflang` tags | `src/app/_i18n/config.ts` |
 | Metadata (canonical, Open Graph, Twitter) and JSON-LD builders | `src/app/_content/seo.ts` |
 | Site name, URL and author | `src/app/_utils/site.ts` |
-| Site-wide defaults (`metadataBase`, robots, icons, `<html lang>`) | `src/app/[locale]/layout.tsx` |
+| Site-wide defaults (`metadataBase`, robots, icons, `<html lang>`) | `src/app/_templates/site-layout/SiteLayout.tsx` |
 | Sitemap / robots | `src/app/sitemap.ts`, `src/app/robots.ts` |
 | Release date (sitemap `lastModified`, release badge) | `CHANGELOG.md` via `src/app/_utils/changelogFile.ts` |
 | IndexNow key / submission | `public/03fd93617de2b89151bf54acf936d41c.txt`, `.github/workflows/indexnow.yml` |
 | Open Graph image (1200×630, link only, no version) | `public/og-image.png` (Figma: Foundations page, "Foundations / Imagery") |
-| 404 page (`noindex`, links to every tool, in the URL's language) | `src/app/[locale]/not-found.tsx` |
+| 404 page (`noindex`, links to every tool; English in the HTML, then the URL's language) | `src/app/global-not-found.tsx` |
 
 ## What every page has
 
@@ -69,7 +69,7 @@ has no changelog entry, `lastModified` is left out rather than guessed; a unit t
 
 ## Search Console
 
-Verified with the meta tag `verification.google` in `src/app/[locale]/layout.tsx`; keep it even after verification
+Verified with the meta tag `verification.google` in `SiteLayout.tsx`; keep it even after verification
 succeeds, since Google re-checks it. Once verified, submit `https://calcsss.vercel.app/sitemap.xml`.
 
 ## Robots
@@ -85,7 +85,6 @@ is crawled within hours instead of waiting for the next visit.
 
 - **Key**: `03fd93617de2b89151bf54acf936d41c`, served as plain text at `https://calcsss.vercel.app/03fd93617de2b89151bf54acf936d41c.txt` from
   `public/03fd93617de2b89151bf54acf936d41c.txt`. It is public by design (engines fetch it to verify the site), not a secret.
-  `src/proxy.ts` skips files with an extension, so the file is never rewritten to a language route.
 - **When it runs**: `.github/workflows/indexnow.yml` runs on `deployment_status` when Vercel reports a successful
   Production deployment (previews are skipped), and by hand through `workflow_dispatch`, from the Actions tab or a
   cloud session: `gh api -X POST repos/rahmanhp/calcsss/actions/workflows/indexnow.yml/dispatches -f ref=main`.
@@ -99,7 +98,7 @@ is crawled within hours instead of waiting for the next visit.
 
 ## Adding a mode or route
 
-1. Add the mode to `src/app/_utils/modes.ts` and its page under `src/app/[locale]/(app)/`.
+1. Add the mode to `src/app/_utils/modes.ts` and its pages under `src/app/(en)/` and `src/app/[locale]/`.
 2. Add its copy to every file in `src/app/_content/locales/` and its name to every `messages` file; the i18n
    unit test fails until all ten match. Metadata and JSON-LD come from `seo.ts` automatically.
 3. `sitemap.ts` reads `MODES` and `LOCALES`, so the new route is listed in every language; check `/sitemap.xml`.

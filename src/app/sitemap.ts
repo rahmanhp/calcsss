@@ -4,6 +4,9 @@ import { LOCALES } from "@/app/_i18n/config";
 import { getCurrentRelease } from "@/app/_utils/changelogFile";
 import { MODES } from "@/app/_utils/modes";
 
+/** Written as a plain file by the static export. */
+export const dynamic = "force-static";
+
 /**
  * Every mode in every language, each listing its translations (hreflang) for search engines.
  * `lastModified` is the live release's date from CHANGELOG.md (the same date as the release badge), so pages only

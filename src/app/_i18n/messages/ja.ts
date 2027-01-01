@@ -37,6 +37,7 @@ export const ja: Messages = {
     categoryChanged: "変更",
     categoryFixed: "修正",
     changelogNote: "リリースノートは英語のみで提供しています。",
+    changelogError: "リリースノートを読み込めません。接続を確認してください。",
   },
   footer: {
     createdBy: "制作：Rahman Haryanto",

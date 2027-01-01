@@ -79,7 +79,7 @@ test("Backspace sits next to C and ( ) next to the memory keys, in Standard and 
       backspace.boundingBox(),
       panel.getByRole("button", { name: "C", exact: true }).boundingBox(),
       panel.getByRole("button", { name: "Parentheses" }).boundingBox(),
-      panel.getByRole("button", { name: "Memory clear" }).boundingBox(),
+      panel.getByRole("button", { name: "MC, Memory clear" }).boundingBox(),
     ]);
     expect(backspaceBox && clearBox && brackets && memoryClear).toBeTruthy();
     if (!backspaceBox || !clearBox || !brackets || !memoryClear) return;

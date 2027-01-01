@@ -349,7 +349,8 @@ export default function Calculator({
             <div className={styles.modeHeader}>
               <h2 className={styles.modeTitle}>{m.modes[mode]}</h2>
               <kbd className={styles.modeShortcut} aria-label={format(m.modes.shortcut, { key: definition.shortcut })}>
-                Alt {definition.shortcut}
+                <span className={styles.altKey}>Alt</span>
+                <span className={styles.optionKey}>⌥</span> {definition.shortcut}
               </kbd>
             </div>
             <div className={styles.headerActions}>

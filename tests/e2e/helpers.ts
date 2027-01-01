@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import { LOCALES, localizePath, type Locale } from "../../src/app/_i18n/config";
+import { MESSAGES } from "../../src/app/_i18n/messages";
 
 export const ROUTES = [
   { path: "/", mode: "Standard" },
@@ -7,6 +9,11 @@ export const ROUTES = [
   { path: "/currency-converter", mode: "Currency" },
   { path: "/date-calculator", mode: "Date" },
 ] as const;
+
+/** Every mode in every other language, with the name of its mode rail. A new language or mode is in here by itself. */
+export const TRANSLATED_ROUTES = LOCALES.filter((locale): locale is Exclude<Locale, "en"> => locale !== "en").flatMap((locale) =>
+  ROUTES.map(({ path }) => ({ path: localizePath(path, locale), rail: MESSAGES[locale].modes.rail }))
+);
 
 /** Today in every test, so dates and "Today" labels never depend on the day the suite runs. */
 export const TODAY = new Date("2026-12-02T12:00:00Z");

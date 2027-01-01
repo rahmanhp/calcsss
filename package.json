@@ -1,13 +1,13 @@
 {
   "name": "calcsss",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
+    "start": "node scripts/serve-static.mjs",
+    "lint": "eslint && node scripts/check-docs.js",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,7 +16,7 @@
     "prepare": "husky",
     "checkpoint": "git push origin dev && git checkout staging && git pull origin staging && git merge dev --no-edit && git push origin staging && git checkout dev && node scripts/wait-for-staging.js",
     "deploy": "git fetch origin staging && node scripts/wait-for-staging.js && git checkout main && git pull origin main && git merge origin/staging --no-edit && git push origin main && git checkout dev",
-    "release": "commit-and-tag-version && git push --follow-tags origin dev"
+    "release": "node deploy.js release"
   },
   "dependencies": {
     "@liteds/icons-react": "0.0.0",

@@ -42,6 +42,7 @@ export const ru: Messages = {
     categoryChanged: "Изменено",
     categoryFixed: "Исправлено",
     changelogNote: "Описание изменений доступно только на английском.",
+    changelogError: "Описание изменений недоступно — проверьте подключение.",
   },
   footer: {
     createdBy: "Автор — Rahman Haryanto",

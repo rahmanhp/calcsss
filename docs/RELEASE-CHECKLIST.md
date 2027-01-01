@@ -1,9 +1,9 @@
-# Release checklist — 2.4.0
+# Release checklist — 2.5.0
 
-Version: **2.4.0**.
+Version: **2.5.0**
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
-Earlier releases: [`docs/history/`](history).
+Earlier releases: [`docs/history/`](https://github.com/rahmanhp/calcsss/tree/dev/docs/history).
 
 **Links**
 
@@ -15,16 +15,15 @@ Earlier releases: [`docs/history/`](history).
 ## 1. Scope
 
 - [x] Every change for this version is on `dev` and listed below
-  - Feedback link (GitHub Discussions) in the navbar and the mobile menu, in ten languages
-  - Discussion forms (Ideas, Bug reports); "New issue" points to Discussions
-  - Calcsss License; the repo is public
-  - CI: critical e2e on `dev`, full suite on `staging`, a stop for review before `main`, GitHub Release per tag
+  - Static export, one static 404 page, changelog loaded on open, maskable icon, shortcut hints per device
+  - Names of the MC, MR and 00 keys; footer year from the release date (hydration error since New Year)
+  - Release, commit, docs and tag guards; tests on every page in every language; security and contributing guides
 - [x] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 
 ## 2. Checks on `dev`
 
 - [x] CI on `dev` is green
-- [x] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
+- [x] Vercel preview of `dev` (push with `[preview]` in the last commit message): every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [x] Rahman confirms `dev` is bug-free and says to release
 
 ## 3. Release
@@ -32,7 +31,7 @@ Earlier releases: [`docs/history/`](history).
 - [x] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
       summed up in one line)
 - [x] `node deploy.js preview` shows the intended version (pass a target if not)
-- [x] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
+- [ ] `node deploy.js release [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
 ## 4. Staging review
@@ -56,6 +55,5 @@ Earlier releases: [`docs/history/`](history).
 
 ## 6. Before a new major (only when the next release bumps the major)
 
-- [ ] Snapshot the last release of the current major in Figma: copy its production screens to the "Archive" page,
-      matching the layout and conventions already there, and detach every component instance
-- [ ] Note the snapshot in `CLAUDE.md` (Figma notes) before the new major's design work starts
+- [ ] Snapshot the last release of the current major in Figma, as described in [FIGMA.md](FIGMA.md)
+- [ ] Note the snapshot in FIGMA.md before the new major's design work starts
