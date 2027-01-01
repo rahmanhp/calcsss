@@ -57,11 +57,11 @@ storage.
 3. Rahman review `staging`. Kalau ada error, fix di `dev` lalu `checkpoint` lagi.
 4. `deploy` ke `main` hanya setelah Rahman bilang review-nya bersih.
 
-## Jan 2027: penyelarasan teknis (di `dev`, belum rilis)
+## Jan 2027: penyelarasan teknis (rilis di 2.5.0, 1 Jan 2027)
 
 - ✓ Static export (`out/`), satu halaman 404 yang isinya ada di HTML, changelog dimuat saat dibuka, ikon maskable.
 - ✓ Nama aksesibel tombol MC/MR/00, petunjuk shortcut ikut perangkat, tahun footer dari tanggal rilis (sebelumnya memicu
   hydration error setiap ganti tahun).
 - ✓ Pengaman `release`, tolak atribusi Claude di commit, cek link dokumen, tag lewat REST API hanya dari `main`.
 - ✓ Tes semua halaman di semua bahasa, `SECURITY.md`, `CONTRIBUTING.md`, template PR, aturan `[preview]`, `CLAUDE.md` ringkas.
-- ○ Entri `CHANGELOG.md` dan nomor versi: disepakati dengan Rahman sebelum `release`.
+- ✓ Rilis 2.5.0: production, tag, GitHub Release, IndexNow dan Figma dicek.
