@@ -5,6 +5,7 @@ import { BackspaceStrokeIcon, BackspaceSolidIcon, CheckStrokeIcon, CheckSolidIco
 import { useKeyboardShortcuts } from "@/app/_hooks/useCalculatorButtonPress";
 import type { AngleMode } from "@/app/_utils/calculatorEngine";
 import { formatResultString } from "@/app/_utils/calculatorDisplay";
+import { getKeyName } from "@/app/_utils/keyName";
 import { formatMemoryValue } from "@/app/_utils/calculatorMemory";
 import type { CalcToken } from "@/app/_utils/calculatorToken";
 import { ButtonIcon, KeyCalculator } from "@/app/_components/button";
@@ -166,7 +167,7 @@ export function PanelCalculator({
               type="button"
               className={`${styles.memoryKey} pressable`}
               data-hit-area
-              aria-label={c[key.label]}
+              aria-label={getKeyName(key.value, c[key.label])}
               disabled={key.needsMemory && memory === 0}
               onClick={() => onInput(key.value)}
             >

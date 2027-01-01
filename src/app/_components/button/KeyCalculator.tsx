@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { useCalculatorButtonPress } from "@/app/_hooks/useCalculatorButtonPress";
+import { getKeyName } from "@/app/_utils/keyName";
 import styles from "./KeyCalculator.module.css";
 
 export type KeyCalculatorVariant = "number" | "function" | "operator" | "equals";
@@ -23,6 +24,7 @@ export function KeyCalculator({
   onPointerLeave,
   onPointerCancel,
   children,
+  "aria-label": label,
   ...props
 }: KeyCalculatorProps) {
   const { pressed, setPressed, buttonRef } = useCalculatorButtonPress(keyBinding);
@@ -53,6 +55,7 @@ export function KeyCalculator({
         onPointerCancel?.(event);
       }}
       {...props}
+      aria-label={getKeyName(children, label)}
     >
       {children}
     </button>
