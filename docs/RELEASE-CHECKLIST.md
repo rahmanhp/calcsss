@@ -1,6 +1,6 @@
-# Release checklist — next version
+# Release checklist — 2.5.0
 
-Version: **next** (set it once the scope is known; `node deploy.js preview` shows what `release` will produce).
+Version: **2.5.0**
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
 Earlier releases: [`docs/history/`](https://github.com/rahmanhp/calcsss/tree/dev/docs/history).
@@ -14,21 +14,23 @@ Earlier releases: [`docs/history/`](https://github.com/rahmanhp/calcsss/tree/dev
 
 ## 1. Scope
 
-- [ ] Every change for this version is on `dev` and listed below
-  - (list the changes here)
-- [ ] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
+- [x] Every change for this version is on `dev` and listed below
+  - Static export, one static 404 page, changelog loaded on open, maskable icon, shortcut hints per device
+  - Names of the MC, MR and 00 keys; footer year from the release date (hydration error since New Year)
+  - Release, commit, docs and tag guards; tests on every page in every language; security and contributing guides
+- [x] `KNOWN_ISSUES` in `tests/e2e/a11y.spec.ts` is empty, or each entry is agreed with Rahman
 
 ## 2. Checks on `dev`
 
-- [ ] CI on `dev` is green
-- [ ] Vercel preview of `dev` (push with `[preview]` in the last commit message): every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
-- [ ] Rahman confirms `dev` is bug-free and says to release
+- [x] CI on `dev` is green
+- [x] Vercel preview of `dev` (push with `[preview]` in the last commit message): every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
+- [x] Rahman confirms `dev` is bug-free and says to release
 
 ## 3. Release
 
-- [ ] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
+- [x] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
       summed up in one line)
-- [ ] `node deploy.js preview` shows the intended version (pass a target if not)
+- [x] `node deploy.js preview` shows the intended version (pass a target if not)
 - [ ] `node deploy.js release [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
