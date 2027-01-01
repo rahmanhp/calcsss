@@ -37,6 +37,7 @@ export const fr: Messages = {
     categoryChanged: "Modifié",
     categoryFixed: "Corrigé",
     changelogNote: "Les notes de version ne sont disponibles qu’en anglais.",
+    changelogError: "Notes de version indisponibles : vérifiez votre connexion.",
   },
   footer: {
     createdBy: "Créé par Rahman Haryanto",

@@ -19,6 +19,16 @@ for (const { path, mode } of ROUTES) {
   });
 }
 
+test("a page built last year still matches its HTML", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await openApp(page, "/");
+  await page.clock.setFixedTime(new Date("2099-01-01T12:00:00Z"));
+  await page.reload();
+  await page.getByRole("tablist", { name: "Calculator modes" }).waitFor();
+  expect(errors).toEqual([]);
+});
+
 test("the mode rail changes the route", { tag: "@critical" }, async ({ page }) => {
   await openApp(page, "/");
   await page.getByRole("tab", { name: "Date" }).click();
@@ -47,11 +57,47 @@ test("robots.txt, sitemap and manifest are served", async ({ request }) => {
 
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBe(true);
-  expect(await manifest.json()).toMatchObject({ short_name: "Calcsss" });
+  const { short_name, icons } = await manifest.json();
+  expect(short_name).toBe("Calcsss");
+  expect(icons.some((icon: { purpose?: string }) => icon.purpose === "maskable")).toBe(true);
+  for (const { src } of icons) expect((await request.get(src)).ok(), src).toBe(true);
+});
+
+test("the changelog loads when it opens and can be retried", async ({ page }) => {
+  await openApp(page, "/");
+  expect(await page.content()).not.toContain("changelogEntries");
+  await page.route("**/changelog.json", (route) => route.abort());
+  await page.getByRole("button", { name: /open the changelog$/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Changelog" });
+  await expect(dialog.getByRole("alert")).toContainText("Changelog unavailable");
+
+  await page.unroute("**/changelog.json");
+  await dialog.getByRole("button", { name: "Retry" }).click();
+  await expect(dialog.getByText("Latest", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+});
+
+test("shortcut hints follow the device: hidden on touch, Option on a Mac", async ({ page, isMobile }) => {
+  await openApp(page, "/");
+  const hint = page.locator("#calculator-panel header kbd");
+  if (isMobile) {
+    await expect(hint).toBeHidden();
+    // A keyboard attached to a tablet brings the hints back.
+    await page.keyboard.press("Tab");
+    await expect(hint).toBeVisible();
+    return;
+  }
+  await expect(hint).toHaveText(/Alt/, { useInnerText: true });
+  await page.evaluate(() => (document.documentElement.dataset.kbd = "mac"));
+  await expect(hint).toHaveText("⌥ 1", { useInnerText: true });
 });
 
 test("an unknown URL shows the 404 page", async ({ page }) => {
   const response = await page.goto("/does-not-exist");
+  // Complete in the HTML itself, before any JavaScript, and kept out of search.
+  const html = (await response?.text()) ?? "";
+  expect(html).toMatch(/<h1[^>]*>This page doesn(&#x27;|')t exist/);
+  expect(html.match(/<meta name="robots"[^>]*>/g)).toEqual(['<meta name="robots" content="noindex"/>']);
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { ROUTES, openApp } from "./helpers";
+import { ROUTES, TRANSLATED_ROUTES, openApp } from "./helpers";
+import { LOCALES } from "../../src/app/_i18n/config";
 import { FEEDBACK_URL } from "../../src/app/_utils/site";
 
 // Desktop, laptop, the tablet range, tablet and mobile (see CLAUDE.md).
@@ -23,6 +24,24 @@ test.describe("layout", () => {
           "aria-orientation",
           isNarrow ? "horizontal" : "vertical"
         );
+      }
+    });
+  }
+
+  for (const locale of LOCALES.filter((code) => code !== "en")) {
+    test(`no horizontal scroll at any width in ${locale}`, async ({ page }) => {
+      for (const { path, rail } of TRANSLATED_ROUTES.filter((route) => route.path.split("/")[1] === locale)) {
+        await openApp(page, path, rail);
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 900 });
+          // The layout switches with the width: wait until the rail has turned before measuring.
+          await expect(page.getByRole("tablist", { name: rail })).toHaveAttribute(
+            "aria-orientation",
+            width < 1024 ? "horizontal" : "vertical"
+          );
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          expect(overflow, `${path} overflows by ${overflow}px at ${width}px`).toBeLessThanOrEqual(0);
+        }
       }
     });
   }

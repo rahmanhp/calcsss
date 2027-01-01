@@ -37,6 +37,7 @@ export const zh: Messages = {
     categoryChanged: "变更",
     categoryFixed: "修复",
     changelogNote: "更新日志仅提供英文版本。",
+    changelogError: "无法加载更新日志——请检查网络连接。",
   },
   footer: {
     createdBy: "由 Rahman Haryanto 制作",

@@ -109,11 +109,15 @@
   }
 }
 
-/* Shortcut hints only make sense with a keyboard: hide them on touch-only devices. */
-@media (hover: none) and (pointer: coarse) {
-  .modeShortcut {
-    display: none;
-  }
+/* Shortcut hints follow the device (`data-kbd`, _utils/keyboard.ts): ⌥ on a Mac, Alt elsewhere, hidden on touch only. */
+.optionKey,
+:global([data-kbd="mac"]) .altKey,
+:global([data-kbd="none"]) .modeShortcut {
+  display: none;
+}
+
+:global([data-kbd="mac"]) .optionKey {
+  display: inline;
 }
 
 @media (max-width: 425px) {

@@ -37,6 +37,7 @@ export const id: Messages = {
     categoryChanged: "Diubah",
     categoryFixed: "Diperbaiki",
     changelogNote: "Catatan rilis hanya tersedia dalam bahasa Inggris.",
+    changelogError: "Catatan rilis tidak tersedia — periksa koneksimu.",
   },
   footer: {
     createdBy: "Dibuat oleh Rahman Haryanto",

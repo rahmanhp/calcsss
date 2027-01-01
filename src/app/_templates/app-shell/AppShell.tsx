@@ -4,11 +4,10 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
-import type { ChangelogEntry } from "@/app/_utils/changelog";
 import { useFullscreen } from "@/app/_hooks/useFullscreen";
 import { getModeDefinition, getModeFromPathname, type CalculatorMode } from "@/app/_utils/modes";
 import { Dialog } from "@/app/_components/dialog";
-import { ListChangelog } from "@/app/_components/list";
+import { ChangelogContent } from "./ChangelogContent";
 import { Footer } from "@/app/_patterns/footer";
 import { Navbar } from "@/app/_patterns/navbar";
 import styles from "./AppShell.module.css";
@@ -24,11 +23,11 @@ const REVEAL_MOTION_DURATION = 0.15;
 interface AppShellProps {
   version: string;
   releaseDate: string | null;
-  changelogEntries: ChangelogEntry[];
+  copyrightYear: string;
   children: ReactNode;
 }
 
-export default function AppShell({ version, releaseDate, changelogEntries, children }: AppShellProps) {
+export default function AppShell({ version, releaseDate, copyrightYear, children }: AppShellProps) {
   const { m, locale } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
@@ -81,11 +80,10 @@ export default function AppShell({ version, releaseDate, changelogEntries, child
         {/* Kept in the page (and in the server HTML) while hidden, so search engines still read the guide. */}
         <div hidden={isFullscreen}>{children}</div>
       </main>
-      {!isFullscreen && <Footer />}
+      {!isFullscreen && <Footer year={copyrightYear} />}
       {isDialogOpen && (
         <Dialog title={m.nav.changelog} subtitle={m.release.changelogSubtitle} onClose={() => setIsDialogOpen(false)}>
-          {m.release.changelogNote && <p className={styles.changelogNote}>{m.release.changelogNote}</p>}
-          <ListChangelog entries={changelogEntries} />
+          <ChangelogContent />
         </Dialog>
       )}
     </div>

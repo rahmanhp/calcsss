@@ -1,0 +1,32 @@
+/* Keeps the dialog from jumping while the entries load. */
+.content {
+  min-height: 240px;
+}
+
+/* Non-English pages: the changelog itself stays in English. */
+.note {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-default) solid var(--color-border-neutral-tertiary);
+  border-radius: var(--radius-md);
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.error {
+  color: var(--color-text-neutral-secondary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.retry {
+  border: none;
+  background: transparent;
+  color: var(--color-text-neutral-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

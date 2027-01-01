@@ -37,6 +37,7 @@ export const hi: Messages = {
     categoryChanged: "बदला गया",
     categoryFixed: "ठीक किया गया",
     changelogNote: "रिलीज़ नोट्स केवल अंग्रेज़ी में उपलब्ध हैं।",
+    changelogError: "रिलीज़ नोट्स उपलब्ध नहीं हैं — अपना कनेक्शन जाँचें।",
   },
   footer: {
     createdBy: "Rahman Haryanto द्वारा बनाया गया",
