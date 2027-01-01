@@ -1,8 +1,15 @@
-const { execSync } = require("child_process");
+const { execFileSync, execSync } = require("child_process");
+const fs = require("fs");
 const readline = require("readline");
+const { getReleaseProblems, parseReleaseArgs } = require("./scripts/release-guard");
 
 const action = process.argv[2];
 const messageArg = process.argv.slice(3).join(" ");
+
+function stop(problems) {
+  console.error(problems.join("\n"));
+  process.exit(1);
+}
 
 function run(cmd) {
   execSync(cmd, { stdio: "inherit" });
@@ -29,7 +36,7 @@ function commitAndRun(message, afterCommit) {
     console.log("No changes to commit, proceeding to push...");
   } else {
     run("git add .");
-    run(`git commit -m "${message}"`);
+    execFileSync("git", ["commit", "-m", message], { stdio: "inherit" });
   }
   afterCommit();
 }
@@ -49,39 +56,33 @@ if (action === "build") {
     proceed(messageArg);
   }
 } else if (action === "checkpoint") {
-  const proceed = (message) => {
-    commitAndRun(message, () => {
-      run("npm run checkpoint");
-    });
-  };
-
-  if (!messageArg) {
-    askMessage(proceed);
-  } else {
-    proceed(messageArg);
-  }
+  if (hasChanges()) stop(["Uncommitted changes found. Commit them on dev first."]);
+  run("npm run checkpoint");
 } else if (action === "preview") {
   // Resolve through prebump.js so the preview shows exactly what release will produce.
   const env = { ...process.env, ...(process.argv[3] ? { RELEASE_AS: process.argv[3] } : {}) };
   const releaseAs = execSync("node scripts/prebump.js", { env }).toString().trim();
   run(`npx commit-and-tag-version --dry-run --release-as ${releaseAs}`);
 } else if (action === "release") {
-  // prebump.js output always wins over --release-as, so the target is passed to it.
-  if (process.argv[4]) process.env.RELEASE_AS = process.argv[4];
-  const releaseAsFlag = "";
-  const proceed = (message) => {
-    commitAndRun(message, () => {
-      run(`npx commit-and-tag-version${releaseAsFlag}`);
-      // Cloud sessions can't push tags: the "Tag releases" workflow tags the release commit once `main` is pushed.
-      run("git push origin dev");
-    });
-  };
-
-  if (!messageArg) {
-    askMessage(proceed);
-  } else {
-    proceed(messageArg);
+  let target;
+  try {
+    target = parseReleaseArgs(process.argv.slice(3));
+  } catch (error) {
+    stop([error.message]);
   }
+  // prebump.js output always wins over --release-as, so the target is passed to it.
+  if (target) process.env.RELEASE_AS = target;
+  const version = execSync("node scripts/prebump.js").toString().trim();
+  const problems = getReleaseProblems({
+    version,
+    branch: execSync("git branch --show-current").toString().trim(),
+    isClean: !hasChanges(),
+    changelog: fs.readFileSync("CHANGELOG.md", "utf8"),
+  });
+  if (problems.length > 0) stop([`${version} was not released:`, ...problems.map((problem) => `- ${problem}`)]);
+  run("npx commit-and-tag-version");
+  // Cloud sessions can't push tags: the "Tag releases" workflow tags the release commit once `main` is pushed.
+  run("git push origin dev");
 } else if (action === "deploy") {
   // Ships the reviewed commit on `staging`; work left on `dev` has not been through staging, so it is never committed here.
   if (hasChanges()) {
@@ -111,6 +112,6 @@ if (action === "build") {
     }
   }
 } else {
-  console.log('Unknown command. Use: build | push "message" | checkpoint "message" | preview | deploy | release "message"');
+  console.log('Unknown command. Use: build | push "message" | checkpoint | preview [x.y.z] | release [x.y.z] | deploy');
   process.exit(1);
 }

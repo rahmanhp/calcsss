@@ -47,19 +47,23 @@ jobs:
           echo "Moved v$VERSION to $sha"
       - name: Create missing tags
         if: ${{ !inputs.retag }}
+        # Through the REST API too: a pushed tag is refused when its commit changes a workflow file.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          latest=$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)
-          range=${latest:+$latest..}HEAD
-          git log --reverse --format='%H %s' --grep='^chore(release): ' "$range" |
+          latest=$(git describe --tags --abbrev=0 origin/main 2>/dev/null || true)
+          # origin/main, not HEAD: a run from dev must not tag a release that is still on staging.
+          git log --reverse --format='%H %s' --grep='^chore(release): ' "${latest:+$latest..}origin/main" > releases.txt
           while read -r sha _ version; do
             if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then continue; fi
             if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then continue; fi
-            git tag -a "v$version" -m "chore(release): $version" "$sha"
-            git push origin "v$version"
+            tag=$(gh api "repos/$REPO/git/tags" -f tag="v$version" -f message="chore(release): $version" \
+              -f object="$sha" -f type=commit -f "tagger[name]=github-actions[bot]" \
+              -f "tagger[email]=41898282+github-actions[bot]@users.noreply.github.com" --jq .sha)
+            gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$version" -f sha="$tag" --jq .ref
             echo "Tagged v$version at $sha"
-          done
+          done < releases.txt
       - name: Create missing GitHub Releases
         if: ${{ !inputs.retag }}
         env:
