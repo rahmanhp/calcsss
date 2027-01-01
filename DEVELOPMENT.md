@@ -15,7 +15,7 @@ dev ──▶ staging ──▶ main
 
 | Branch    | Purpose                    | Deploys to |
 | --------- | -------------------------- | ---------- |
-| `dev`     | Daily work, fixes, testing | Vercel preview |
+| `dev`     | Daily work, fixes, testing | Vercel preview, only with `[preview]` in the last commit message |
 | `staging` | Release candidate, reviewed by Rahman | Vercel preview |
 | `main`    | Production                 | https://calcsss.vercel.app |
 
@@ -23,8 +23,7 @@ dev ──▶ staging ──▶ main
 (a session that opens on a `claude/*` branch switches to `dev`). Every commit is authored as Rahman (`rahmanhp`);
 the SessionStart hook in `.claude/settings.json` sets `user.name` / `user.email`, so check `git config user.name`
 before the first commit of a session.
-Develop, fix and test only on `dev`; a push there only creates a Vercel preview, and that preview is where
-changes get checked. `staging` is updated only by `checkpoint`, once `dev` is confirmed bug-free, and `main` only by
+Develop, fix and test only on `dev`. `staging` is updated only by `checkpoint`, once `dev` is confirmed bug-free, and `main` only by
 `deploy`, once Rahman has reviewed `staging`.
 Fixes to a feature that has not reached production go into the pending release, not a separate patch version.
 
@@ -58,9 +57,9 @@ npx playwright install chromium
 | Script               | What it does |
 | -------------------- | ------------ |
 | `npm run dev`        | Development server |
-| `npm run build`      | Production build |
-| `npm run start`      | Serves the production build |
-| `npm run lint`       | ESLint (Next.js and React rules) |
+| `npm run build`      | Production build: a static export in `out/` |
+| `npm run start`      | Serves `out/` the way Vercel does (`scripts/serve-static.mjs`) |
+| `npm run lint`       | ESLint (Next.js and React rules), then `scripts/check-docs.js`: every relative link in a `.md` file must open something |
 | `npm run typecheck`  | TypeScript, whole project (`next typegen` first, so the route types such as `LayoutProps` exist without a build) |
 | `npm test`           | Unit tests (Vitest) |
 | `npm run test:watch` | Unit tests in watch mode |
@@ -87,11 +86,12 @@ End-to-end tests run in GitHub Actions, not in the cloud session:
 | `main` | — | Nothing again: `deploy` pushes `main` only after the `staging` run passed and Rahman reviewed `staging` |
 
 Before a push the session runs lint, typecheck and unit tests, plus the e2e files the change touches. Bundle commits
-into one push. After a push, wait for CI and for the Vercel preview to be Ready, and check
-the change there before calling it done.
+into one push. After a push, wait for CI; with `[preview]`, also wait for the
+Vercel preview to be Ready and check the change there before calling it done.
 
-Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
-`docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
+Vercel always builds `main` and `staging`. It builds `dev` only when the message of the last commit in the push contains
+`[preview]`, such as `fix: keep the menu open [preview]` (`ignoreCommand` in `vercel.json`). Use it when there is something
+for Rahman to look at, or something only Vercel can show. This keeps Deployment Storage (a Hobby limit) low; CI runs either way.
 
 Dependabot (`.github/dependabot.yml`) opens one grouped pull request a month on `dev` for npm minor and patch
 updates and one for GitHub Actions; major upgrades are planned as their own task. Test each in the sandbox, then
@@ -100,7 +100,8 @@ squash-merge it.
 ## Commits
 
 Conventional Commits, checked by commitlint in the husky `commit-msg` hook (`.husky/commit-msg`, rules in
-`commitlint.config.mjs`): a commit with a wrong message is rejected before it is created. Merge commits are skipped.
+`commitlint.config.mjs`): a commit with a wrong message is rejected before it is created, and so is one with Claude
+attribution lines. Merge commits are skipped.
 There is no `pre-commit` hook; lint and unit tests run in the cloud session before every push. The type decides the next version:
 
 | Type | Bump | Use for |
@@ -124,8 +125,8 @@ A release takes four steps, with a stop for Rahman's review. Follow
 ```bash
 node deploy.js build
 node deploy.js push "fix:/feat:/feat!: commit message"
-node deploy.js release ["fix:/feat:/feat!: commit message"] [target-version]
-node deploy.js checkpoint ["fix:/feat:/feat!: commit message"]
+node deploy.js release [target-version]
+node deploy.js checkpoint
 node deploy.js deploy
 node deploy.js preview [target-version]
 ```
@@ -141,9 +142,11 @@ node deploy.js preview [target-version]
 
   ```bash
   node deploy.js preview X.X.X        # or: major | minor | patch
-  node deploy.js release "chore: release X.X.X" X.X.X
+  node deploy.js release X.X.X
   ```
 
+- `release` stops before it changes anything unless it runs on `dev`, without open changes, and with an entry for the new
+  version in `CHANGELOG.md` (`scripts/release-guard.js`). `npm run release -- X.X.X` is the same command.
 - `checkpoint` merges `dev` into `staging`, pushes it and waits for the CI run of that commit
   (`scripts/wait-for-staging.js`). It never touches `main`. The wait takes several minutes, so run it in the background
   in a cloud session.
@@ -182,7 +185,7 @@ then `checkpoint`.
 
 **Version came out wrong.** `prebump.js` output always wins, so `--release-as` passed straight to
 `commit-and-tag-version` has no effect. Check `node deploy.js preview`, then fix the commit types (`feat!:` or
-`BREAKING CHANGE:` for a major) or pass the target with `node deploy.js release "..." X.X.X`. `prebump.js` must
+`BREAKING CHANGE:` for a major) or pass the target with `node deploy.js release X.X.X`. `prebump.js` must
 print a full version number, never a bump keyword.
 
 **`npm run lint` breaks after a TypeScript upgrade.** TypeScript is pinned to `~6.0` because

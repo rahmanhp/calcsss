@@ -79,7 +79,9 @@ GitHub Actions runs lint, typecheck, unit tests, build and the critical e2e test
 
 ```
 src/app/
-  [locale]/      # Root layout per language, 404, and (app)/ mode pages sharing one layout that keeps the calculator mounted
+  (en)/          # English pages, without a prefix
+  [locale]/      # The same pages in the nine other languages; both share _templates/site-layout
+  global-not-found.tsx  # The one 404 page
   _components/   # Reusable functional components (Component.tsx + Component.module.css + index.ts)
   _content/      # Guide/SEO copy per mode and language (locales/), metadata / JSON-LD builders
   _i18n/         # Languages, URL helpers, translated interface strings, useI18n()
@@ -88,7 +90,6 @@ src/app/
   _patterns/     # Page-level composed sections (Calculator, Navbar, Footer, ModeGuide)
   _templates/    # App shell
   _utils/        # Core logic: expression engine, input, history, memory, units, currency, dates
-src/proxy.ts     # Maps unprefixed URLs to English and /en/… back to them
 tests/e2e/       # Playwright end-to-end and accessibility tests
 docs/            # Release checklist, SEO notes, archived notes
 ```
@@ -103,9 +104,9 @@ This project uses [`commit-and-tag-version`](https://github.com/absolute-version
 - `feat:` → minor bump
 - Breaking change footer or `!` → major bump
 
-**Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release "message" <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
+**Note:** `scripts/prebump.js` computes the version and its output always replaces `--release-as`. Always run `node deploy.js preview` first to confirm the resulting version before running `release`. If the preview shows the wrong version, pass a target with `node deploy.js release <major|minor|patch|x.x.x>` — `deploy.js` forwards it to `prebump.js` via the `RELEASE_AS` environment variable.
 
-`release` bumps the version and pushes the tag to `dev`. `checkpoint` then merges `dev` into `staging` and waits for the full test run. Rahman reviews the staging preview; errors are fixed on `dev` and go through `checkpoint` again. `deploy` merges the reviewed `staging` into `main`, which triggers the Vercel deployment. Develop and test on `dev` (Vercel preview) first; run `release` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
+`release` bumps the version and pushes the tag to `dev`. `checkpoint` then merges `dev` into `staging` and waits for the full test run. Rahman reviews the staging preview; errors are fixed on `dev` and go through `checkpoint` again. `deploy` merges the reviewed `staging` into `main`, which triggers the Vercel deployment. Develop and test on `dev` first (a Vercel preview is built when the last commit message contains `[preview]`); run `release` only once `dev` is confirmed bug-free. The full steps, troubleshooting and the release checklist are in [`DEVELOPMENT.md`](./DEVELOPMENT.md) and [`docs/RELEASE-CHECKLIST.md`](./docs/RELEASE-CHECKLIST.md).
 
 ## Documentation
 

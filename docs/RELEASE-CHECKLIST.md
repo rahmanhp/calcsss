@@ -3,7 +3,7 @@
 Version: **next** (set it once the scope is known; `node deploy.js preview` shows what `release` will produce).
 Tick `[x]` when an item is done; write a note under an item when something needs changing.
 After the release, move this file to `docs/history/RELEASE-<version>.md` and start a fresh copy for the next one.
-Earlier releases: [`docs/history/`](history).
+Earlier releases: [`docs/history/`](https://github.com/rahmanhp/calcsss/tree/dev/docs/history).
 
 **Links**
 
@@ -21,7 +21,7 @@ Earlier releases: [`docs/history/`](history).
 ## 2. Checks on `dev`
 
 - [ ] CI on `dev` is green
-- [ ] Vercel preview of `dev`: every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
+- [ ] Vercel preview of `dev` (push with `[preview]` in the last commit message): every mode at 1440, 1024, 900, 768 and 375px (see `TESTING.md` → Manual)
 - [ ] Rahman confirms `dev` is bug-free and says to release
 
 ## 3. Release
@@ -29,7 +29,7 @@ Earlier releases: [`docs/history/`](history).
 - [ ] `CHANGELOG.md` entry written by hand, user-facing language (internal-only changes can be skipped or
       summed up in one line)
 - [ ] `node deploy.js preview` shows the intended version (pass a target if not)
-- [ ] `node deploy.js release "chore: release X.X.X" [X.X.X]` — run it once; if the push fails, push the
+- [ ] `node deploy.js release [X.X.X]` — run it once; if the push fails, push the
       branch yourself instead of running `release` again (a second run bumps the version again)
 
 ## 4. Staging review
@@ -53,6 +53,5 @@ Earlier releases: [`docs/history/`](history).
 
 ## 6. Before a new major (only when the next release bumps the major)
 
-- [ ] Snapshot the last release of the current major in Figma: copy its production screens to the "Archive" page,
-      matching the layout and conventions already there, and detach every component instance
-- [ ] Note the snapshot in `CLAUDE.md` (Figma notes) before the new major's design work starts
+- [ ] Snapshot the last release of the current major in Figma, as described in [FIGMA.md](FIGMA.md)
+- [ ] Note the snapshot in FIGMA.md before the new major's design work starts
